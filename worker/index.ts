@@ -3,7 +3,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { withCache } from "./lib/cache";
 import { mockFundamentals, mockQuote, mockSeries } from "./lib/mock";
 import { fetchFundamentalsFmp, fetchQuoteFmp, fetchSeriesFmp } from "./lib/fmp";
-import { rateLimit, maxBodySize } from "./middleware/security";
+import { rateLimit, maxBodySize, csrfProtection, generateCsrfToken } from "./middleware/security";
 import { withSession, requireAuth } from "./middleware/auth";
 import type { Bindings, AuthVariables } from "./lib/bindings";
 import authRoutes from "./auth";
@@ -36,10 +36,24 @@ app.use("/api/quote/*", rateLimit("API_LIMITER"));
 app.use("/api/fundamentals/*", rateLimit("API_LIMITER"));
 app.use("/api/series/*", rateLimit("API_LIMITER"));
 app.use("/api/watchlist", rateLimit("HEAVY_LIMITER"), requireAuth);
-app.use("/api/watchlist/*", rateLimit("HEAVY_LIMITER"), requireAuth, maxBodySize(256));
+app.use("/api/watchlist/*", rateLimit("HEAVY_LIMITER"), requireAuth, maxBodySize(256), csrfProtection);
+
+app.get("/api/csrf-token", (c) => {
+  const token = generateCsrfToken();
+  const isProd = c.req.url.startsWith("https://");
+  c.header("Cache-Control", "no-store");
+  c.header(
+    "Set-Cookie",
+    `diademad_csrf=${token}; Path=/; HttpOnly; ${isProd ? "Secure; " : ""}SameSite=Lax; Max-Age=2592000`,
+  );
+  return c.json({ csrfToken: token });
+});
+
+const TICKER_RE = /^[A-Z0-9.]{1,10}$/;
 
 app.get("/api/quote/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
+  if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const { data, hit } = await withCache(`v1:quote:${ticker}`, c.executionCtx, 900,
     async () => (await fetchQuoteFmp(ticker, c.env)) ?? mockQuote(ticker));
   c.header("X-Cache", hit ? "HIT" : "MISS");
@@ -48,6 +62,7 @@ app.get("/api/quote/:ticker", async (c) => {
 
 app.get("/api/fundamentals/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
+  if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const { data, hit } = await withCache(`v1:fundamentals:${ticker}`, c.executionCtx, 86400,
     async () => (await fetchFundamentalsFmp(ticker, c.env)) ?? mockFundamentals(ticker));
   c.header("X-Cache", hit ? "HIT" : "MISS");
@@ -56,13 +71,12 @@ app.get("/api/fundamentals/:ticker", async (c) => {
 
 app.get("/api/series/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
+  if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const { data, hit } = await withCache(`v1:series:${ticker}`, c.executionCtx, 3600,
     async () => (await fetchSeriesFmp(ticker, c.env)) ?? mockSeries(ticker));
   c.header("X-Cache", hit ? "HIT" : "MISS");
   return data ? c.json(data) : c.json({ error: "not found" }, 404);
 });
-
-const TICKER_RE = /^[A-Z0-9.]{1,10}$/;
 
 app.get("/api/watchlist", async (c) => {
   const userId = c.get("user")!.id;

@@ -1,5 +1,6 @@
 import type { MiddlewareHandler } from "hono";
 import type { Bindings } from "../lib/bindings";
+import { getCookie } from "hono/cookie";
 
 export const rateLimit =
   (binding: "API_LIMITER" | "HEAVY_LIMITER"): MiddlewareHandler<{ Bindings: Bindings }> =>
@@ -27,3 +28,34 @@ export const maxBodySize =
     }
     await next();
   };
+
+export function generateCsrfToken(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function constantTimeEq(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export const csrfProtection: MiddlewareHandler<{ Bindings: Bindings }> = async (c, next) => {
+  if (c.req.method === "GET" || c.req.method === "HEAD" || c.req.method === "OPTIONS") {
+    await next();
+    return;
+  }
+
+  const csrfCookie = getCookie(c, "diademad_csrf");
+  const csrfHeader = c.req.header("X-CSRF-Token");
+
+  if (!csrfCookie || !csrfHeader || !constantTimeEq(csrfCookie, csrfHeader)) {
+    return c.json({ error: "csrf_token_required" }, 403);
+  }
+
+  await next();
+};

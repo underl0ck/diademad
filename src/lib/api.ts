@@ -8,6 +8,17 @@ async function get<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
+async function csrfToken(): Promise<string | null> {
+  try {
+    const res = await fetch("/api/csrf-token", { cache: "no-store" });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { csrfToken: string };
+    return data.csrfToken ?? null;
+  } catch {
+    return null;
+  }
+}
+
 const QUOTE_STALE = 5 * 60 * 1000;
 const SNAPSHOT_STALE = 30 * 60 * 1000;
 
@@ -43,6 +54,13 @@ export function useWatchlist() {
   const qc = useQueryClient();
   const { data: me } = useMe();
 
+  const csrf = useQuery({
+    queryKey: ["csrf"],
+    queryFn: csrfToken,
+    staleTime: 30 * 60 * 1000,
+    enabled: !!me,
+  });
+
   const list = useQuery({
     queryKey: ["watchlist"],
     queryFn: () => get<WatchlistEntry[]>("/api/watchlist"),
@@ -51,18 +69,46 @@ export function useWatchlist() {
   });
 
   const add = useMutation({
-    mutationFn: (ticker: string) =>
-      fetch(`/api/watchlist/${ticker}`, { method: "POST" }).then((r) => {
-        if (!r.ok) throw new Error(`add ${ticker} failed`);
-      }),
+    mutationFn: async (ticker: string) => {
+      let token = csrf.data ?? (await csrf.refetch()).data ?? null;
+      if (!token) throw new Error("csrf token unavailable");
+      let retried = false;
+      const send = (ct: string) =>
+        fetch(`/api/watchlist/${ticker}`, {
+          method: "POST",
+          headers: { "X-CSRF-Token": ct },
+        });
+      let res = await send(token);
+      if (res.status === 403 && !retried) {
+        retried = true;
+        const fresh = await csrfToken();
+        if (!fresh) throw new Error("csrf token unavailable");
+        res = await send(fresh);
+      }
+      if (!res.ok) throw new Error(`add ${ticker} failed`);
+    },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["watchlist"] }),
   });
 
   const remove = useMutation({
-    mutationFn: (ticker: string) =>
-      fetch(`/api/watchlist/${ticker}`, { method: "DELETE" }).then((r) => {
-        if (!r.ok) throw new Error(`remove ${ticker} failed`);
-      }),
+    mutationFn: async (ticker: string) => {
+      let token = csrf.data ?? (await csrf.refetch()).data ?? null;
+      if (!token) throw new Error("csrf token unavailable");
+      let retried = false;
+      const send = (ct: string) =>
+        fetch(`/api/watchlist/${ticker}`, {
+          method: "DELETE",
+          headers: { "X-CSRF-Token": ct },
+        });
+      let res = await send(token);
+      if (res.status === 403 && !retried) {
+        retried = true;
+        const fresh = await csrfToken();
+        if (!fresh) throw new Error("csrf token unavailable");
+        res = await send(fresh);
+      }
+      if (!res.ok) throw new Error(`remove ${ticker} failed`);
+    },
     onSuccess: () => qc.invalidateQueries({ queryKey: ["watchlist"] }),
   });
 
