@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import { setCookie, deleteCookie, getCookie } from "hono/cookie";
 import type { Bindings, AuthVariables } from "./lib/bindings";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS } from "./middleware/auth";
+import { rateLimit } from "./middleware/security";
 
 type AuthEnv = { Bindings: Bindings; Variables: AuthVariables };
 
@@ -9,6 +10,26 @@ const STATE_COOKIE = "diademad_oauth_state";
 const STATE_TTL = 600;
 
 const auth = new Hono<AuthEnv>();
+
+// Rate limit only the OAuth initiation/callback endpoints, not /me or /logout.
+auth.get("/login", rateLimit("HEAVY_LIMITER"), (c) => {
+  const state = crypto.randomUUID();
+  const origin = new URL(c.req.url).origin;
+  const params = new URLSearchParams({
+    client_id: c.env.GITHUB_CLIENT_ID,
+    redirect_uri: callbackUrl(c),
+    scope: "read:user user:email",
+    state,
+  });
+  setCookie(c, STATE_COOKIE, state, {
+    httpOnly: true,
+    secure: c.req.url.startsWith("https://"),
+    sameSite: "Lax",
+    path: "/",
+    maxAge: STATE_TTL,
+  });
+  return c.redirect(`https://github.com/login/oauth/authorize?${params}`, 302);
+});
 
 function callbackUrl(c: { req: { url: string } }): string {
   const u = new URL(c.req.url);
@@ -28,26 +49,7 @@ async function fetchWithRetry(url: string, init: RequestInit, attempts = 3, dela
   return last!;
 }
 
-auth.get("/login", (c) => {
-  const state = crypto.randomUUID();
-  const origin = new URL(c.req.url).origin;
-  const params = new URLSearchParams({
-    client_id: c.env.GITHUB_CLIENT_ID,
-    redirect_uri: callbackUrl(c),
-    scope: "read:user user:email",
-    state,
-  });
-  setCookie(c, STATE_COOKIE, state, {
-    httpOnly: true,
-    secure: c.req.url.startsWith("https://"),
-    sameSite: "Lax",
-    path: "/",
-    maxAge: STATE_TTL,
-  });
-  return c.redirect(`https://github.com/login/oauth/authorize?${params}`, 302);
-});
-
-auth.get("/github/callback", async (c) => {
+auth.get("/github/callback", rateLimit("HEAVY_LIMITER"), async (c) => {
   const code = c.req.query("code");
   const state = c.req.query("state");
   const cookieState = getCookie(c, STATE_COOKIE);
@@ -57,7 +59,7 @@ auth.get("/github/callback", async (c) => {
   deleteCookie(c, STATE_COOKIE, { path: "/" });
 
   if (!code || !state || state !== cookieState) {
-    return c.redirect("/?auth=failed&reason=state", 302);
+    return c.redirect("/?auth=failed", 302);
   }
 
   const tokenRes = await fetch("https://github.com/login/oauth/access_token", {
@@ -71,9 +73,9 @@ auth.get("/github/callback", async (c) => {
     }),
   });
   
-  if (!tokenRes.ok) return c.redirect("/?auth=failed&reason=token", 302);
+  if (!tokenRes.ok) return c.redirect("/?auth=failed", 302);
   const tokenData = (await tokenRes.json()) as { access_token?: string };
-  if (!tokenData.access_token) return c.redirect("/?auth=failed&reason=token", 302);
+  if (!tokenData.access_token) return c.redirect("/?auth=failed", 302);
 
   const authHeader = {
     Authorization: `Bearer ${tokenData.access_token}`,
@@ -86,7 +88,7 @@ auth.get("/github/callback", async (c) => {
   if (!profileRes.ok) {
     const body = await profileRes.text();
     console.error(`[auth] profile failed ${profileRes.status}: ${body}`);
-    return c.redirect("/?auth=failed&reason=profile", 302);
+    return c.redirect("/?auth=failed", 302);
   }
 
   const emailsRes = await fetch("https://api.github.com/user/emails", { headers: authHeader });
@@ -96,8 +98,9 @@ auth.get("/github/callback", async (c) => {
   const emails = emailsRes.ok
     ? ((await emailsRes.json()) as Array<{ email: string; primary: boolean; verified: boolean }>)
     : [];
-  const primary = emails.find((e) => e.primary && e.verified) ?? emails[0];
-  const email = primary?.email ?? null;
+  const primary = emails.find((e) => e.primary && e.verified);
+  if (!primary) return c.redirect("/?auth=failed", 302);
+  const email = primary.email.toLowerCase().trim();
 
   const now = Math.floor(Date.now() / 1000);
   const existing = await c.env.DB
@@ -116,14 +119,37 @@ auth.get("/github/callback", async (c) => {
       .bind(String(profile.id), profile.login, email, profile.name, profile.avatar_url, now, userId)
       .run();
   } else {
+    // Symmetric guard: if this email already exists under a different provider,
+    // refuse to link to prevent account takeover via OAuth email collision.
+    const existingEmail = await c.env.DB
+      .prepare("SELECT id, provider, provider_id FROM users WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))")
+      .bind(email)
+      .first<{ id: string; provider: string; provider_id: string }>();
+
+    if (existingEmail) {
+      // Invariant: one email must map to exactly one provider identity; never merge or overwrite across accounts.
+      if (existingEmail.provider !== "github" || existingEmail.provider_id !== String(profile.id)) {
+        return c.redirect("/?auth=failed", 302);
+      }
+    }
+
     userId = crypto.randomUUID();
-    await c.env.DB
-      .prepare(
-        `INSERT INTO users (id, provider, provider_id, github_login, email, name, avatar_url, created_at, last_login_at)
-         VALUES (?, 'github', ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .bind(userId, String(profile.id), profile.login, email, profile.name, profile.avatar_url, now, now)
-      .run();
+    try {
+      await c.env.DB
+        .prepare(
+          `INSERT INTO users (id, provider, provider_id, github_login, email, name, avatar_url, created_at, last_login_at)
+           VALUES (?, 'github', ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .bind(userId, String(profile.id), profile.login, email, profile.name, profile.avatar_url, now, now)
+        .run();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes("SQLITE_CONSTRAINT_UNIQUE") || msg.includes("UNIQUE constraint failed")) {
+        console.error("[auth.unique_collision] github insert collided", { email, provider_id: String(profile.id) });
+        return c.redirect("/?auth=failed", 302);
+      }
+      throw e;
+    }
   }
 
   const sessionId = crypto.randomUUID();
@@ -143,11 +169,9 @@ auth.get("/github/callback", async (c) => {
   return c.redirect("/", 302);
 });
 
-// Add these routes to worker/auth.ts, after the GitHub callback route
-
 const GOOGLE_STATE_COOKIE = "diademad_google_oauth_state";
 
-auth.get("/google/login", (c) => {
+auth.get("/google/login", rateLimit("HEAVY_LIMITER"), (c) => {
   const state = crypto.randomUUID();
   const origin = new URL(c.req.url).origin;
   const params = new URLSearchParams({
@@ -167,7 +191,7 @@ auth.get("/google/login", (c) => {
   return c.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params}`, 302);
 });
 
-auth.get("/google/callback", async (c) => {
+auth.get("/google/callback", rateLimit("HEAVY_LIMITER"), async (c) => {
   const code = c.req.query("code");
   const state = c.req.query("state");
   const cookieState = getCookie(c, GOOGLE_STATE_COOKIE);
@@ -177,7 +201,7 @@ auth.get("/google/callback", async (c) => {
   deleteCookie(c, GOOGLE_STATE_COOKIE, { path: "/" });
 
   if (!code || !state || state !== cookieState) {
-    return c.redirect("/?auth=failed&reason=state", 302);
+    return c.redirect("/?auth=failed", 302);
   }
 
   const origin = new URL(c.req.url).origin;
@@ -195,23 +219,29 @@ auth.get("/google/callback", async (c) => {
     }),
   });
 
-  if (!tokenRes.ok) return c.redirect("/?auth=failed&reason=token", 302);
+  if (!tokenRes.ok) return c.redirect("/?auth=failed", 302);
   const tokenData = (await tokenRes.json()) as { access_token?: string };
-  if (!tokenData.access_token) return c.redirect("/?auth=failed&reason=token", 302);
+  if (!tokenData.access_token) return c.redirect("/?auth=failed", 302);
 
   // Fetch user info from Google's OpenID Connect userinfo endpoint
   const userinfoRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
     headers: { Authorization: `Bearer ${tokenData.access_token}` },
   });
-  if (!userinfoRes.ok) return c.redirect("/?auth=failed&reason=profile", 302);
+  if (!userinfoRes.ok) return c.redirect("/?auth=failed", 302);
 
   const userinfo = (await userinfoRes.json()) as {
     id: string; email: string; name: string; picture: string;
+    verified_email: boolean;
   };
+
+  // Only trust verified emails from Google.
+  if (!userinfo.verified_email) {
+    return c.redirect("/?auth=failed", 302);
+  }
 
   const now = Math.floor(Date.now() / 1000);
   const providerId = userinfo.id;
-  const email = userinfo.email;
+  const email = userinfo.email.toLowerCase().trim();
 
   // Upsert user with provider = 'google'
   const existing = await c.env.DB
@@ -230,23 +260,23 @@ auth.get("/google/callback", async (c) => {
       .bind(email, userinfo.name, userinfo.picture, now, userId)
       .run();
   } else {
-    // Check if a user with this email already exists (e.g., from GitHub)
+    // Do not auto-merge accounts by email across providers.
+    // If this email already exists under a different provider, refuse to link
+    // to prevent account takeover via OAuth email collision.
     const existingEmail = await c.env.DB
-      .prepare("SELECT id FROM users WHERE email = ?")
+      .prepare("SELECT id, provider, provider_id FROM users WHERE LOWER(TRIM(email)) = LOWER(TRIM(?))")
       .bind(email)
-      .first<{ id: string }>();
+      .first<{ id: string; provider: string; provider_id: string }>();
 
     if (existingEmail) {
-      userId = existingEmail.id;
-      await c.env.DB
-        .prepare(
-          `UPDATE users SET provider = 'google', provider_id = ?, name = ?, avatar_url = ?, last_login_at = ?
-           WHERE id = ?`
-        )
-        .bind(providerId, userinfo.name, userinfo.picture, now, userId)
-        .run();
-    } else {
-      userId = crypto.randomUUID();
+      // Invariant: one email must map to exactly one provider identity; never merge or overwrite across accounts.
+      if (existingEmail.provider !== "google" || existingEmail.provider_id !== providerId) {
+        return c.redirect("/?auth=failed", 302);
+      }
+    }
+
+    userId = crypto.randomUUID();
+    try {
       await c.env.DB
         .prepare(
           `INSERT INTO users (id, provider, provider_id, email, name, avatar_url, created_at, last_login_at)
@@ -254,6 +284,13 @@ auth.get("/google/callback", async (c) => {
         )
         .bind(userId, providerId, email, userinfo.name, userinfo.picture, now, now)
         .run();
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (msg.includes("SQLITE_CONSTRAINT_UNIQUE") || msg.includes("UNIQUE constraint failed")) {
+        console.error("[auth.unique_collision] google insert collided", { email, provider_id: providerId });
+        return c.redirect("/?auth=failed", 302);
+      }
+      throw e;
     }
   }
 

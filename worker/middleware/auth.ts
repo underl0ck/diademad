@@ -3,7 +3,7 @@ import { getCookie } from "hono/cookie";
 import type { Bindings, AuthVariables, AuthUser } from "../lib/bindings";
 
 export const SESSION_COOKIE = "diademad_session";
-export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 30;
+export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 export async function loadUser(
   db: D1Database,
@@ -39,5 +39,10 @@ export const withSession: MiddlewareHandler<{
   const sessionId = getCookie(c, SESSION_COOKIE);
   const user = await loadUser(c.env.DB, sessionId);
   c.set("user", user);
+
+  // Opportunistic cleanup of expired sessions.
+  const now = Math.floor(Date.now() / 1000);
+  c.env.DB.prepare("DELETE FROM sessions WHERE expires_at <= ?").bind(now).run();
+
   await next();
 };
