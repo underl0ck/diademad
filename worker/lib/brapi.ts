@@ -53,11 +53,28 @@ function syntheticPeersFor(ticker: string): PeerMetrics[] {
 
 type BrapiQuoteResponse = { results?: any[]; error?: boolean; message?: string };
 
+function retryDelayMs(retryAfter: string | null, retry: number): number {
+  if (retryAfter !== null) {
+    const seconds = Number(retryAfter);
+    if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1000;
+
+    const retryAt = Date.parse(retryAfter);
+    if (Number.isFinite(retryAt)) return Math.max(0, retryAt - Date.now());
+  }
+  return 1000 * (2 ** retry);
+}
+
 async function getJson<T>(url: string, key: string): Promise<T> {
-  const res = await fetch(url, { headers: { Authorization: `Bearer ${key}` } });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`brapi ${res.status} ${res.statusText}: ${url} :: ${text.slice(0, 500)}`);
-  try { return JSON.parse(text) as T; } catch { throw new Error(`brapi non-JSON: ${url} :: ${text.slice(0, 500)}`); }
+  for (let retry = 0; ; retry++) {
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${key}` } });
+    const text = await res.text();
+    if (res.status === 429 && retry < 3) {
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMs(res.headers.get("Retry-After"), retry)));
+      continue;
+    }
+    if (!res.ok) throw new Error(`brapi ${res.status} ${res.statusText}: ${url} :: ${text.slice(0, 500)}`);
+    try { return JSON.parse(text) as T; } catch { throw new Error(`brapi non-JSON: ${url} :: ${text.slice(0, 500)}`); }
+  }
 }
 
 export async function fetchFundamentalsBrapi(

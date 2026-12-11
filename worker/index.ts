@@ -14,17 +14,18 @@ import authRoutes from "./auth";
 const app = new Hono<{ Bindings: Bindings; Variables: AuthVariables }>();
 
 app.use("*", secureHeaders({
-  xFrameOptions: "DENY",
-  xContentTypeOptions: "nosniff",
-  referrerPolicy: "strict-origin-when-cross-origin",
-  strictTransportSecurity: "max-age=31536000; includeSubDomains",
   contentSecurityPolicy: {
     defaultSrc: ["'self'"],
     scriptSrc: ["'self'"],
     styleSrc: ["'self'", "'unsafe-inline'"],
+    fontSrc: ["'self'", "data:"],
     imgSrc: ["'self'", "data:", "https://avatars.githubusercontent.com"],
     connectSrc: ["'self'"],
   },
+  xFrameOptions: "DENY",
+  xContentTypeOptions: "nosniff",
+  referrerPolicy: "strict-origin-when-cross-origin",
+  strictTransportSecurity: "max-age=31536000; includeSubDomains",
 }));
 
 app.use("*", withSession);

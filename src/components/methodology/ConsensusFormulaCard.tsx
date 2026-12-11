@@ -29,13 +29,13 @@ const FORMULA = String.raw`\mathrm{Consensus} = \operatorname{clamp}_{[0.2P,\;5P
 
 export function ConsensusFormulaCard() {
   return (
-    <section className="rounded-lg border border-gray-800 bg-gray-900/50">
+    <section className="w-full max-w-full overflow-hidden rounded-lg border border-gray-800 bg-gray-900/50">
       <div className="flex items-baseline justify-between border-b border-gray-800 px-4 py-3">
         <h2 className="text-sm font-medium">How it’s computed</h2>
         <span className="text-xs text-gray-500">deterministic · auditable</span>
       </div>
-      <div className="grid gap-6 p-4 lg:grid-cols-2">
-        <ol className="space-y-4">
+      <div className="grid min-w-0 gap-6 p-4 lg:grid-cols-2">
+        <ol className="min-w-0 space-y-4">
           {STEPS.map((s) => (
             <li key={s.n} className="flex gap-3">
               <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-gray-700 font-mono text-[10px] text-gray-300">
@@ -49,12 +49,12 @@ export function ConsensusFormulaCard() {
           ))}
         </ol>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <div className="rounded border border-gray-800 bg-gray-950/60 p-4">
             <div className="mb-2 text-[10px] font-medium uppercase tracking-wider text-gray-500">
               Consensus formula
             </div>
-            <div className="overflow-x-auto text-gray-100">
+            <div className="w-full overflow-x-auto text-gray-100">
               <Suspense fallback={<div className="h-10 animate-pulse rounded bg-gray-800/60" />}>
                 <KatexBlock expression={FORMULA} />
               </Suspense>

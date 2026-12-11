@@ -49,7 +49,7 @@ function pct(n: number): string {
   return `${(n * 100).toFixed(2)}%`;
 }
 
-describe("compare fair values vs Investing.com", () => {
+describe.skipIf(process.env.RUN_BRAPI_INTEGRATION !== "1")("compare fair values vs Investing.com", () => {
   it("prints baseline comparison table (real brapi data required)", async () => {
     const key = getApiKey();
     const fixture = loadFixture();
