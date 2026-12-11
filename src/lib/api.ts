@@ -3,9 +3,19 @@ import type { Quote, Fundamentals, PriceSeries } from "./valuation/types";
 import { useMe } from "./auth";
 import type { MethodologyTickerPayload } from "./methodology";
 
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(status: number, path: string) {
+    super(`${path} returned ${status}`);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(path);
-  if (!res.ok) throw new Error(`${path} returned ${res.status}`);
+  if (!res.ok) throw new ApiError(res.status, path);
   return (await res.json()) as T;
 }
 
@@ -27,16 +37,18 @@ async function csrfToken(): Promise<string | null> {
 const QUOTE_STALE = 5 * 60 * 1000;
 const SNAPSHOT_STALE = 30 * 60 * 1000;
 
-export function useSymbolData(ticker: string) {
+export function useSymbolData(ticker: string, includeSnapshot = true) {
   const quote = useQuery({
     queryKey: ["quote", ticker],
     queryFn: () => get<Quote>(`/api/quote/${ticker}`),
     staleTime: QUOTE_STALE,
+    enabled: includeSnapshot,
   });
   const fundamentals = useQuery({
     queryKey: ["fundamentals", ticker],
     queryFn: () => get<Fundamentals>(`/api/fundamentals/${ticker}`),
     staleTime: SNAPSHOT_STALE,
+    enabled: includeSnapshot,
   });
   const series = useQuery({
     queryKey: ["series", ticker],
@@ -48,8 +60,8 @@ export function useSymbolData(ticker: string) {
     quote: quote.data,
     fundamentals: fundamentals.data,
     series: series.data,
-    isLoading: quote.isLoading || fundamentals.isLoading || series.isLoading,
-    error: quote.error ?? fundamentals.error ?? series.error,
+    isLoading: series.isLoading || (includeSnapshot && (quote.isLoading || fundamentals.isLoading)),
+    error: series.error ?? (includeSnapshot ? quote.error ?? fundamentals.error : null),
   };
 }
 

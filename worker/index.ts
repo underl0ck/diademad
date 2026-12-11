@@ -13,15 +13,15 @@ import authRoutes from "./auth";
 
 const app = new Hono<{ Bindings: Bindings; Variables: AuthVariables }>();
 
+app.use("*", async (c, next) => {
+  await next();
+  c.header(
+    "Content-Security-Policy",
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://avatars.githubusercontent.com; connect-src 'self';",
+  );
+});
+
 app.use("*", secureHeaders({
-  contentSecurityPolicy: {
-    defaultSrc: ["'self'"],
-    scriptSrc: ["'self'"],
-    styleSrc: ["'self'", "'unsafe-inline'"],
-    fontSrc: ["'self'", "data:"],
-    imgSrc: ["'self'", "data:", "https://avatars.githubusercontent.com"],
-    connectSrc: ["'self'"],
-  },
   xFrameOptions: "DENY",
   xContentTypeOptions: "nosniff",
   referrerPolicy: "strict-origin-when-cross-origin",

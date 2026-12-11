@@ -1,7 +1,9 @@
 import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
-import { useSymbolData } from "../lib/api";
+import { useQuery } from "@tanstack/react-query";
+import { ApiError, fetchValuation, useSymbolData } from "../lib/api";
 import { analyze } from "../lib/valuation/analyze";
+import { healthScore } from "../lib/valuation/scoring";
 import { PriceChart } from "../components/PriceChart";
 import { HealthScoreCard } from "../components/HealthScoreCard";
 import { ConsensusCard } from "../components/ConsensusCard";
@@ -14,13 +16,32 @@ import { fmtCurrency, fmtPct } from "../lib/format";
 export default function SymbolPage() {
   const { ticker = "" } = useParams();
   const upper = ticker.toUpperCase();
-  const { quote, fundamentals, series, isLoading, error } = useSymbolData(upper);
+  const valuation = useQuery({
+    queryKey: ["valuation", upper],
+    queryFn: () => fetchValuation(upper),
+    retry: (failureCount, error) =>
+      !(error instanceof ApiError && error.status === 400) && failureCount < 2,
+  });
+  const { quote, fundamentals: fallbackFundamentals, series, isLoading, error } =
+    useSymbolData(upper, valuation.isError);
+  const liveValuation = valuation.data;
+  const displayedFundamentals = liveValuation?.fundamentals ?? fallbackFundamentals;
 
-  const analysis = useMemo(
-    () => (fundamentals && series ? analyze(fundamentals, series) : null),
-    [fundamentals, series],
+  const fallbackAnalysis = useMemo(
+    () => (!liveValuation && fallbackFundamentals && series ? analyze(fallbackFundamentals, series) : null),
+    [liveValuation, fallbackFundamentals, series],
   );
+  const results = liveValuation?.results ?? fallbackAnalysis?.results;
+  const consensus = liveValuation?.consensus ?? fallbackAnalysis?.consensus;
+  const health = useMemo(
+    () => (displayedFundamentals && series ? healthScore(displayedFundamentals, series) : null),
+    [displayedFundamentals, series],
+  );
+  const b3OnlyNotice = valuation.error instanceof ApiError && valuation.error.status === 400;
 
+  if (valuation.isLoading || isLoading) {
+    return <Centered><span className="text-gray-400">Loading…</span></Centered>;
+  }
   if (error) {
     return (
       <Centered>
@@ -29,11 +50,19 @@ export default function SymbolPage() {
       </Centered>
     );
   }
-  if (isLoading || !quote || !fundamentals || !series || !analysis) {
+  if (
+    !displayedFundamentals ||
+    !series ||
+    !results ||
+    !consensus ||
+    !health ||
+    (!liveValuation && !quote)
+  ) {
     return <Centered><span className="text-gray-400">Loading…</span></Centered>;
   }
 
-  const changeTone = quote.change >= 0 ? "text-bull" : "text-bear";
+  const currentPrice = liveValuation?.fundamentals.currentPrice ?? quote?.price ?? displayedFundamentals.currentPrice;
+  const changeTone = quote && quote.change >= 0 ? "text-bull" : "text-bear";
 
   return (
     <div className="min-h-screen">
@@ -43,11 +72,13 @@ export default function SymbolPage() {
             diademad
           </Link>
           <div className="flex items-center gap-3 text-xs">
-            <WatchStar ticker={fundamentals.ticker} />
+            <WatchStar ticker={displayedFundamentals.ticker} />
             <span className="rounded bg-gray-800 px-2 py-1 uppercase tracking-wide text-gray-400">
-              {quote.source}
+              {liveValuation?.fundamentals.source ?? quote?.source ?? displayedFundamentals.source}
             </span>
-            <span className="text-gray-500">{new Date(quote.asOf).toLocaleString()}</span>
+            <span className="text-gray-500">
+              {new Date(liveValuation?.fundamentals.asOf ?? quote?.asOf ?? displayedFundamentals.asOf).toLocaleString()}
+            </span>
           </div>
         </div>
       </header>
@@ -55,30 +86,40 @@ export default function SymbolPage() {
       <main className="mx-auto max-w-6xl px-6 py-8">
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="text-sm text-gray-400">{fundamentals.name}</div>
+            <div className="text-sm text-gray-400">{displayedFundamentals.name}</div>
             <div className="flex items-baseline gap-3">
-              <h1 className="text-4xl font-semibold tracking-tight">{fundamentals.ticker}</h1>
-              <span className="text-sm text-gray-500">{fundamentals.sector}</span>
+              <h1 className="text-4xl font-semibold tracking-tight">{displayedFundamentals.ticker}</h1>
+              <span className="text-sm text-gray-500">{displayedFundamentals.sector}</span>
             </div>
           </div>
           <div className="text-right">
-            <div className="text-3xl font-semibold">{fmtCurrency(quote.price)}</div>
-            <div className={`text-sm ${changeTone}`}>
-              {quote.change >= 0 ? "+" : ""}{fmtCurrency(quote.change)} ({fmtPct(quote.changePercent, 2)})
-            </div>
+            <div className="text-3xl font-semibold">{fmtCurrency(currentPrice)}</div>
+            {liveValuation ? (
+              <div className="text-sm text-gray-500">Live fundamentals</div>
+            ) : quote && (
+              <div className={`text-sm ${changeTone}`}>
+                {quote.change >= 0 ? "+" : ""}{fmtCurrency(quote.change)} ({fmtPct(quote.changePercent, 2)})
+              </div>
+            )}
           </div>
         </div>
+
+        {b3OnlyNotice && (
+          <p className="mb-6 rounded border border-gray-800 bg-gray-900/50 px-4 py-3 text-sm text-gray-400">
+            Live valuation currently supports B3 (Brazil) stocks only.
+          </p>
+        )}
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
             <Card title="Price vs. consensus fair value" subtitle="5 years, weekly">
-              <PriceChart series={series} fairValue={analysis.consensus.fairValue} />
+              <PriceChart series={series} fairValue={consensus.fairValue} />
             </Card>
             <Card
               title="Valuation models"
-              subtitle={`${analysis.consensus.applicableCount} of ${analysis.consensus.totalCount} applicable`}
+              subtitle={`${consensus.applicableCount} of ${consensus.totalCount} applicable`}
             >
-              <ModelTable results={analysis.results} currentPrice={fundamentals.currentPrice} />
+              <ModelTable results={results} currentPrice={displayedFundamentals.currentPrice} />
             </Card>
             <Card title="Technical indicators" subtitle="client-side, last bar">
               <TechnicalPanel t={computeTechnicals(series.points.map((p) => p.close))} />
@@ -86,10 +127,10 @@ export default function SymbolPage() {
           </div>
           <div className="space-y-6">
             <ConsensusCard
-              consensus={analysis.consensus}
-              currentPrice={fundamentals.currentPrice}
+              consensus={consensus}
+              currentPrice={displayedFundamentals.currentPrice}
             />
-            <HealthScoreCard health={analysis.health} />
+            <HealthScoreCard health={health} />
           </div>
         </div>
       </main>
