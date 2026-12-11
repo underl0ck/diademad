@@ -1,0 +1,1472 @@
+[
+  {
+    "ticker": "ITSA4",
+    "fundamentals": {
+      "ticker": "ITSA4",
+      "name": "Itausa SA Non-Cum Perp Pfd Registered Shs",
+      "sector": "Financials",
+      "currency": "BRL",
+      "fiscalYearEnd": "12-31",
+      "currentPrice": 12.79,
+      "sharesOutstanding": 11213687000,
+      "marketCap": 143914999277,
+      "revenueTTM": 8683000000,
+      "operatingIncomeTTM": 18119000000,
+      "ebitdaTTM": 21005000000,
+      "netIncomeTTM": 18909000000,
+      "epsTTM": 1.686242892279765,
+      "epsForward": 1.8812482492083114,
+      "totalDebt": 10632000000,
+      "cashAndEquivalents": 7058000000,
+      "totalEquity": 98772404999.46295,
+      "investedCapital": 102346404999.46295,
+      "interestExpenseTTM": 0,
+      "effectiveTaxRate": 0.34,
+      "freeCashFlowTTM": 13141000000,
+      "operatingCashFlowTTM": 2185000000,
+      "capitalExpendituresTTM": 0,
+      "depreciationAmortizationTTM": 0,
+      "changeInWorkingCapitalTTM": 0,
+      "fcfHistory5Y": [
+        1479000000,
+        1998000000,
+        6926000000,
+        7002000000,
+        18202000000
+      ],
+      "dividendPerShare": 0.350446,
+      "dividendGrowthRate5Y": 0,
+      "payoutRatio": 0.2078265246391665,
+      "revenueGrowth5Y": 0.0017000607,
+      "epsGrowth5Y": 0.11564488,
+      "beta": 1.100216,
+      "riskFreeRate": 0.07,
+      "equityRiskPremium": 0.055,
+      "longTermGrowthRate": 0.025,
+      "analystTargetPrice": 16.51,
+      "analystTargetLow": null,
+      "analystTargetHigh": null,
+      "peers": [
+        {
+          "ticker": "ITUB4",
+          "sector": "Financials",
+          "peRatio": 9.5,
+          "evToEbitda": 7,
+          "pbRatio": 1.6,
+          "priceToSales": 2.2,
+          "evToRevenue": 2.8,
+          "evToEbit": 9
+        },
+        {
+          "ticker": "BBDC4",
+          "sector": "Financials",
+          "peRatio": 8,
+          "evToEbitda": 6.5,
+          "pbRatio": 1,
+          "priceToSales": 1.8,
+          "evToRevenue": 2.2,
+          "evToEbit": 8
+        },
+        {
+          "ticker": "BBAS3",
+          "sector": "Financials",
+          "peRatio": 5.5,
+          "evToEbitda": 5.5,
+          "pbRatio": 0.9,
+          "priceToSales": 1.2,
+          "evToRevenue": 1.8,
+          "evToEbit": 7
+        },
+        {
+          "ticker": "SANB11",
+          "sector": "Financials",
+          "peRatio": 9,
+          "evToEbitda": 7.5,
+          "pbRatio": 1.2,
+          "priceToSales": 2,
+          "evToRevenue": 2.5,
+          "evToEbit": 9.5
+        }
+      ],
+      "source": "brapi",
+      "asOf": "2026-12-11T21:10:33.696Z"
+    },
+    "consensus": {
+      "fairValue": 10.019136040307979,
+      "median": 9.093393071009816,
+      "mean": 9.532092740066357,
+      "stdDev": 4.582863801849165,
+      "spread": 6.148596756133615,
+      "certainty": "low",
+      "applicableCount": 12,
+      "totalCount": 24,
+      "varianceVsPrice": -0.21664299919405947,
+      "includedModels": [
+        "cap_earnings",
+        "epv",
+        "residual_income",
+        "ddm",
+        "dividend_growth",
+        "pe",
+        "pb",
+        "comps",
+        "sum_of_parts",
+        "analyst_consensus",
+        "adjusted_net_assets",
+        "dividend_multistage"
+      ],
+      "excluded": [
+        {
+          "id": "dcf",
+          "reason": "invalid_for_financials"
+        },
+        {
+          "id": "fcff",
+          "reason": "invalid_for_financials"
+        },
+        {
+          "id": "fcfe",
+          "reason": "invalid_for_financials"
+        },
+        {
+          "id": "eva",
+          "reason": "negative_earnings"
+        },
+        {
+          "id": "ps",
+          "reason": "invalid_for_financials"
+        },
+        {
+          "id": "ev_ebitda",
+          "reason": "not_applicable_sector"
+        },
+        {
+          "id": "dcf_5y_revenue",
+          "reason": "invalid_for_financials"
+        },
+        {
+          "id": "dcf_5y_ebitda",
+          "reason": "invalid_for_financials"
+        },
+        {
+          "id": "dcf_10y_growth",
+          "reason": "invalid_for_financials"
+        },
+        {
+          "id": "dcf_10y_revenue",
+          "reason": "invalid_for_financials"
+        },
+        {
+          "id": "dcf_10y_ebitda",
+          "reason": "invalid_for_financials"
+        },
+        {
+          "id": "ev_ebit",
+          "reason": "not_applicable_sector"
+        }
+      ],
+      "categoryWeights": {
+        "earnings": 1.5,
+        "dividend": 1,
+        "multiple": 1.5,
+        "asset": 2,
+        "market": 1
+      }
+    },
+    "results": [
+      {
+        "status": "n/a",
+        "modelId": "dcf",
+        "modelName": "DCF 5Y (Growth Exit)",
+        "category": "cash_flow",
+        "reason": "invalid_for_financials",
+        "detail": "DCF is not applicable to financials"
+      },
+      {
+        "status": "n/a",
+        "modelId": "fcff",
+        "modelName": "Free Cash Flow to Firm",
+        "category": "cash_flow",
+        "reason": "invalid_for_financials",
+        "detail": "FCFF is not applicable to financials"
+      },
+      {
+        "status": "n/a",
+        "modelId": "fcfe",
+        "modelName": "Free Cash Flow to Equity",
+        "category": "cash_flow",
+        "reason": "invalid_for_financials",
+        "detail": "FCFE is not applicable to financials"
+      },
+      {
+        "status": "ok",
+        "modelId": "cap_earnings",
+        "modelName": "Capitalization of Earnings",
+        "category": "earnings",
+        "fairValue": 12.920225287381996,
+        "confidence": 0.6,
+        "inputs": {
+          "epsTTM": 1.686242892279765,
+          "requiredReturn": 0.13051188000000002
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "epv",
+        "modelName": "Earnings Power Value",
+        "category": "earnings",
+        "fairValue": 8.456021244572787,
+        "confidence": 0.7,
+        "inputs": {
+          "nopat": 11958539999.999998,
+          "wacc": 0.12153336657268364,
+          "ev": 98397175501.98969
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "residual_income",
+        "modelName": "Residual Income",
+        "category": "earnings",
+        "fairValue": 12.920225287381998,
+        "confidence": 0.65,
+        "inputs": {
+          "netIncome": 18909000000,
+          "bookEquity": 98772404999.46295,
+          "ri": 6018027731.398689,
+          "r": 0.13051188000000002,
+          "pvRi": 46110957342.72381
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "eva",
+        "modelName": "Economic Value Added",
+        "category": "earnings",
+        "reason": "negative_earnings",
+        "detail": "EVA -479,963,156.196 <= 0 (ROIC below WACC)"
+      },
+      {
+        "status": "ok",
+        "modelId": "ddm",
+        "modelName": "Dividend Discount Model",
+        "category": "dividend",
+        "fairValue": 2.6851655190316768,
+        "confidence": 0.6,
+        "inputs": {
+          "dps": 0.350446,
+          "d1": 0.350446,
+          "r": 0.13051188000000002,
+          "g": 0
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "dividend_growth",
+        "modelName": "Dividend Growth (Gordon)",
+        "category": "dividend",
+        "fairValue": 3.4044237483020856,
+        "confidence": 0.55,
+        "inputs": {
+          "dps": 0.350446,
+          "d1": 0.35920715,
+          "r": 0.13051188000000002,
+          "g": 0.025
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "pe",
+        "modelName": "P/E Multiple",
+        "category": "multiple",
+        "fairValue": 15.990610118270647,
+        "confidence": 0.65,
+        "inputs": {
+          "epsForward": 1.8812482492083114,
+          "peerMedianPE": 8.5
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "ps",
+        "modelName": "P/S Multiple",
+        "category": "multiple",
+        "reason": "invalid_for_financials",
+        "detail": "P/S is not meaningful for financials"
+      },
+      {
+        "status": "ok",
+        "modelId": "pb",
+        "modelName": "P/B Multiple",
+        "category": "multiple",
+        "fairValue": 9.689020702950712,
+        "confidence": 0.6,
+        "inputs": {
+          "peerPb": 1.1,
+          "bvps": 8.8082006390461
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "ev_ebitda",
+        "modelName": "EV/EBITDA Multiple",
+        "category": "multiple",
+        "reason": "not_applicable_sector",
+        "detail": "EV/EBITDA is not meaningful for financials"
+      },
+      {
+        "status": "ok",
+        "modelId": "comps",
+        "modelName": "Comparable Companies",
+        "category": "multiple",
+        "fairValue": 8.49776543906892,
+        "confidence": 0.6,
+        "inputs": {
+          "fvPE": 14.333064584378002,
+          "fvPS": 1.471211029878041,
+          "fvPB": 9.689020702950712,
+          "pieces": 3
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "sum_of_parts",
+        "modelName": "Sum of the Parts",
+        "category": "asset",
+        "fairValue": 12.309607892569144,
+        "confidence": 0.5,
+        "inputs": {
+          "peerEv": 6.75,
+          "operatingEv": 141783750000,
+          "excessCash": 6884340000,
+          "equity": 138036090000
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "analyst_consensus",
+        "modelName": "Analyst Consensus Target",
+        "category": "market",
+        "fairValue": 16.51,
+        "confidence": 0.7,
+        "inputs": {
+          "target": 16.51,
+          "low": 16.51,
+          "high": 16.51
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "adjusted_net_assets",
+        "modelName": "Adjusted Net Assets",
+        "category": "asset",
+        "fairValue": 7.927380575141491,
+        "confidence": 0.55,
+        "inputs": {
+          "bvps": 8.8082006390461,
+          "haircut": 0.1
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "dcf_5y_revenue",
+        "modelName": "DCF 5Y (Revenue Exit)",
+        "category": "cash_flow",
+        "reason": "invalid_for_financials",
+        "detail": "DCF models are not applicable to financials"
+      },
+      {
+        "status": "n/a",
+        "modelId": "dcf_5y_ebitda",
+        "modelName": "DCF 5Y (EBITDA Exit)",
+        "category": "cash_flow",
+        "reason": "invalid_for_financials",
+        "detail": "DCF models are not applicable to financials"
+      },
+      {
+        "status": "n/a",
+        "modelId": "dcf_10y_growth",
+        "modelName": "DCF 10Y (Growth Exit)",
+        "category": "cash_flow",
+        "reason": "invalid_for_financials",
+        "detail": "DCF models are not applicable to financials"
+      },
+      {
+        "status": "n/a",
+        "modelId": "dcf_10y_revenue",
+        "modelName": "DCF 10Y (Revenue Exit)",
+        "category": "cash_flow",
+        "reason": "invalid_for_financials",
+        "detail": "DCF models are not applicable to financials"
+      },
+      {
+        "status": "n/a",
+        "modelId": "dcf_10y_ebitda",
+        "modelName": "DCF 10Y (EBITDA Exit)",
+        "category": "cash_flow",
+        "reason": "invalid_for_financials",
+        "detail": "DCF models are not applicable to financials"
+      },
+      {
+        "status": "n/a",
+        "modelId": "ev_ebit",
+        "modelName": "EV/EBIT Multiple",
+        "category": "multiple",
+        "reason": "not_applicable_sector",
+        "detail": "EV/EBIT is not meaningful for financials"
+      },
+      {
+        "status": "ok",
+        "modelId": "dividend_multistage",
+        "modelName": "Dividend (Two-Stage)",
+        "category": "dividend",
+        "fairValue": 3.0746670661248348,
+        "confidence": 0.62,
+        "inputs": {
+          "dps": 0.350446,
+          "g1": 0,
+          "g2": 0.025,
+          "r": 0.13051188000000002,
+          "pvStage1": 1.2310617197259082,
+          "pvTerminal": 1.8436053463989266,
+          "stage1Years": 5
+        },
+        "asOf": "2026-12-11T21:10:33.696Z"
+      }
+    ]
+  },
+  {
+    "ticker": "EMBJ3",
+    "fundamentals": {
+      "ticker": "EMBJ3",
+      "name": "Embraer S.A.",
+      "sector": "Unknown",
+      "currency": "BRL",
+      "fiscalYearEnd": "12-31",
+      "currentPrice": 112.97,
+      "sharesOutstanding": 740465044,
+      "marketCap": 80371589591,
+      "revenueTTM": 45328149000,
+      "operatingIncomeTTM": 3348114000,
+      "ebitdaTTM": 5690227000,
+      "netIncomeTTM": 2073122000,
+      "epsTTM": 2.7997567431420842,
+      "epsForward": 2.84951284688313,
+      "totalDebt": 11936433000,
+      "cashAndEquivalents": 13363738000,
+      "totalEquity": 17667133690.318,
+      "investedCapital": 16239828690.318,
+      "interestExpenseTTM": 0,
+      "effectiveTaxRate": 0.34,
+      "freeCashFlowTTM": 5092736000,
+      "operatingCashFlowTTM": 7029033000,
+      "capitalExpendituresTTM": 2696344000,
+      "depreciationAmortizationTTM": 0,
+      "changeInWorkingCapitalTTM": 0,
+      "fcfHistory5Y": [
+        2063093000,
+        3246243000,
+        577168000,
+        2318333000,
+        1901489000
+      ],
+      "dividendPerShare": 1.118403,
+      "dividendGrowthRate5Y": 0,
+      "payoutRatio": 0.3994643473007049,
+      "revenueGrowth5Y": 0.18233481,
+      "epsGrowth5Y": 0.017771581,
+      "beta": 0.8,
+      "riskFreeRate": 0.07,
+      "equityRiskPremium": 0.055,
+      "longTermGrowthRate": 0.025,
+      "analystTargetPrice": 131.47,
+      "analystTargetLow": null,
+      "analystTargetHigh": null,
+      "peers": [
+        {
+          "ticker": "ERJ",
+          "sector": "Aerospace & Defense",
+          "peRatio": 18,
+          "evToEbitda": 10,
+          "pbRatio": 2.5,
+          "priceToSales": 1.2,
+          "evToRevenue": 1.5,
+          "evToEbit": 12
+        },
+        {
+          "ticker": "BA",
+          "sector": "Aerospace & Defense",
+          "peRatio": 22,
+          "evToEbitda": 14,
+          "pbRatio": 4,
+          "priceToSales": 1.8,
+          "evToRevenue": 2,
+          "evToEbit": 16
+        },
+        {
+          "ticker": "LMT",
+          "sector": "Aerospace & Defense",
+          "peRatio": 17,
+          "evToEbitda": 13,
+          "pbRatio": 16,
+          "priceToSales": 1.7,
+          "evToRevenue": 1.8,
+          "evToEbit": 15
+        },
+        {
+          "ticker": "RTX",
+          "sector": "Aerospace & Defense",
+          "peRatio": 20,
+          "evToEbitda": 14,
+          "pbRatio": 2.5,
+          "priceToSales": 2,
+          "evToRevenue": 2.2,
+          "evToEbit": 16
+        }
+      ],
+      "source": "brapi",
+      "asOf": "2026-12-11T21:10:34.078Z"
+    },
+    "consensus": {
+      "fairValue": 101.66113279976531,
+      "median": 106.3991011640517,
+      "mean": 100.95474791207937,
+      "stdDev": 51.84951579018664,
+      "spread": 7.657298338543187,
+      "certainty": "low",
+      "applicableCount": 18,
+      "totalCount": 24,
+      "varianceVsPrice": -0.10010504735978301,
+      "includedModels": [
+        "dcf",
+        "fcff",
+        "cap_earnings",
+        "epv",
+        "residual_income",
+        "eva",
+        "pe",
+        "ps",
+        "pb",
+        "ev_ebitda",
+        "comps",
+        "analyst_consensus",
+        "dcf_5y_revenue",
+        "dcf_5y_ebitda",
+        "dcf_10y_growth",
+        "dcf_10y_revenue",
+        "dcf_10y_ebitda",
+        "ev_ebit"
+      ],
+      "excluded": [
+        {
+          "id": "fcfe",
+          "reason": "negative_fcf"
+        },
+        {
+          "id": "ddm",
+          "reason": "low_dividend_yield"
+        },
+        {
+          "id": "dividend_growth",
+          "reason": "low_dividend_yield"
+        },
+        {
+          "id": "sum_of_parts",
+          "reason": "not_asset_heavy"
+        },
+        {
+          "id": "adjusted_net_assets",
+          "reason": "not_asset_heavy"
+        },
+        {
+          "id": "dividend_multistage",
+          "reason": "low_dividend_yield"
+        }
+      ],
+      "categoryWeights": {
+        "cash_flow": 1,
+        "earnings": 1,
+        "multiple": 1,
+        "market": 1
+      }
+    },
+    "results": [
+      {
+        "status": "ok",
+        "modelId": "dcf",
+        "modelName": "DCF 5Y (Growth Exit)",
+        "category": "cash_flow",
+        "fairValue": 131.6410649201452,
+        "confidence": 0.75,
+        "inputs": {
+          "fcfTTM": 5092736000,
+          "wacc": 0.09925855799089914,
+          "g1": 0.1,
+          "g2": 0.025,
+          "pvExplicit": 25515251569.590546,
+          "pvTerminal": 70533050358.71162,
+          "equityValue": 97475606928.30217
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "fcff",
+        "modelName": "Free Cash Flow to Firm",
+        "category": "cash_flow",
+        "fairValue": 112.28244399443174,
+        "confidence": 0.7,
+        "inputs": {
+          "fcff": 4332689000,
+          "wacc": 0.09925855799089914,
+          "g1": 0.1,
+          "g2": 0.025,
+          "pv": 21707319956.85574,
+          "pvTerminal": 60006599875.9087
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "fcfe",
+        "modelName": "Free Cash Flow to Equity",
+        "category": "cash_flow",
+        "reason": "negative_fcf",
+        "detail": "FCFE -623,222,000 <= 0"
+      },
+      {
+        "status": "ok",
+        "modelId": "cap_earnings",
+        "modelName": "Capitalization of Earnings",
+        "category": "earnings",
+        "fairValue": 24.559269676684945,
+        "confidence": 0.6,
+        "inputs": {
+          "epsTTM": 2.7997567431420842,
+          "requiredReturn": 0.11400000000000002
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "epv",
+        "modelName": "Earnings Power Value",
+        "category": "earnings",
+        "fairValue": 31.993302027138164,
+        "confidence": 0.7,
+        "inputs": {
+          "nopat": 2209755239.9999995,
+          "wacc": 0.09925855799089914,
+          "ev": 22262616793.23015
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "residual_income",
+        "modelName": "Residual Income",
+        "category": "earnings",
+        "fairValue": 24.559269676684945,
+        "confidence": 0.65,
+        "inputs": {
+          "netIncome": 2073122000,
+          "bookEquity": 17667133690.318,
+          "ri": 59068759.303747654,
+          "r": 0.11400000000000002,
+          "pvRi": 518147011.43638283
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "eva",
+        "modelName": "Economic Value Added",
+        "category": "earnings",
+        "fairValue": 34.73163666480289,
+        "confidence": 0.6,
+        "inputs": {
+          "nopat": 2209755239.9999995,
+          "wacc": 0.09925855799089914,
+          "eva": 597813262.1798027,
+          "pvEva": 8050429180.877286,
+          "g": 0.025
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "ddm",
+        "modelName": "Dividend Discount Model",
+        "category": "dividend",
+        "reason": "low_dividend_yield",
+        "detail": "Dividend yield 0.99% < 2%"
+      },
+      {
+        "status": "n/a",
+        "modelId": "dividend_growth",
+        "modelName": "Dividend Growth (Gordon)",
+        "category": "dividend",
+        "reason": "low_dividend_yield",
+        "detail": "Dividend yield 0.99% < 2%"
+      },
+      {
+        "status": "ok",
+        "modelId": "pe",
+        "modelName": "P/E Multiple",
+        "category": "multiple",
+        "fairValue": 54.14074409077947,
+        "confidence": 0.65,
+        "inputs": {
+          "epsForward": 2.84951284688313,
+          "peerMedianPE": 19
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "ps",
+        "modelName": "P/S Multiple",
+        "category": "multiple",
+        "fairValue": 107.12762390711856,
+        "confidence": 0.55,
+        "inputs": {
+          "peerPs": 1.75,
+          "revenuePerShare": 61.21578508978204
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "pb",
+        "modelName": "P/B Multiple",
+        "category": "multiple",
+        "fairValue": 77.54340999456215,
+        "confidence": 0.6,
+        "inputs": {
+          "peerPb": 3.25,
+          "bvps": 23.859510767557584
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "ev_ebitda",
+        "modelName": "EV/EBITDA Multiple",
+        "category": "multiple",
+        "fairValue": 105.67057842098485,
+        "confidence": 0.7,
+        "inputs": {
+          "peerEv": 13.5,
+          "targetEv": 76818064500,
+          "equity": 78245369500
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "comps",
+        "modelName": "Comparable Companies",
+        "category": "multiple",
+        "fairValue": 85.88424761059129,
+        "confidence": 0.6,
+        "inputs": {
+          "fvPE": 53.1953781196996,
+          "fvPS": 107.12762390711856,
+          "fvPB": 77.54340999456215,
+          "fvEV": 105.67057842098485,
+          "pieces": 4
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "sum_of_parts",
+        "modelName": "Sum of the Parts",
+        "category": "asset",
+        "reason": "not_asset_heavy",
+        "detail": "Sector 'Unknown' is not asset-heavy/financial"
+      },
+      {
+        "status": "ok",
+        "modelId": "analyst_consensus",
+        "modelName": "Analyst Consensus Target",
+        "category": "market",
+        "fairValue": 131.47,
+        "confidence": 0.7,
+        "inputs": {
+          "target": 131.47,
+          "low": 131.47,
+          "high": 131.47
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "adjusted_net_assets",
+        "modelName": "Adjusted Net Assets",
+        "category": "asset",
+        "reason": "not_asset_heavy",
+        "detail": "Sector 'Unknown' is not asset-heavy/financial"
+      },
+      {
+        "status": "ok",
+        "modelId": "dcf_5y_revenue",
+        "modelName": "DCF 5Y (Revenue Exit)",
+        "category": "cash_flow",
+        "fairValue": 153.08876633650792,
+        "confidence": 0.65,
+        "inputs": {
+          "years": 5,
+          "fcfTTM": 5092736000,
+          "wacc": 0.09925855799089914,
+          "g1": 0.1,
+          "pvExplicit": 25515251569.590546,
+          "peerEvRevenue": 1.9,
+          "terminalRevenue": 73001437245.99004,
+          "terminalValue": 138702730767.38107,
+          "pvTerminal": 86414323531.6775,
+          "enterpriseValue": 111929575101.26805,
+          "equityValue": 113356880101.26805
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "dcf_5y_ebitda",
+        "modelName": "DCF 5Y (EBITDA Exit)",
+        "category": "cash_flow",
+        "fairValue": 140.4793349680788,
+        "confidence": 0.7,
+        "inputs": {
+          "years": 5,
+          "fcfTTM": 5092736000,
+          "wacc": 0.09925855799089914,
+          "g1": 0.1,
+          "pvExplicit": 25515251569.590546,
+          "peerEvEbitda": 13.5,
+          "terminalEbitda": 9164167485.770004,
+          "terminalValue": 123716261057.89505,
+          "pvTerminal": 77077480378.63867,
+          "enterpriseValue": 102592731948.22922,
+          "equityValue": 104020036948.22922
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "dcf_10y_growth",
+        "modelName": "DCF 10Y (Growth Exit)",
+        "category": "cash_flow",
+        "fairValue": 166.537524231136,
+        "confidence": 0.72,
+        "inputs": {
+          "years": 10,
+          "fcfTTM": 5092736000,
+          "wacc": 0.09925855799089914,
+          "g1": 0.1,
+          "pvExplicit": 51116668567.16596,
+          "g2": 0.025,
+          "fcfTerminal": 13209245601.279844,
+          "terminalValue": 182328840037.14682,
+          "pvTerminal": 70771241640.2932,
+          "enterpriseValue": 121887910207.45917,
+          "equityValue": 123315215207.45917
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "dcf_10y_revenue",
+        "modelName": "DCF 10Y (Revenue Exit)",
+        "category": "cash_flow",
+        "fairValue": 188.0576548911137,
+        "confidence": 0.62,
+        "inputs": {
+          "years": 10,
+          "fcfTTM": 5092736000,
+          "wacc": 0.09925855799089914,
+          "g1": 0.1,
+          "pvExplicit": 51116668567.16596,
+          "peerEvRevenue": 1.9,
+          "terminalRevenue": 117569544699.03946,
+          "terminalValue": 223382134928.17496,
+          "pvTerminal": 86706146136.31935,
+          "enterpriseValue": 137822814703.48532,
+          "equityValue": 139250119703.48532
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "dcf_10y_ebitda",
+        "modelName": "DCF 10Y (EBITDA Exit)",
+        "category": "cash_flow",
+        "fairValue": 175.40564126369563,
+        "confidence": 0.68,
+        "inputs": {
+          "years": 10,
+          "fcfTTM": 5092736000,
+          "wacc": 0.09925855799089914,
+          "g1": 0.1,
+          "pvExplicit": 51116668567.16596,
+          "peerEvEbitda": 13.5,
+          "terminalEbitda": 14758983377.507458,
+          "terminalValue": 199246275596.35068,
+          "pvTerminal": 77337772309.00462,
+          "enterpriseValue": 128454440876.1706,
+          "equityValue": 129881745876.1706
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "ev_ebit",
+        "modelName": "EV/EBIT Multiple",
+        "category": "multiple",
+        "fairValue": 72.01294974297261,
+        "confidence": 0.68,
+        "inputs": {
+          "ebit": 3348114000,
+          "peerEvEbit": 15.5,
+          "targetEv": 51895767000,
+          "equity": 53323072000
+        },
+        "asOf": "2026-12-11T21:10:34.078Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "dividend_multistage",
+        "modelName": "Dividend (Two-Stage)",
+        "category": "dividend",
+        "reason": "low_dividend_yield",
+        "detail": "Dividend yield 0.99% < 2%"
+      }
+    ]
+  },
+  {
+    "ticker": "GRND3",
+    "fundamentals": {
+      "ticker": "GRND3",
+      "name": "Grendene S.A.",
+      "sector": "Unknown",
+      "currency": "BRL",
+      "fiscalYearEnd": "12-31",
+      "currentPrice": 3.6,
+      "sharesOutstanding": 902160000,
+      "marketCap": 3247775817,
+      "revenueTTM": 2533951000,
+      "operatingIncomeTTM": 324895000,
+      "ebitdaTTM": 347509000,
+      "netIncomeTTM": 562670000,
+      "epsTTM": 0.6236920280216369,
+      "epsForward": 0.5469830228496053,
+      "totalDebt": 293603000,
+      "cashAndEquivalents": 399506000,
+      "totalEquity": 3291381887.4183755,
+      "investedCapital": 3185478887.4183755,
+      "interestExpenseTTM": 0,
+      "effectiveTaxRate": 0.34,
+      "freeCashFlowTTM": 1152643000,
+      "operatingCashFlowTTM": 423795000,
+      "capitalExpendituresTTM": 136367000,
+      "depreciationAmortizationTTM": 0,
+      "changeInWorkingCapitalTTM": 0,
+      "fcfHistory5Y": [
+        690170000,
+        407692000,
+        1209965000,
+        400795000,
+        545615000
+      ],
+      "dividendPerShare": 1.36512,
+      "dividendGrowthRate5Y": 0,
+      "payoutRatio": 2.188772565091439,
+      "revenueGrowth5Y": -0.01683,
+      "epsGrowth5Y": -0.1229918,
+      "beta": 0.8930334,
+      "riskFreeRate": 0.07,
+      "equityRiskPremium": 0.055,
+      "longTermGrowthRate": 0.025,
+      "analystTargetPrice": 6.22,
+      "analystTargetLow": null,
+      "analystTargetHigh": null,
+      "peers": [
+        {
+          "ticker": "VULC3",
+          "sector": "Consumer Cyclical",
+          "peRatio": 14,
+          "evToEbitda": 7,
+          "pbRatio": 1.8,
+          "priceToSales": 1,
+          "evToRevenue": 1.2,
+          "evToEbit": 9
+        },
+        {
+          "ticker": "ALPA4",
+          "sector": "Consumer Cyclical",
+          "peRatio": 16,
+          "evToEbitda": 8,
+          "pbRatio": 1.5,
+          "priceToSales": 1.2,
+          "evToRevenue": 1.4,
+          "evToEbit": 10
+        },
+        {
+          "ticker": "SOMA3",
+          "sector": "Consumer Cyclical",
+          "peRatio": 12,
+          "evToEbitda": 6,
+          "pbRatio": 1.2,
+          "priceToSales": 0.8,
+          "evToRevenue": 1,
+          "evToEbit": 8
+        }
+      ],
+      "source": "brapi",
+      "asOf": "2026-12-11T21:10:34.383Z"
+    },
+    "consensus": {
+      "fairValue": 6.3923804880377775,
+      "median": 6.105659217989606,
+      "mean": 6.921562218067762,
+      "stdDev": 3.7905338478932284,
+      "spread": 6.483207559868105,
+      "certainty": "low",
+      "applicableCount": 21,
+      "totalCount": 24,
+      "varianceVsPrice": 0.7756612466771604,
+      "includedModels": [
+        "dcf",
+        "fcff",
+        "fcfe",
+        "cap_earnings",
+        "epv",
+        "residual_income",
+        "ddm",
+        "dividend_growth",
+        "pe",
+        "ps",
+        "pb",
+        "ev_ebitda",
+        "comps",
+        "analyst_consensus",
+        "dcf_5y_revenue",
+        "dcf_5y_ebitda",
+        "dcf_10y_growth",
+        "dcf_10y_revenue",
+        "dcf_10y_ebitda",
+        "ev_ebit",
+        "dividend_multistage"
+      ],
+      "excluded": [
+        {
+          "id": "eva",
+          "reason": "negative_earnings"
+        },
+        {
+          "id": "sum_of_parts",
+          "reason": "not_asset_heavy"
+        },
+        {
+          "id": "adjusted_net_assets",
+          "reason": "not_asset_heavy"
+        }
+      ],
+      "categoryWeights": {
+        "cash_flow": 1,
+        "earnings": 1,
+        "dividend": 1,
+        "multiple": 1,
+        "market": 1
+      }
+    },
+    "results": [
+      {
+        "status": "ok",
+        "modelId": "dcf",
+        "modelName": "DCF 5Y (Growth Exit)",
+        "category": "cash_flow",
+        "fairValue": 13.134650813543312,
+        "confidence": 0.75,
+        "inputs": {
+          "fcfTTM": 1152643000,
+          "wacc": 0.10924128781395229,
+          "g1": -0.01683,
+          "g2": 0.025,
+          "pvExplicit": 4071688021.528516,
+          "pvTerminal": 7671965556.417718,
+          "equityValue": 11849556577.946234
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "fcff",
+        "modelName": "Free Cash Flow to Firm",
+        "category": "cash_flow",
+        "fairValue": 3.3634286630535977,
+        "confidence": 0.7,
+        "inputs": {
+          "fcff": 287428000,
+          "wacc": 0.10924128781395229,
+          "g1": -0.01683,
+          "g2": 0.025,
+          "pv": 1015333580.8675351,
+          "pvTerminal": 1913114221.7928984
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "fcfe",
+        "modelName": "Free Cash Flow to Equity",
+        "category": "cash_flow",
+        "fairValue": 2.726808193364928,
+        "confidence": 0.65,
+        "inputs": {
+          "fcfe": 426303000,
+          "r": 0.119116837,
+          "g1": -0.1229918,
+          "g2": 0.025,
+          "pv": 1087821584.5222876,
+          "pvTerminal": 1372195695.2038164
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "cap_earnings",
+        "modelName": "Capitalization of Earnings",
+        "category": "earnings",
+        "fairValue": 5.235968681922245,
+        "confidence": 0.6,
+        "inputs": {
+          "epsTTM": 0.6236920280216369,
+          "requiredReturn": 0.119116837
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "epv",
+        "modelName": "Earnings Power Value",
+        "category": "earnings",
+        "fairValue": 2.293176305449101,
+        "confidence": 0.7,
+        "inputs": {
+          "nopat": 214430699.99999997,
+          "wacc": 0.10924128781395229,
+          "ev": 1962908935.7239609
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "residual_income",
+        "modelName": "Residual Income",
+        "category": "earnings",
+        "fairValue": 5.235968681922246,
+        "confidence": 0.65,
+        "inputs": {
+          "netIncome": 562670000,
+          "bookEquity": 3291381887.4183755,
+          "ri": 170611000.21163303,
+          "r": 0.119116837,
+          "pvRi": 1432299618.6645975
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "eva",
+        "modelName": "Economic Value Added",
+        "category": "earnings",
+        "reason": "negative_earnings",
+        "detail": "EVA -133,555,115.966 <= 0 (ROIC below WACC)"
+      },
+      {
+        "status": "ok",
+        "modelId": "ddm",
+        "modelName": "Dividend Discount Model",
+        "category": "dividend",
+        "fairValue": 11.460344602669393,
+        "confidence": 0.6,
+        "inputs": {
+          "dps": 1.36512,
+          "d1": 1.36512,
+          "r": 0.119116837,
+          "g": 0
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "dividend_growth",
+        "modelName": "Dividend Growth (Gordon)",
+        "category": "dividend",
+        "fairValue": 14.867137959598022,
+        "confidence": 0.55,
+        "inputs": {
+          "dps": 1.36512,
+          "d1": 1.3992479999999998,
+          "r": 0.119116837,
+          "g": 0.025
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "pe",
+        "modelName": "P/E Multiple",
+        "category": "multiple",
+        "fairValue": 7.657762319894474,
+        "confidence": 0.65,
+        "inputs": {
+          "epsForward": 0.5469830228496053,
+          "peerMedianPE": 14
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "ps",
+        "modelName": "P/S Multiple",
+        "category": "multiple",
+        "fairValue": 2.808760086902545,
+        "confidence": 0.55,
+        "inputs": {
+          "peerPs": 1,
+          "revenuePerShare": 2.808760086902545
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "pb",
+        "modelName": "P/B Multiple",
+        "category": "multiple",
+        "fairValue": 5.472502473095197,
+        "confidence": 0.6,
+        "inputs": {
+          "peerPb": 1.5,
+          "bvps": 3.648334982063465
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "ev_ebitda",
+        "modelName": "EV/EBITDA Multiple",
+        "category": "multiple",
+        "fairValue": 2.8137647423960273,
+        "confidence": 0.7,
+        "inputs": {
+          "peerEv": 7,
+          "targetEv": 2432563000,
+          "equity": 2538466000
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "comps",
+        "modelName": "Comparable Companies",
+        "category": "multiple",
+        "fairValue": 4.956678923674172,
+        "confidence": 0.6,
+        "inputs": {
+          "fvPE": 8.731688392302917,
+          "fvPS": 2.808760086902545,
+          "fvPB": 5.472502473095197,
+          "fvEV": 2.8137647423960273,
+          "pieces": 4
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "sum_of_parts",
+        "modelName": "Sum of the Parts",
+        "category": "asset",
+        "reason": "not_asset_heavy",
+        "detail": "Sector 'Unknown' is not asset-heavy/financial"
+      },
+      {
+        "status": "ok",
+        "modelId": "analyst_consensus",
+        "modelName": "Analyst Consensus Target",
+        "category": "market",
+        "fairValue": 6.22,
+        "confidence": 0.7,
+        "inputs": {
+          "target": 6.22,
+          "low": 6.22,
+          "high": 6.22
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "n/a",
+        "modelId": "adjusted_net_assets",
+        "modelName": "Adjusted Net Assets",
+        "category": "asset",
+        "reason": "not_asset_heavy",
+        "detail": "Sector 'Unknown' is not asset-heavy/financial"
+      },
+      {
+        "status": "ok",
+        "modelId": "dcf_5y_revenue",
+        "modelName": "DCF 5Y (Revenue Exit)",
+        "category": "cash_flow",
+        "fairValue": 6.474433172723084,
+        "confidence": 0.65,
+        "inputs": {
+          "years": 5,
+          "fcfTTM": 1152643000,
+          "wacc": 0.10924128781395229,
+          "g1": -0.01683,
+          "pvExplicit": 4071688021.528516,
+          "peerEvRevenue": 1.2,
+          "terminalRevenue": 2327776629.3105345,
+          "terminalValue": 2793331955.1726413,
+          "pvTerminal": 1663383609.5753424,
+          "enterpriseValue": 5735071631.103858,
+          "equityValue": 5840974631.103858
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "dcf_5y_ebitda",
+        "modelName": "DCF 5Y (EBITDA Exit)",
+        "category": "cash_flow",
+        "fairValue": 6.105659217989606,
+        "confidence": 0.7,
+        "inputs": {
+          "years": 5,
+          "fcfTTM": 1152643000,
+          "wacc": 0.10924128781395229,
+          "g1": -0.01683,
+          "pvExplicit": 4071688021.528516,
+          "peerEvEbitda": 7,
+          "terminalEbitda": 319234005.975283,
+          "terminalValue": 2234638041.826981,
+          "pvTerminal": 1330690498.572987,
+          "enterpriseValue": 5402378520.101503,
+          "equityValue": 5508281520.101503
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "dcf_10y_growth",
+        "modelName": "DCF 10Y (Growth Exit)",
+        "category": "cash_flow",
+        "fairValue": 11.751517118372856,
+        "confidence": 0.72,
+        "inputs": {
+          "years": 10,
+          "fcfTTM": 1152643000,
+          "wacc": 0.10924128781395229,
+          "g1": -0.01683,
+          "pvExplicit": 6299032827.562908,
+          "g2": 0.025,
+          "fcfTerminal": 972704666.3569232,
+          "terminalValue": 11835316255.109724,
+          "pvTerminal": 4196812855.9483476,
+          "enterpriseValue": 10495845683.511255,
+          "equityValue": 10601748683.511255
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "dcf_10y_revenue",
+        "modelName": "DCF 10Y (Revenue Exit)",
+        "category": "cash_flow",
+        "fairValue": 8.108163037484644,
+        "confidence": 0.62,
+        "inputs": {
+          "years": 10,
+          "fcfTTM": 1152643000,
+          "wacc": 0.10924128781395229,
+          "g1": -0.01683,
+          "pvExplicit": 6299032827.562908,
+          "peerEvRevenue": 1.2,
+          "terminalRevenue": 2138377591.3442345,
+          "terminalValue": 2566053109.6130815,
+          "pvTerminal": 909924538.3342377,
+          "enterpriseValue": 7208957365.897146,
+          "equityValue": 7314860365.897146
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "dcf_10y_ebitda",
+        "modelName": "DCF 10Y (EBITDA Exit)",
+        "category": "cash_flow",
+        "fairValue": 7.906431778033181,
+        "confidence": 0.68,
+        "inputs": {
+          "years": 10,
+          "fcfTTM": 1152643000,
+          "wacc": 0.10924128781395229,
+          "g1": -0.01683,
+          "pvExplicit": 6299032827.562908,
+          "peerEvEbitda": 7,
+          "terminalEbitda": 293259600.6751683,
+          "terminalValue": 2052817204.726178,
+          "pvTerminal": 727930665.307507,
+          "enterpriseValue": 7026963492.870415,
+          "equityValue": 7132866492.870415
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "ev_ebit",
+        "modelName": "EV/EBIT Multiple",
+        "category": "multiple",
+        "fairValue": 3.358559457302474,
+        "confidence": 0.68,
+        "inputs": {
+          "ebit": 324895000,
+          "peerEvEbit": 9,
+          "targetEv": 2924055000,
+          "equity": 3029958000
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      },
+      {
+        "status": "ok",
+        "modelId": "dividend_multistage",
+        "modelName": "Dividend (Two-Stage)",
+        "category": "dividend",
+        "fairValue": 13.401090350031872,
+        "confidence": 0.62,
+        "inputs": {
+          "dps": 1.36512,
+          "g1": 0,
+          "g2": 0.025,
+          "r": 0.119116837,
+          "pvStage1": 4.931737575270785,
+          "pvTerminal": 8.469352774761086,
+          "stage1Years": 5
+        },
+        "asOf": "2026-12-11T21:10:34.383Z"
+      }
+    ]
+  }
+]

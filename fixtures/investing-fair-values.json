@@ -1,0 +1,17 @@
+[
+  {
+    "ticker": "ITSA4",
+    "investingFairValue": 13.2,
+    "note": "Proxy updated to R$13.20 (residual-income / ~1.5x book, historical Itaúsa average). DCF-based targets are invalid for financial holdings; this is a more defensible book-value anchor."
+  },
+  {
+    "ticker": "EMBJ3",
+    "investingFairValue": 124.13,
+    "note": "Direct Investing.com consensus figure."
+  },
+  {
+    "ticker": "GRND3",
+    "investingFairValue": 6.22,
+    "note": "Proxy target."
+  }
+]
