@@ -1,6 +1,6 @@
 # Scientific Methodology Page — UI Spec
 
-Blueprint for the frontend "Scientific Methodology" page. This page explains (and proves) how the fair-value engine works using the frozen golden dataset at `fixtures/methodology-example.json` (captured baseline: ITSA4/EMBJ3/GRND3, brapi fundamentals, 24-model engine).
+Blueprint for the frontend "Scientific Methodology" page. This page explains (and proves) how the fair-value engine works using live valuations for ITSA4/EMBJ3/GRND3. The frozen golden dataset at `fixtures/methodology-example.json` remains a historical reference and test fixture.
 
 **Design principle:** no magic, no black box, no AI-estimated values. Every number shown is traceable to a named model, explicit inputs, and a deterministic formula.
 
@@ -39,7 +39,7 @@ Where:
 Also show (secondary, smaller): `Median` and unweighted `Mean` of all applicable (untrimmed) models, for side-by-side comparison (the table in the baseline shows all three).
 
 ### A4. Evidence block (from golden dataset)
-A small table pulled from `fixtures/methodology-example.json`:
+A live table computed from brapi fundamentals and the 24-model engine:
 
 | Ticker | Current | Consensus (weighted mean) | Mean | Median | Min | Max | Applicable/Total |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -47,7 +47,7 @@ A small table pulled from `fixtures/methodology-example.json`:
 | EMBJ3 | R$112.97 | R$101.66 | R$100.95 | R$106.40 | R$24.56 | R$188.06 | 18/24 |
 | GRND3 | R$3.60 | R$6.39 | R$6.92 | R$6.11 | R$2.29 | R$14.87 | 21/24 |
 
-(Values reflect the frozen baseline; the live page computes from current fundamentals.)
+(The values above are a historical fixture snapshot; the live page requests current values from `/api/valuation/:ticker`.)
 
 ---
 

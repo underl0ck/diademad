@@ -9,12 +9,6 @@ export type MethodologyTickerPayload = {
 
 export type MethodologyPayload = MethodologyTickerPayload[];
 
-export async function loadMethodologyExample(): Promise<MethodologyPayload> {
-  // Async dynamic import so swapping to a live endpoint later is a one-line change.
-  const mod = await import("../../fixtures/methodology-example.json");
-  return mod.default as unknown as MethodologyPayload;
-}
-
 export function fmtBrl(v: number): string {
   return `R$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
