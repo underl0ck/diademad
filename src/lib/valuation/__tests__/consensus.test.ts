@@ -8,11 +8,12 @@ import { ITUB_MOCK, NEG_MOCK } from "../../mock/fundamentals";
 const models = (f: typeof ITUB_MOCK) => [peModel(f), ddmModel(f), dcfModel(f)];
 
 describe("buildConsensus", () => {
-  it("includes all 3 models for ITUB", () => {
+  it("includes applicable models for ITUB (DCF excluded for financials)", () => {
     const c = buildConsensus(models(ITUB_MOCK), ITUB_MOCK.currentPrice);
-    expect(c.applicableCount).toBe(3);
+    expect(c.applicableCount).toBe(2);
     expect(c.totalCount).toBe(3);
-    expect(c.includedModels).toEqual(["pe", "ddm", "dcf"]);
+    expect(c.includedModels).toEqual(["pe", "ddm"]);
+    expect(c.excluded[0]).toEqual({ id: "dcf", reason: "invalid_for_financials" });
     expect(c.fairValue).toBeGreaterThan(0);
   });
 
@@ -22,7 +23,7 @@ describe("buildConsensus", () => {
     expect(c.fairValue).toBe(0);
     expect(c.excluded).toHaveLength(3);
     expect(c.excluded.map((e) => e.reason).sort()).toEqual(
-      ["negative_earnings", "negative_fcf", "no_dividend"]
+      ["low_dividend_yield", "negative_earnings", "negative_fcf"]
     );
   });
 

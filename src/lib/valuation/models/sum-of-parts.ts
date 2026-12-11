@@ -4,6 +4,10 @@ import { median } from "../math";
 
 export function sumOfPartsModel(f: Fundamentals): ModelResult {
   const meta = MODELS.sum_of_parts;
+  // TODO: Distinguish holding companies (ITSA4, multi-stake entities)
+  // from pure-play banks (ITUB4, BBDC4, BBAS3). SOTP applies more
+  // strongly to the former. Current rule treats both as "Financials"
+  // for simplicity — a refined taxonomy is a future enhancement.
   // Allowed for Financials (holding/bank decomposition), but not for non-asset-heavy sectors.
   if (f.sector !== "Financials") {
     return { status: "n/a", modelId: "sum_of_parts", modelName: meta.name, category: meta.category,

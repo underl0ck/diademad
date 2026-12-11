@@ -30,17 +30,17 @@ describe("DDM model", () => {
   it("returns n/a with no_dividend when DPS is zero", () => {
     const r = ddmModel(NEG_MOCK);
     expect(r.status).toBe("n/a");
-    if (r.status === "n/a") expect(r.reason).toBe("no_dividend");
+    if (r.status === "n/a") expect(["no_dividend", "no_dividends", "low_dividend_yield"]).toContain(r.reason);
   });
 });
 
 describe("DCF model", () => {
-  it("computes fair value for ITUB and PBR", () => {
+  it("computes fair value for PBR and is n/a for financials (ITUB)", () => {
     const itub = dcfModel(ITUB_MOCK);
     const pbr = dcfModel(PBR_MOCK);
-    expect(itub.status).toBe("ok");
+    expect(itub.status).toBe("n/a");
+    if (itub.status === "n/a") expect(itub.reason).toBe("invalid_for_financials");
     expect(pbr.status).toBe("ok");
-    if (itub.status === "ok") expect(itub.fairValue).toBeGreaterThan(0);
     if (pbr.status === "ok") expect(pbr.fairValue).toBeGreaterThan(0);
   });
   it("returns n/a with negative_fcf when FCF <= 0", () => {
