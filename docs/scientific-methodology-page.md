@@ -131,6 +131,9 @@ Rendered as a small matrix with the active row highlighted per ticker. Note: mul
 - **EMBJ3 — Industrials, ~1% yield:** DCF family + multiples carry weight; dividend models excluded (`low_dividend_yield`); asset models excluded.
 - **GRND3 — Consumer cyclical:** broad model coverage (21/24); DCF + multiples + dividend all contribute.
 
+### D4. Known limitations
+- Sector taxonomy is currently coarse: "Financials" includes both holding companies and pure-play banks. SOTP and Adjusted Net Assets are more appropriate for holdings (ITSA4) than pure banks (ITUB4). Refined sub-sector routing is on the roadmap.
+
 ---
 
 ## Section E — Data Sources
@@ -155,6 +158,7 @@ Each result carries `source` and `asOf` timestamp; the UI shows "Data as of {asO
 - Fundamentals are as-reported by the data provider; restatements/lag can affect outputs.
 - Some fields are proxied/normalized (e.g., BRL risk-free uses a normalized rate; beta clamped) — the UI should flag normalized inputs.
 - Consensus is a statistical aggregate of models, not a guarantee or investment advice. Dispersion (Section C) communicates uncertainty.
+- Sector taxonomy is currently coarse: "Financials" includes both holding companies and pure-play banks. SOTP and Adjusted Net Assets are more appropriate for holdings (ITSA4) than pure banks (ITUB4). Refined sub-sector routing is on the roadmap.
 
 ---
 
