@@ -1,11 +1,16 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import type { Quote, Fundamentals, PriceSeries } from "./valuation/types";
 import { useMe } from "./auth";
+import type { MethodologyTickerPayload } from "./methodology";
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(path);
   if (!res.ok) throw new Error(`${path} returned ${res.status}`);
   return (await res.json()) as T;
+}
+
+export function fetchValuation(ticker: string): Promise<MethodologyTickerPayload> {
+  return get<MethodologyTickerPayload>(`/api/valuation/${encodeURIComponent(ticker)}`);
 }
 
 async function csrfToken(): Promise<string | null> {

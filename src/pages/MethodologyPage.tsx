@@ -1,7 +1,7 @@
 import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { loadMethodologyExample } from "../lib/methodology";
+import { fetchValuation } from "../lib/api";
 import { ConsensusFormulaCard } from "../components/methodology/ConsensusFormulaCard";
 import { ConsensusEvidenceTable } from "../components/methodology/ConsensusEvidenceTable";
 import { ApplicabilityMatrix } from "../components/methodology/ApplicabilityMatrix";
@@ -16,10 +16,11 @@ const TICKERS = ["ITSA4", "EMBJ3", "GRND3"] as const;
 export default function MethodologyPage() {
   const [selected, setSelected] = useState<(typeof TICKERS)[number]>("ITSA4");
   const { data, isLoading, error } = useQuery({
-    queryKey: ["methodology-example"],
-    queryFn: loadMethodologyExample,
-    staleTime: Infinity,
+    queryKey: ["methodology-live"],
+    queryFn: () => Promise.all(TICKERS.map(fetchValuation)),
+    staleTime: 5 * 60 * 1000,
   });
+  const selectedFundamentals = data?.find((row) => row.ticker === selected)?.fundamentals;
 
   return (
     <div className="min-h-screen">
@@ -34,7 +35,7 @@ export default function MethodologyPage() {
           </div>
           <div className="flex items-center gap-3 text-xs">
             <span className="rounded bg-gray-800 px-2 py-1 uppercase tracking-wide text-gray-400">
-              brapi · frozen baseline
+              brapi · live · {selectedFundamentals?.asOf ?? "…"}
             </span>
           </div>
         </div>
@@ -68,10 +69,13 @@ export default function MethodologyPage() {
             ))}
             <span className="ml-2 text-[11px] text-gray-600">(controls Section C dispersion chart)</span>
           </div>
+          <p className="max-w-3xl text-[11px] leading-relaxed text-gray-500">
+            Peers and analyst targets are currently static placeholders for the 3 benchmark tickers. Live peer discovery is on the roadmap.
+          </p>
         </div>
 
-        {isLoading && <div className="text-sm text-gray-400">Loading baseline…</div>}
-        {error && <div className="text-sm text-bear">Failed to load baseline: {String(error)}</div>}
+        {isLoading && <div className="text-sm text-gray-400">Loading live valuations…</div>}
+        {error && <div className="text-sm text-bear">Failed to load live valuations: {String(error)}</div>}
 
         {data && (
           <>

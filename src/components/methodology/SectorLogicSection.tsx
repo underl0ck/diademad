@@ -119,7 +119,7 @@ function whyLine(t: MethodologyTickerPayload): string {
 export function SectorExampleCards({ data }: { data: MethodologyTickerPayload[] }) {
   return (
     <div className="mt-5">
-      <p className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500">Live examples (frozen baseline)</p>
+      <p className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500">Live examples</p>
       <div className="grid gap-3 md:grid-cols-3">
         {data.map((t) => {
           const drivers = topDrivers(t);

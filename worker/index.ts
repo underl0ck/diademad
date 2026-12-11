@@ -3,6 +3,9 @@ import { secureHeaders } from "hono/secure-headers";
 import { withCache } from "./lib/cache";
 import { mockFundamentals, mockQuote, mockSeries } from "./lib/mock";
 import { fetchFundamentalsFmp, fetchQuoteFmp, fetchSeriesFmp } from "./lib/fmp";
+import { fetchFundamentalsBrapi, isB3Ticker } from "./lib/brapi";
+import { runAllModels } from "../src/lib/valuation/models";
+import { buildConsensus } from "../src/lib/valuation/consensus";
 import { rateLimit, maxBodySize, csrfProtection, generateCsrfToken } from "./middleware/security";
 import { withSession, requireAuth } from "./middleware/auth";
 import type { Bindings, AuthVariables } from "./lib/bindings";
@@ -35,6 +38,7 @@ app.route("/api/auth", authRoutes);
 app.use("/api/quote/*", rateLimit("API_LIMITER"));
 app.use("/api/fundamentals/*", rateLimit("API_LIMITER"));
 app.use("/api/series/*", rateLimit("API_LIMITER"));
+app.use("/api/valuation/*", rateLimit("API_LIMITER"));
 app.use("/api/watchlist", rateLimit("HEAVY_LIMITER"), requireAuth);
 app.use("/api/watchlist/*", rateLimit("HEAVY_LIMITER"), requireAuth, maxBodySize(256), csrfProtection);
 
@@ -74,6 +78,20 @@ app.get("/api/series/:ticker", async (c) => {
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const { data, hit } = await withCache(`v1:series:${ticker}`, c.executionCtx, 3600,
     async () => (await fetchSeriesFmp(ticker, c.env)) ?? mockSeries(ticker));
+  c.header("X-Cache", hit ? "HIT" : "MISS");
+  return data ? c.json(data) : c.json({ error: "not found" }, 404);
+});
+
+app.get("/api/valuation/:ticker", async (c) => {
+  const ticker = c.req.param("ticker").toUpperCase();
+  if (!TICKER_RE.test(ticker) || !isB3Ticker(ticker)) return c.json({ error: "invalid ticker" }, 400);
+  const { data, hit } = await withCache(`v1:valuation:${ticker}`, c.executionCtx, 3600, async () => {
+    const fundamentals = await fetchFundamentalsBrapi(ticker, c.env);
+    if (!fundamentals) return null;
+    const results = runAllModels(fundamentals);
+    const consensus = buildConsensus(results, fundamentals.currentPrice, { sector: fundamentals.sector });
+    return { ticker, fundamentals, consensus, results };
+  });
   c.header("X-Cache", hit ? "HIT" : "MISS");
   return data ? c.json(data) : c.json({ error: "not found" }, 404);
 });

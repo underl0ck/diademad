@@ -5,7 +5,7 @@ export function ConsensusEvidenceTable({ data }: { data: MethodologyPayload }) {
   return (
     <section className="rounded-lg border border-gray-800 bg-gray-900/50">
       <div className="flex items-baseline justify-between border-b border-gray-800 px-4 py-3">
-        <h2 className="text-sm font-medium">Evidence (frozen baseline)</h2>
+        <h2 className="text-sm font-medium">Live evidence</h2>
         <span className="text-xs text-gray-500">3 tickers · 24 models · brapi fundamentals</span>
       </div>
       <div className="overflow-x-auto p-4">
@@ -50,8 +50,7 @@ export function ConsensusEvidenceTable({ data }: { data: MethodologyPayload }) {
           </tbody>
         </table>
         <p className="mt-3 text-[11px] text-gray-500">
-          Values reflect the frozen baseline (<span className="font-mono">fixtures/methodology-example.json</span>).
-          The live page computes from current fundamentals. Consensus = trimmed (15%/15%) confidence-weighted mean, clamped to [0.2x, 5x] price.
+          Values reflect live brapi fundamentals. Consensus = trimmed (15%/15%) confidence-weighted mean, clamped to [0.2x, 5x] price.
         </p>
       </div>
     </section>

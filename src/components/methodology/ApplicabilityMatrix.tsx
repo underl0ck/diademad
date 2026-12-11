@@ -135,7 +135,7 @@ export function ApplicabilityMatrix({ tickers }: { tickers: MethodologyTickerPay
           </tbody>
         </table>
       </div>
-      <p className="mt-2 text-[11px] text-gray-500">Click any cell for the model detail/inputs. Values from frozen baseline (brapi).</p>
+      <p className="mt-2 text-[11px] text-gray-500">Click any cell for the model detail/inputs. Values use live brapi fundamentals.</p>
     </div>
   );
 }
