@@ -12,6 +12,10 @@ function wacc(f: Fundamentals): number {
 
 export function dcfModel(f: Fundamentals): ModelResult {
   const meta = MODELS.dcf;
+  if (f.sector === "Financials") {
+    return { status: "n/a", modelId: "dcf", modelName: meta.name, category: meta.category,
+      reason: "invalid_for_financials", detail: "DCF is not applicable to financials" };
+  }
   if (f.freeCashFlowTTM <= 0) {
     return { status: "n/a", modelId: "dcf", modelName: meta.name, category: meta.category,
       reason: "negative_fcf", detail: `FCF ${f.freeCashFlowTTM.toLocaleString()} <= 0` };

@@ -4,6 +4,10 @@ import { waccFor } from "../math";
 
 export function fcffModel(f: Fundamentals): ModelResult {
   const meta = MODELS.fcff;
+  if (f.sector === "Financials") {
+    return { status: "n/a", modelId: "fcff", modelName: meta.name, category: meta.category,
+      reason: "invalid_for_financials", detail: "FCFF is not applicable to financials" };
+  }
   const fcff =
     f.operatingCashFlowTTM +
     f.interestExpenseTTM * (1 - f.effectiveTaxRate) -

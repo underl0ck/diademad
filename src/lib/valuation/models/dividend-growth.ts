@@ -4,9 +4,14 @@ import { costOfEquity } from "../math";
 
 export function dividendGrowthModel(f: Fundamentals): ModelResult {
   const meta = MODELS.dividend_growth;
-  if (f.dividendPerShare <= 0) {
+  const dividendYield = f.currentPrice > 0 ? f.dividendPerShare / f.currentPrice : 0;
+  if (dividendYield < 0.02) {
     return { status: "n/a", modelId: "dividend_growth", modelName: meta.name, category: meta.category,
-      reason: "no_dividend", detail: "Company does not pay a dividend" };
+      reason: "low_dividend_yield", detail: `Dividend yield ${(dividendYield * 100).toFixed(2)}% < 2%` };
+  }
+  if (f.dividendPerShare <= 0.1 || f.payoutRatio <= 0) {
+    return { status: "n/a", modelId: "dividend_growth", modelName: meta.name, category: meta.category,
+      reason: "no_dividends", detail: "Dividend too small or no payout to support dividend growth model" };
   }
   const r = costOfEquity(f);
   // Conservative forward growth, capped at long-term rate.

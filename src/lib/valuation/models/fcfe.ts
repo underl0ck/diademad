@@ -4,6 +4,10 @@ import { costOfEquity } from "../math";
 
 export function fcfeModel(f: Fundamentals): ModelResult {
   const meta = MODELS.fcfe;
+  if (f.sector === "Financials") {
+    return { status: "n/a", modelId: "fcfe", modelName: meta.name, category: meta.category,
+      reason: "invalid_for_financials", detail: "FCFE is not applicable to financials" };
+  }
   const fcfe =
     f.netIncomeTTM +
     f.depreciationAmortizationTTM -

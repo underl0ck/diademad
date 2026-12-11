@@ -4,9 +4,10 @@ import { median } from "../math";
 
 export function sumOfPartsModel(f: Fundamentals): ModelResult {
   const meta = MODELS.sum_of_parts;
-  if (f.sector === "Financials") {
+  // Allowed for Financials (holding/bank decomposition), but not for non-asset-heavy sectors.
+  if (f.sector !== "Financials") {
     return { status: "n/a", modelId: "sum_of_parts", modelName: meta.name, category: meta.category,
-      reason: "not_applicable_sector", detail: "Segment/EV decomposition is not meaningful for financials" };
+      reason: "not_asset_heavy", detail: `Sector '${f.sector}' is not asset-heavy/financial` };
   }
   if (f.ebitdaTTM <= 0) {
     return { status: "n/a", modelId: "sum_of_parts", modelName: meta.name, category: meta.category,

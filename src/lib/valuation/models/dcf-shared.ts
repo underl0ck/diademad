@@ -6,6 +6,10 @@ export type TerminalMethod = "growth" | "revenue" | "ebitda";
 export interface DcfConfig { years: 5 | 10; terminalMethod: TerminalMethod; }
 
 export function runDcf(f: Fundamentals, meta: ModelMeta, config: DcfConfig): ModelResult {
+  if (f.sector === "Financials") {
+    return { status: "n/a", modelId: meta.id, modelName: meta.name, category: meta.category,
+      reason: "invalid_for_financials", detail: "DCF models are not applicable to financials" };
+  }
   if (f.freeCashFlowTTM <= 0) {
     return { status: "n/a", modelId: meta.id, modelName: meta.name, category: meta.category,
       reason: "negative_fcf", detail: `FCF ${f.freeCashFlowTTM.toLocaleString()} <= 0` };

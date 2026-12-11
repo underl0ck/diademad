@@ -4,9 +4,14 @@ import { costOfEquity } from "../math";
 
 export function ddmModel(f: Fundamentals): ModelResult {
   const meta = MODELS.ddm;
-  if (f.dividendPerShare <= 0) {
+  const dividendYield = f.currentPrice > 0 ? f.dividendPerShare / f.currentPrice : 0;
+  if (dividendYield < 0.02) {
     return { status: "n/a", modelId: "ddm", modelName: meta.name, category: meta.category,
-      reason: "no_dividend", detail: "Company does not pay a dividend" };
+      reason: "low_dividend_yield", detail: `Dividend yield ${(dividendYield * 100).toFixed(2)}% < 2%` };
+  }
+  if (f.dividendPerShare <= 0.1 || f.payoutRatio <= 0) {
+    return { status: "n/a", modelId: "ddm", modelName: meta.name, category: meta.category,
+      reason: "no_dividends", detail: "Dividend too small or no payout to support DDM" };
   }
   const r = costOfEquity(f);
   // v1: cap perpetual growth at 5%. Day 3 will replace this with a two-stage model.

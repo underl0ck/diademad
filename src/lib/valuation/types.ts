@@ -1,4 +1,4 @@
-export type DataSource = "fmp" | "yahoo" | "mock";
+export type DataSource = "fmp" | "yahoo" | "mock" | "brapi";
 export type AsOf = string;
 
 export type ModelCategory =
@@ -15,9 +15,9 @@ export type ModelId =
   | "ev_ebit" | "dividend_multistage";
 
 export type NaReason =
-  | "negative_earnings" | "no_dividend" | "negative_fcf"
+  | "negative_earnings" | "no_dividend" | "no_dividends" | "low_dividend_yield" | "negative_fcf"
   | "growth_exceeds_discount_rate" | "insufficient_history"
-  | "missing_inputs" | "not_applicable_sector";
+  | "missing_inputs" | "not_applicable_sector" | "not_asset_heavy" | "invalid_for_financials";
 
 export type ModelResult =
   | {

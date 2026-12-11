@@ -4,6 +4,10 @@ import { median } from "../math";
 
 export function psModel(f: Fundamentals): ModelResult {
   const meta = MODELS.ps;
+  if (f.sector === "Financials") {
+    return { status: "n/a", modelId: "ps", modelName: meta.name, category: meta.category,
+      reason: "invalid_for_financials", detail: "P/S is not meaningful for financials" };
+  }
   if (f.revenueTTM <= 0) {
     return { status: "n/a", modelId: "ps", modelName: meta.name, category: meta.category,
       reason: "missing_inputs", detail: `Revenue ${f.revenueTTM} <= 0` };

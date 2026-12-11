@@ -4,9 +4,14 @@ import { costOfEquity } from "../math";
 
 export function dividendMultistageModel(f: Fundamentals): ModelResult {
   const meta = MODELS.dividend_multistage;
-  if (f.dividendPerShare <= 0) {
+  const dividendYield = f.currentPrice > 0 ? f.dividendPerShare / f.currentPrice : 0;
+  if (dividendYield < 0.02) {
     return { status: "n/a", modelId: meta.id, modelName: meta.name, category: meta.category,
-      reason: "no_dividend", detail: "Company does not pay a dividend" };
+      reason: "low_dividend_yield", detail: `Dividend yield ${(dividendYield * 100).toFixed(2)}% < 2%` };
+  }
+  if (f.dividendPerShare <= 0.1 || f.payoutRatio <= 0) {
+    return { status: "n/a", modelId: meta.id, modelName: meta.name, category: meta.category,
+      reason: "no_dividends", detail: "Dividend too small or no payout to support multistage dividend model" };
   }
   const r = costOfEquity(f);
   const g1 = Math.min(f.dividendGrowthRate5Y, 0.15);
