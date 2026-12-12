@@ -53,6 +53,7 @@ type AnnualRow = {
   totalEquity: number | null;
   operatingCashFlow: number | null;
   capitalExpenditures: number | null;
+  commonDividendsPaid: number | null;
   depreciationAmortization: number | null;
   changeInWorkingCapital: number | null;
   interestExpense: number | null;
@@ -87,6 +88,7 @@ function toAnnualRows(series: AnyObj[]): AnnualRow[] {
       totalEquity: pickNum(s, "stockholdersEquity", "commonStockEquity", "totalEquityGrossMinorityInterest"),
       operatingCashFlow: pickNum(s, "operatingCashFlow"),
       capitalExpenditures: pickNum(s, "capitalExpenditure"),
+      commonDividendsPaid: pickNum(s, "commonDividendsPaid", "commonStockDividendPaid", "cashDividendsPaid"),
       depreciationAmortization: pickNum(s, "depreciationAndAmortization", "depreciationAmortizationDepletion"),
       changeInWorkingCapital: pickNum(s, "changeInWorkingCapital"),
       interestExpense: pickNum(s, "interestExpense", "interestExpenseNonOperating"),
@@ -246,7 +248,19 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
 
     const betaRaw = num(dks.beta);
     const beta = Math.max(0.8, Math.min(2.0, betaRaw ?? 1.0));
-    const dividendPerShare = Math.abs(num(dks.lastDividendValue) ?? num(dks.trailingAnnualDividendRate) ?? num(dks.dividendRate) ?? 0);
+    const dividendYield = num(dks.dividendYield);
+    const reportedDividendPerShare = [
+      num(dks.trailingAnnualDividendRate),
+      num(dks.dividendRate),
+      dividendYield == null ? null : dividendYield * currentPrice,
+    ].find((value): value is number => value != null && value > 0);
+    const cashDividendsPerShare = latest.commonDividendsPaid == null
+      ? null
+      : Math.abs(latest.commonDividendsPaid) / sharesOutstanding;
+    const lastDividendValue = num(dks.lastDividendValue);
+    const dividendPerShare = reportedDividendPerShare
+      ?? (cashDividendsPerShare != null && cashDividendsPerShare > 0 ? cashDividendsPerShare : null)
+      ?? (lastDividendValue != null && lastDividendValue > 0 ? lastDividendValue : 0);
     const epsForward = num(dks.forwardEps) ?? (epsTTM * (1 + epsGrowth5Y));
 
     // TODO: replace synthetic targets with live consensus source.

@@ -6,6 +6,9 @@ describe("syntheticPeersFor", () => {
     ["PETR3", ["XOM", "CVX", "SHEL", "BP"]],
     ["PETR4", ["XOM", "CVX", "SHEL", "BP"]],
     ["VALE3", ["RIO", "BHP", "FCX", "AA"]],
+    ["WEGE3", ["CAT", "DE", "ETN", "HON"]],
+    ["EMBR3", ["CAT", "DE", "ETN", "HON"]],
+    ["RAIL3", ["CAT", "DE", "ETN", "HON"]],
   ])("maps %s to its peer group", (ticker, expected) => {
     const peers = syntheticPeersFor(ticker);
     expect(peers.map((peer) => peer.ticker)).toEqual(expected);

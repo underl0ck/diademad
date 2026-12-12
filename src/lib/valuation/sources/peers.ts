@@ -39,7 +39,7 @@ const sets: Record<string, Peer[]> = {
     { ticker: "ALPA4", sector: "Consumer Cyclical", pe: 16, evEbitda: 8, pb: 1.5, ps: 1.2, evRev: 1.4, evEbit: 10 },
     { ticker: "SOMA3", sector: "Consumer Cyclical", pe: 12, evEbitda: 6, pb: 1.2, ps: 0.8, evRev: 1.0, evEbit: 8 },
   ],
-  // USD-listed Energy/Materials peer multiples from Yahoo Finance, as of 2026-12-12.
+  // USD-listed Energy/Materials/Industrials peer multiples from Yahoo Finance, as of 2026-12-12.
   PETR3: [
     { ticker: "XOM", sector: "Energy", pe: 15.69, evEbitda: 8.79, pb: 2.34, ps: 1.60, evRev: 1.77, evEbit: 13.72 },
     { ticker: "CVX", sector: "Energy", pe: 14.55, evEbitda: 7.51, pb: 1.99, ps: 1.70, evRev: 1.92, evEbit: 12.77 },
@@ -57,6 +57,24 @@ const sets: Record<string, Peer[]> = {
     { ticker: "BHP", sector: "Materials", pe: 19.77, evEbitda: 6.78, pb: 3.69, ps: 3.20, evRev: 3.45, evEbit: 8.20 },
     { ticker: "FCX", sector: "Materials", pe: 21.45, evEbitda: 9.27, pb: 3.49, ps: 2.77, evRev: 3.49, evEbit: 12.21 },
     { ticker: "AA", sector: "Materials", pe: 6.29, evEbitda: 3.37, pb: 1.14, ps: 0.66, evRev: 0.67, evEbit: 4.41 },
+  ],
+  WEGE3: [
+    { ticker: "CAT", sector: "Industrials", pe: 20.80, evEbitda: 16.56, pb: 11.29, ps: 3.12, evRev: 3.61, evEbit: 19.24 },
+    { ticker: "DE", sector: "Industrials", pe: 36.06, evEbitda: 25.34, pb: 6.01, ps: 3.56, evRev: 4.76, evEbit: 34.41 },
+    { ticker: "ETN", sector: "Industrials", pe: 32.00, evEbitda: 20.47, pb: 5.93, ps: 3.89, evRev: 4.52, evEbit: 25.48 },
+    { ticker: "HON", sector: "Industrials", pe: 11.29, evEbitda: 9.25, pb: 3.22, ps: 1.92, evRev: 2.21, evEbit: 10.90 },
+  ],
+  EMBR3: [
+    { ticker: "CAT", sector: "Industrials", pe: 20.80, evEbitda: 16.56, pb: 11.29, ps: 3.12, evRev: 3.61, evEbit: 19.24 },
+    { ticker: "DE", sector: "Industrials", pe: 36.06, evEbitda: 25.34, pb: 6.01, ps: 3.56, evRev: 4.76, evEbit: 34.41 },
+    { ticker: "ETN", sector: "Industrials", pe: 32.00, evEbitda: 20.47, pb: 5.93, ps: 3.89, evRev: 4.52, evEbit: 25.48 },
+    { ticker: "HON", sector: "Industrials", pe: 11.29, evEbitda: 9.25, pb: 3.22, ps: 1.92, evRev: 2.21, evEbit: 10.90 },
+  ],
+  RAIL3: [
+    { ticker: "CAT", sector: "Industrials", pe: 20.80, evEbitda: 16.56, pb: 11.29, ps: 3.12, evRev: 3.61, evEbit: 19.24 },
+    { ticker: "DE", sector: "Industrials", pe: 36.06, evEbitda: 25.34, pb: 6.01, ps: 3.56, evRev: 4.76, evEbit: 34.41 },
+    { ticker: "ETN", sector: "Industrials", pe: 32.00, evEbitda: 20.47, pb: 5.93, ps: 3.89, evRev: 4.52, evEbit: 25.48 },
+    { ticker: "HON", sector: "Industrials", pe: 11.29, evEbitda: 9.25, pb: 3.22, ps: 1.92, evRev: 2.21, evEbit: 10.90 },
   ],
 };
 

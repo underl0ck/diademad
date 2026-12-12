@@ -729,10 +729,10 @@ describe("Ticker validation", () => {
     expect(res.status).toBe(400);
   });
 
-  it("GET /api/valuation/EMBJ3 with an oversized ticker → 400", async () => {
+  it("GET /api/valuation/GRND3 with an oversized suffix → 400", async () => {
     const { default: app } = await import("../index");
     const env = makeEnv(db);
-    const ticker = "AAAAAAAAAAAAAAAAAAAA";
+    const ticker = "GRND3AAAAAAAAAAAAAAAAAAAA";
 
     const res = await makeRequest(
       app,
