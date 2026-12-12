@@ -708,12 +708,12 @@ describe("Ticker validation", () => {
     db = new D1Mock();
   });
 
-  it("GET /api/quote/aapl → normalized to uppercase, 200", async () => {
+  it("GET /api/quote/aapl → normalized to uppercase, 404 when unavailable", async () => {
     const { default: app } = await import("../index");
     const env = makeEnv(db);
 
     const res = await makeRequest(app, "http://localhost/api/quote/aapl", {}, env);
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(404);
   });
 
   it("GET /api/quote/invalid$ticker → 400", async () => {
@@ -729,7 +729,7 @@ describe("Ticker validation", () => {
     expect(res.status).toBe(400);
   });
 
-  it("GET /api/fundamentals/aapl → normalized, 200", async () => {
+  it("GET /api/fundamentals/aapl → normalized, 404 when unsupported", async () => {
     const { default: app } = await import("../index");
     const env = makeEnv(db);
 
@@ -739,15 +739,15 @@ describe("Ticker validation", () => {
       {},
       env,
     );
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(404);
   });
 
-  it("GET /api/series/aapl → normalized, 200", async () => {
+  it("GET /api/series/aapl → normalized, 404 when unsupported", async () => {
     const { default: app } = await import("../index");
     const env = makeEnv(db);
 
     const res = await makeRequest(app, "http://localhost/api/series/aapl", {}, env);
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(404);
   });
 });
 

@@ -1,4 +1,4 @@
-import type { Fundamentals, PeerMetrics } from "../../src/lib/valuation/types";
+import type { Fundamentals, PeerMetrics } from "../types";
 
 const BASE = "https://brapi.dev/api/quote";
 
@@ -53,28 +53,20 @@ function syntheticPeersFor(ticker: string): PeerMetrics[] {
 
 type BrapiQuoteResponse = { results?: any[]; error?: boolean; message?: string };
 
-function retryDelayMs(retryAfter: string | null, retry: number): number {
-  if (retryAfter !== null) {
-    const seconds = Number(retryAfter);
-    if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1000;
-
-    const retryAt = Date.parse(retryAfter);
-    if (Number.isFinite(retryAt)) return Math.max(0, retryAt - Date.now());
-  }
-  return 1000 * (2 ** retry);
+async function getJson<T>(url: string, key: string): Promise<T> {
+  const res = await fetch(url, { headers: { Authorization: `Bearer ${key}` } });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`brapi ${res.status} ${res.statusText}: ${url} :: ${text.slice(0, 500)}`);
+  try { return JSON.parse(text) as T; } catch { throw new Error(`brapi non-JSON: ${url} :: ${text.slice(0, 500)}`); }
 }
 
-async function getJson<T>(url: string, key: string): Promise<T> {
-  for (let retry = 0; ; retry++) {
-    const res = await fetch(url, { headers: { Authorization: `Bearer ${key}` } });
-    const text = await res.text();
-    if (res.status === 429 && retry < 3) {
-      await new Promise((resolve) => setTimeout(resolve, retryDelayMs(res.headers.get("Retry-After"), retry)));
-      continue;
-    }
-    if (!res.ok) throw new Error(`brapi ${res.status} ${res.statusText}: ${url} :: ${text.slice(0, 500)}`);
-    try { return JSON.parse(text) as T; } catch { throw new Error(`brapi non-JSON: ${url} :: ${text.slice(0, 500)}`); }
-  }
+export async function fetchBrapiFundamentals(ticker: string, key: string): Promise<Fundamentals> {
+  const sym = ticker.toUpperCase().replace(/\.SA$/i, "");
+  const url = `${BASE}/${sym}?modules=balanceSheetHistory,incomeStatementHistory,cashflowHistory,defaultKeyStatistics,financialData`;
+  const data = await getJson<BrapiQuoteResponse>(url, key);
+  const res = data?.results?.[0];
+  if (!res || typeof res !== "object") throw new Error(`brapi: missing results[0] for ${ticker}: ${JSON.stringify(data)?.slice(0, 400)}`);
+  return mapBrapiToFundamentals(sym, res);
 }
 
 export async function fetchFundamentalsBrapi(
@@ -83,12 +75,11 @@ export async function fetchFundamentalsBrapi(
 ): Promise<Fundamentals | null> {
   const key = env.BRAPI_API_KEY;
   if (!key) return null;
-  const sym = ticker.toUpperCase().replace(/\.SA$/i, "");
-  const url = `${BASE}/${sym}?modules=balanceSheetHistory,incomeStatementHistory,cashflowHistory,defaultKeyStatistics,financialData`;
-  const data = await getJson<BrapiQuoteResponse>(url, key);
-  const res = data?.results?.[0];
-  if (!res || typeof res !== "object") return null;
-  return mapBrapiToFundamentals(sym, res);
+  try {
+    return await fetchBrapiFundamentals(ticker, key);
+  } catch {
+    return null;
+  }
 }
 
 export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {

@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { WatchlistStrip } from "../components/WatchlistStrip";
 import { useMe, useLogout, loginWithGithub , loginWithGoogle } from "../lib/auth";
 
-const QUICK = ["ITUB", "PBR", "GROW"];
+const QUICK = ["ITSA4", "EMBJ3", "GRND3"];
 
 export default function Landing() {
   const nav = useNavigate();
@@ -88,7 +88,7 @@ export default function Landing() {
         {me && <WatchlistStrip />}
 
         <p className="text-xs text-gray-600">
-          Data source: mock (deterministic per ticker). FMP wired and ready for a key.{" "}
+          Live B3 valuation via brapi. No fake fallback data.{" "}
           <Link to="/methodology" className="underline hover:text-gray-400">Methodology</Link>
         </p>
       </div>

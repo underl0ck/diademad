@@ -1,5 +1,4 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import type { Quote, Fundamentals, PriceSeries } from "./valuation/types";
 import { useMe } from "./auth";
 import type { MethodologyTickerPayload } from "./methodology";
 
@@ -34,36 +33,6 @@ async function csrfToken(): Promise<string | null> {
   }
 }
 
-const QUOTE_STALE = 5 * 60 * 1000;
-const SNAPSHOT_STALE = 30 * 60 * 1000;
-
-export function useSymbolData(ticker: string, includeSnapshot = true) {
-  const quote = useQuery({
-    queryKey: ["quote", ticker],
-    queryFn: () => get<Quote>(`/api/quote/${ticker}`),
-    staleTime: QUOTE_STALE,
-    enabled: includeSnapshot,
-  });
-  const fundamentals = useQuery({
-    queryKey: ["fundamentals", ticker],
-    queryFn: () => get<Fundamentals>(`/api/fundamentals/${ticker}`),
-    staleTime: SNAPSHOT_STALE,
-    enabled: includeSnapshot,
-  });
-  const series = useQuery({
-    queryKey: ["series", ticker],
-    queryFn: () => get<PriceSeries>(`/api/series/${ticker}`),
-    staleTime: SNAPSHOT_STALE,
-  });
-
-  return {
-    quote: quote.data,
-    fundamentals: fundamentals.data,
-    series: series.data,
-    isLoading: series.isLoading || (includeSnapshot && (quote.isLoading || fundamentals.isLoading)),
-    error: series.error ?? (includeSnapshot ? quote.error ?? fundamentals.error : null),
-  };
-}
 
 export interface WatchlistEntry { ticker: string; added_at: number; }
 

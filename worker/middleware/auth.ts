@@ -5,7 +5,7 @@ import type { Bindings, AuthVariables, AuthUser } from "../lib/bindings";
 export const SESSION_COOKIE = "diademad_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
-export async function loadUser(
+async function loadUser(
   db: D1Database,
   sessionId: string | undefined,
 ): Promise<AuthUser | null> {

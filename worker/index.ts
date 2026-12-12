@@ -1,9 +1,8 @@
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { withCache } from "./lib/cache";
-import { mockFundamentals, mockQuote, mockSeries } from "./lib/mock";
-import { fetchFundamentalsFmp, fetchQuoteFmp, fetchSeriesFmp } from "./lib/fmp";
-import { fetchFundamentalsBrapi, isB3Ticker } from "./lib/brapi";
+import { fetchQuoteFmp } from "./lib/fmp";
+import { fetchFundamentalsBrapi, isB3Ticker } from "../src/lib/valuation/sources/brapi";
 import { runAllModels } from "../src/lib/valuation/models";
 import { buildConsensus } from "../src/lib/valuation/consensus";
 import { rateLimit, maxBodySize, csrfProtection, generateCsrfToken } from "./middleware/security";
@@ -13,19 +12,18 @@ import authRoutes from "./auth";
 
 const app = new Hono<{ Bindings: Bindings; Variables: AuthVariables }>();
 
-app.use("*", async (c, next) => {
-  await next();
-  c.header(
-    "Content-Security-Policy",
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: https://avatars.githubusercontent.com; connect-src 'self';",
-  );
-});
-
 app.use("*", secureHeaders({
   xFrameOptions: "DENY",
   xContentTypeOptions: "nosniff",
   referrerPolicy: "strict-origin-when-cross-origin",
   strictTransportSecurity: "max-age=31536000; includeSubDomains",
+  contentSecurityPolicy: {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'"],
+    styleSrc: ["'self'", "'unsafe-inline'"],
+    imgSrc: ["'self'", "data:", "https://avatars.githubusercontent.com"],
+    connectSrc: ["'self'"],
+  },
 }));
 
 app.use("*", withSession);
@@ -60,7 +58,7 @@ app.get("/api/quote/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const { data, hit } = await withCache(`v1:quote:${ticker}`, c.executionCtx, 900,
-    async () => (await fetchQuoteFmp(ticker, c.env)) ?? mockQuote(ticker));
+    async () => fetchQuoteFmp(ticker, c.env));
   c.header("X-Cache", hit ? "HIT" : "MISS");
   return data ? c.json(data) : c.json({ error: "not found" }, 404);
 });
@@ -68,8 +66,9 @@ app.get("/api/quote/:ticker", async (c) => {
 app.get("/api/fundamentals/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
-  const { data, hit } = await withCache(`v1:fundamentals:${ticker}`, c.executionCtx, 86400,
-    async () => (await fetchFundamentalsFmp(ticker, c.env)) ?? mockFundamentals(ticker));
+  if (!isB3Ticker(ticker)) return c.json({ error: "not supported" }, 404);
+  const { data, hit } = await withCache(`v1:fundamentals:${ticker}`, c.executionCtx, 3600,
+    async () => fetchFundamentalsBrapi(ticker, c.env));
   c.header("X-Cache", hit ? "HIT" : "MISS");
   return data ? c.json(data) : c.json({ error: "not found" }, 404);
 });
@@ -77,10 +76,7 @@ app.get("/api/fundamentals/:ticker", async (c) => {
 app.get("/api/series/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
-  const { data, hit } = await withCache(`v1:series:${ticker}`, c.executionCtx, 3600,
-    async () => (await fetchSeriesFmp(ticker, c.env)) ?? mockSeries(ticker));
-  c.header("X-Cache", hit ? "HIT" : "MISS");
-  return data ? c.json(data) : c.json({ error: "not found" }, 404);
+  return c.json({ error: "not supported" }, 404);
 });
 
 app.get("/api/valuation/:ticker", async (c) => {

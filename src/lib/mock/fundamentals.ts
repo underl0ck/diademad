@@ -111,8 +111,3 @@ export const NEG_SERIES = seriesFromCloses(
   Array.from({ length: 260 }, (_, i) => 30 + i * 0.05 + Math.sin(i / 10) * 3)
 );
 
-export const ALL_FIXTURES = {
-  ITUB: { fundamentals: ITUB_MOCK, series: ITUB_SERIES },
-  PBR:  { fundamentals: PBR_MOCK,  series: PBR_SERIES  },
-  GROW: { fundamentals: NEG_MOCK,  series: NEG_SERIES  },
-};

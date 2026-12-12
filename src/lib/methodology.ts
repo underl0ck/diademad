@@ -13,6 +13,3 @@ export function fmtBrl(v: number): string {
   return `R$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
-export function fmtPct(v: number): string {
-  return `${(v * 100).toFixed(2)}%`;
-}

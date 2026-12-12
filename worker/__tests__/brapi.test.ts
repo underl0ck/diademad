@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchFundamentalsBrapi, isB3Ticker } from "../lib/brapi";
+import { fetchFundamentalsBrapi, isB3Ticker } from "../../src/lib/valuation/sources/brapi";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -15,43 +15,13 @@ describe("isB3Ticker", () => {
     expect(isB3Ticker(ticker)).toBe(false);
   });
 
-  it("retries a 429 response and returns the subsequent successful response", async () => {
-    vi.useFakeTimers();
-    const fetchMock = vi.fn()
-      .mockResolvedValueOnce(new Response("rate limited", {
-        status: 429,
-        headers: { "Retry-After": "0" },
-      }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({
-        results: [{
-          regularMarketPrice: 10,
-          marketCap: 1000,
-          longName: "Example Corporation",
-          sector: "Technology",
-          balanceSheetHistory: [{ totalStockholderEquity: 500 }],
-          incomeStatementHistory: [{ operatingIncome: 80, netIncome: 100 }],
-          cashflowHistory: [{ freeCashFlow: 50 }],
-          defaultKeyStatistics: { sharesOutstanding: 100, trailingEps: 1, beta: 1 },
-          financialData: {
-            totalRevenue: 500,
-            ebitda: 100,
-            totalDebt: 50,
-            totalCash: 20,
-            freeCashflow: 50,
-            operatingCashflow: 60,
-            revenueGrowth: 0.05,
-            earningsGrowth: 0.05,
-          },
-        }],
-      }), { status: 200 }));
+  it("returns null when brapi responds with an error status", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response("rate limited", { status: 429 }));
     vi.stubGlobal("fetch", fetchMock);
 
-    const pending = fetchFundamentalsBrapi("ITSA4", { BRAPI_API_KEY: "test-key" });
-    await vi.runAllTimersAsync();
-    const fundamentals = await pending;
+    const fundamentals = await fetchFundamentalsBrapi("ITSA4", { BRAPI_API_KEY: "test-key" });
 
-    expect(fundamentals?.source).toBe("brapi");
-    expect(fundamentals?.ticker).toBe("ITSA4");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fundamentals).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

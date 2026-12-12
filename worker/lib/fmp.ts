@@ -1,4 +1,4 @@
-import type { Fundamentals, Quote, PriceSeries } from "../../src/lib/valuation/types";
+import type { Quote } from "../../src/lib/valuation/types";
 
 const BASE = "https://financialmodelingprep.com";
 
@@ -32,9 +32,3 @@ export async function fetchQuoteFmp(
     source: "fmp",
   };
 }
-
-// Fundamentals mapping intentionally unimplemented.
-// Field names for /stable/ endpoints must be verified against a live key
-// before shipping. When you get one, we test the response shape together.
-export async function fetchFundamentalsFmp(_t: string, _e: { FMP_API_KEY?: string }): Promise<Fundamentals | null> { return null; }
-export async function fetchSeriesFmp(_t: string, _e: { FMP_API_KEY?: string }): Promise<PriceSeries | null> { return null; }

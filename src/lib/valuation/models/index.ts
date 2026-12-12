@@ -35,6 +35,7 @@ export {
   evEbitModel, dividendMultistageModel,
 };
 
+
 export function runAllModels(f: Fundamentals): ModelResult[] {
   return [
     dcfModel(f),
