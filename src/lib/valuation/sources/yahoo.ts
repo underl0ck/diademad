@@ -266,10 +266,24 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
 
     // TODO: replace synthetic targets with live consensus source.
     const syntheticAnalystTargets: Record<string, number> = { ITSA4: 16.51, EMBJ3: 131.47, GRND3: 6.22 };
-    const analystTargetPrice = num(fd.targetMeanPrice) ?? syntheticAnalystTargets[ticker] ?? null;
+    const targetHigh = num(fd.targetHighPrice);
+    const targetLow = num(fd.targetLowPrice);
+    const analystTargetPrice =
+      num(fd.targetMeanPrice) ??
+      num(fd.targetMedianPrice) ??
+      (targetHigh != null && targetLow != null ? (targetHigh + targetLow) / 2 : null) ??
+      syntheticAnalystTargets[ticker] ??
+      null;
 
-    let sector = str(profile.sector) ?? str(price.sector) ?? "Unknown";
+    let sector = str(profile.sector) ?? str(price.sector);
     const name = str(price.longName) ?? str(price.shortName) ?? ticker;
+    if (sector == null || sector === "Unknown" || sector === "Unknown Sector") {
+      const industry = str(profile.industry) ?? "";
+      if (/metals|mining|steel/i.test(industry)) sector = "Basic Materials";
+      else if (/oil|gas/i.test(industry)) sector = "Energy";
+      else if (/bank|financial/i.test(industry)) sector = "Financials";
+      else sector = "Unknown";
+    }
     // TODO: replace heuristic with a proper sector taxonomy.
     const knownFinancials = new Set(["ITSA4", "ITSA3", "ITUB4", "ITUB3", "BBDC4", "BBDC3", "BBAS3", "SANB11", "BPAC11"]);
     const nameLower = name.toLowerCase();
@@ -321,8 +335,8 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       equityRiskPremium: 0.055,
       longTermGrowthRate: 0.025,
       analystTargetPrice,
-      analystTargetLow: num(fd.targetLowPrice) ?? null,
-      analystTargetHigh: num(fd.targetHighPrice) ?? null,
+      analystTargetLow: targetLow,
+      analystTargetHigh: targetHigh,
       peers: syntheticPeersFor(ticker), // TODO: replace with live peers
       source: "yahoo",
       asOf: new Date().toISOString(),

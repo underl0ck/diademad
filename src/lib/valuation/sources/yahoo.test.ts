@@ -30,6 +30,7 @@ const annual = [
 const summary = (
   defaultKeyStatistics: Record<string, number>,
   sector = "Industrials",
+  extra: { industry?: string; financialData?: Record<string, number> } = {},
 ) => ({
   price: {
     regularMarketPrice: 10,
@@ -39,8 +40,8 @@ const summary = (
     shortName: "WEG",
   },
   defaultKeyStatistics: { trailingEps: 1, beta: 1, ...defaultKeyStatistics },
-  financialData: {},
-  summaryProfile: { sector },
+  financialData: extra.financialData ?? {},
+  summaryProfile: { sector, industry: extra.industry },
 });
 
 describe("mapYahooToFundamentals dividends", () => {
@@ -74,5 +75,47 @@ describe("mapYahooToFundamentals dividends", () => {
     );
 
     expect(fundamentals?.sector).toBe("Financials");
+  });
+
+  it("maps an unknown sector to Basic Materials from a mining industry", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "VALE3",
+      summary({}, "Unknown", { industry: "Metals & Mining" }),
+      annual,
+    );
+
+    expect(fundamentals?.sector).toBe("Basic Materials");
+  });
+
+  it("maps an unknown sector to Energy from an oil and gas industry", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "VALE3",
+      summary({}, "Unknown Sector", { industry: "Oil & Gas Integrated" }),
+      annual,
+    );
+
+    expect(fundamentals?.sector).toBe("Energy");
+  });
+});
+
+describe("mapYahooToFundamentals analyst target fallback", () => {
+  it("uses targetMedianPrice when targetMeanPrice is missing", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "WEGE3",
+      summary({}, "Industrials", { financialData: { targetMedianPrice: 12 } }),
+      annual,
+    );
+
+    expect(fundamentals?.analystTargetPrice).toBe(12);
+  });
+
+  it("averages targetHighPrice and targetLowPrice when mean and median are missing", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "WEGE3",
+      summary({}, "Industrials", { financialData: { targetHighPrice: 14, targetLowPrice: 10 } }),
+      annual,
+    );
+
+    expect(fundamentals?.analystTargetPrice).toBe(12);
   });
 });

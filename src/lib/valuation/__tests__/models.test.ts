@@ -14,6 +14,11 @@ describe("P/E model", () => {
       expect(r.inputs.peerMedianPE).toBeCloseTo(7.2, 5);
     }
   });
+  it("falls back to trailing EPS when forward EPS is null", () => {
+    const r = peModel({ ...ITUB_MOCK, epsForward: null });
+    expect(r.status).toBe("ok");
+    if (r.status === "ok") expect(r.fairValue).toBeCloseTo(0.8 * 7.2, 5);
+  });
   it("returns n/a with negative_earnings when forward EPS <= 0", () => {
     const r = peModel(NEG_MOCK);
     expect(r.status).toBe("n/a");
