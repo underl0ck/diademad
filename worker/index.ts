@@ -3,6 +3,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { withCache } from "./lib/cache";
 import { fetchQuoteFmp } from "./lib/fmp";
 import { fetchFundamentalsBrapi, isB3Ticker } from "../src/lib/valuation/sources/brapi";
+import { fetchFundamentalsYahoo } from "../src/lib/valuation/sources/yahoo";
 import { runAllModels } from "../src/lib/valuation/models";
 import { buildConsensus } from "../src/lib/valuation/consensus";
 import { rateLimit, maxBodySize, csrfProtection, generateCsrfToken } from "./middleware/security";
@@ -83,7 +84,14 @@ app.get("/api/valuation/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
   if (!TICKER_RE.test(ticker) || !isB3Ticker(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const { data, hit } = await withCache(`v1:valuation:${ticker}`, c.executionCtx, 3600, async () => {
-    const fundamentals = await fetchFundamentalsBrapi(ticker, c.env);
+    let fundamentals = await fetchFundamentalsBrapi(ticker, c.env);
+    if (fundamentals) {
+      console.log(`[valuation] Source: brapi (${ticker})`);
+    } else {
+      console.log(`[valuation] brapi unavailable for ${ticker}, falling back to yahoo`);
+      fundamentals = await fetchFundamentalsYahoo(ticker);
+      if (fundamentals) console.log(`[valuation] Source: yahoo (fallback) (${ticker})`);
+    }
     if (!fundamentals) return null;
     const results = runAllModels(fundamentals);
     const consensus = buildConsensus(results, fundamentals.currentPrice, { sector: fundamentals.sector });
