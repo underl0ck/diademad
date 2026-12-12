@@ -1,7 +1,7 @@
 import type { Technicals } from "../lib/technical/indicators";
 import { fmtCurrency, fmtPct } from "../lib/format";
 
-export function TechnicalPanel({ t }: { t: Technicals }) {
+export function TechnicalPanel({ t, currency }: { t: Technicals; currency: string }) {
   const rsiTone =
     t.rsi14 === null ? "text-gray-400"
       : t.rsi14 >= 70 ? "text-bear"
@@ -51,9 +51,9 @@ export function TechnicalPanel({ t }: { t: Technicals }) {
 
       <Block title="Moving averages">
         <dl className="space-y-1 text-sm">
-          <Row label="SMA 20"  value={t.sma20}  hint={above(t.sma20)} />
-          <Row label="SMA 50"  value={t.sma50}  hint={above(t.sma50)} />
-          <Row label="SMA 200" value={t.sma200} hint={above(t.sma200)} />
+          <Row label="SMA 20"  value={t.sma20}  hint={above(t.sma20)} currency={currency} />
+          <Row label="SMA 50"  value={t.sma50}  hint={above(t.sma50)} currency={currency} />
+          <Row label="SMA 200" value={t.sma200} hint={above(t.sma200)} currency={currency} />
         </dl>
         {t.cross && (
           <div className={`mt-2 text-xs font-medium ${t.cross === "golden" ? "text-bull" : "text-bear"}`}>
@@ -81,12 +81,12 @@ function Block({ title, children }: { title: string; children: React.ReactNode }
   );
 }
 
-function Row({ label, value, hint }: { label: string; value: number | null; hint: string }) {
+function Row({ label, value, hint, currency }: { label: string; value: number | null; hint: string; currency: string }) {
   return (
     <div className="flex items-baseline justify-between gap-2">
       <dt className="text-gray-400">{label}</dt>
       <dd className="font-mono">
-        {value === null ? "—" : fmtCurrency(value)}
+        {value === null ? "—" : fmtCurrency(value, currency)}
         <span className="ml-2 text-xs text-gray-500">{hint}</span>
       </dd>
     </div>

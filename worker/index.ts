@@ -76,6 +76,9 @@ app.get("/api/fundamentals/:ticker", async (c) => {
 
 app.get("/api/series/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
+  if (ticker.length > 10) {
+    return c.json({ error: "invalid ticker" }, 400);
+  }
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
   if (!isB3Ticker(ticker)) return c.json({ error: "not supported" }, 404);
   const series = await fetchPriceSeriesYahoo(ticker);
@@ -84,7 +87,9 @@ app.get("/api/series/:ticker", async (c) => {
 
 app.get("/api/valuation/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
-  if (ticker.length > 10) return c.json({ error: "invalid ticker" }, 400);
+  if (ticker.length > 10) {
+    return c.json({ error: "invalid ticker" }, 400);
+  }
   if (!TICKER_RE.test(ticker) || !isB3Ticker(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const { data, hit } = await withCache(`v1:valuation:${ticker}`, c.executionCtx, 3600, async () => {
     let fundamentals = await fetchFundamentalsBrapi(ticker, c.env);

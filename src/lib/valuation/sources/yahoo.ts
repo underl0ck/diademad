@@ -1,5 +1,6 @@
 import YahooFinance from "yahoo-finance2";
-import type { Fundamentals, PeerMetrics, PriceSeries } from "../types";
+import type { Fundamentals, PriceSeries } from "../types";
+import { syntheticPeersFor } from "./peers";
 
 const yf = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
 
@@ -28,33 +29,6 @@ function str(v: unknown): string | null {
 function toB3Symbol(ticker: string): string {
   const t = ticker.toUpperCase().trim();
   return t.endsWith(".SA") ? t : `${t}.SA`;
-}
-
-// TODO: replace with live peer discovery. Synthetic peers (diagnostic parity with baseline).
-function syntheticPeersFor(ticker: string): PeerMetrics[] {
-  const sets: Record<string, Array<{ ticker: string; sector: string; pe: number; evEbitda: number; pb: number; ps: number; evRev: number; evEbit: number }>> = {
-    ITSA4: [
-      { ticker: "ITUB4", sector: "Financials", pe: 9.5, evEbitda: 7.0, pb: 1.6, ps: 2.2, evRev: 2.8, evEbit: 9.0 },
-      { ticker: "BBDC4", sector: "Financials", pe: 8.0, evEbitda: 6.5, pb: 1.0, ps: 1.8, evRev: 2.2, evEbit: 8.0 },
-      { ticker: "BBAS3", sector: "Financials", pe: 5.5, evEbitda: 5.5, pb: 0.9, ps: 1.2, evRev: 1.8, evEbit: 7.0 },
-      { ticker: "SANB11", sector: "Financials", pe: 9.0, evEbitda: 7.5, pb: 1.2, ps: 2.0, evRev: 2.5, evEbit: 9.5 },
-    ],
-    EMBJ3: [
-      { ticker: "ERJ", sector: "Aerospace & Defense", pe: 18, evEbitda: 10, pb: 2.5, ps: 1.2, evRev: 1.5, evEbit: 12 },
-      { ticker: "BA", sector: "Aerospace & Defense", pe: 22, evEbitda: 14, pb: 4.0, ps: 1.8, evRev: 2.0, evEbit: 16 },
-      { ticker: "LMT", sector: "Aerospace & Defense", pe: 17, evEbitda: 13, pb: 16.0, ps: 1.7, evRev: 1.8, evEbit: 15 },
-      { ticker: "RTX", sector: "Aerospace & Defense", pe: 20, evEbitda: 14, pb: 2.5, ps: 2.0, evRev: 2.2, evEbit: 16 },
-    ],
-    GRND3: [
-      { ticker: "VULC3", sector: "Consumer Cyclical", pe: 14, evEbitda: 7, pb: 1.8, ps: 1.0, evRev: 1.2, evEbit: 9 },
-      { ticker: "ALPA4", sector: "Consumer Cyclical", pe: 16, evEbitda: 8, pb: 1.5, ps: 1.2, evRev: 1.4, evEbit: 10 },
-      { ticker: "SOMA3", sector: "Consumer Cyclical", pe: 12, evEbitda: 6, pb: 1.2, ps: 0.8, evRev: 1.0, evEbit: 8 },
-    ],
-  };
-  return (sets[ticker.toUpperCase()] ?? []).map((p) => ({
-    ticker: p.ticker, sector: p.sector, peRatio: p.pe, evToEbitda: p.evEbitda,
-    pbRatio: p.pb, priceToSales: p.ps, evToRevenue: p.evRev, evToEbit: p.evEbit,
-  }));
 }
 
 type AnyObj = Record<string, any>;
@@ -172,7 +146,8 @@ export async function fetchFundamentalsYahoo(ticker: string): Promise<Fundamenta
 export async function fetchPriceSeriesYahoo(ticker: string): Promise<PriceSeries | null> {
   const symbol = toB3Symbol(ticker);
   try {
-    const result = await yf.chart(symbol, { period1: "5y", interval: "1wk" });
+    const fiveYearsAgo = Math.floor(Date.now() / 1000) - (5 * 365 * 24 * 60 * 60);
+    const result = await yf.chart(symbol, { period1: fiveYearsAgo, interval: "1wk" });
     const points = result.quotes
       .filter((quote): quote is typeof quote & {
         open: number;

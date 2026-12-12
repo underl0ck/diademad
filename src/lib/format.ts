@@ -1,6 +1,6 @@
-export const fmtCurrency = (v: number) =>
-  new Intl.NumberFormat("en-US", {
-    style: "currency", currency: "USD",
+export const fmtCurrency = (v: number, currency = "USD") =>
+  new Intl.NumberFormat(currency === "BRL" ? "pt-BR" : "en-US", {
+    style: "currency", currency,
     maximumFractionDigits: 2, minimumFractionDigits: 2,
   }).format(v);
 

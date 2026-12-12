@@ -2,8 +2,8 @@ import type { ModelResult } from "../lib/valuation/types";
 import { fmtCurrency, fmtPct, fmtInput } from "../lib/format";
 
 export function ModelTable({
-  results, currentPrice,
-}: { results: ModelResult[]; currentPrice: number }) {
+  results, currentPrice, currency,
+}: { results: ModelResult[]; currentPrice: number; currency: string }) {
   const sorted = [...results].sort((a, b) => {
     const cat = a.category.localeCompare(b.category);
     return cat !== 0 ? cat : a.modelName.localeCompare(b.modelName);
@@ -22,7 +22,7 @@ export function ModelTable({
         </thead>
         <tbody>
           {sorted.map((r) => (
-            <Row key={r.modelId} result={r} currentPrice={currentPrice} />
+            <Row key={r.modelId} result={r} currentPrice={currentPrice} currency={currency} />
           ))}
         </tbody>
       </table>
@@ -30,7 +30,7 @@ export function ModelTable({
   );
 }
 
-function Row({ result, currentPrice }: { result: ModelResult; currentPrice: number }) {
+function Row({ result, currentPrice, currency }: { result: ModelResult; currentPrice: number; currency: string }) {
   const catLabel = result.category.replace(/_/g, " ");
 
   if (result.status === "n/a") {
@@ -69,7 +69,7 @@ function Row({ result, currentPrice }: { result: ModelResult; currentPrice: numb
           </dl>
         </details>
       </td>
-      <td className="px-2 py-2 text-right font-mono">{fmtCurrency(result.fairValue)}</td>
+      <td className="px-2 py-2 text-right font-mono">{fmtCurrency(result.fairValue, currency)}</td>
       <td className={`px-2 py-2 text-right font-mono ${tone}`}>{fmtPct(variance, 1)}</td>
       <td className="px-2 py-2 text-right font-mono text-gray-400">
         {(result.confidence * 100).toFixed(0)}%

@@ -105,7 +105,7 @@ export default function SymbolPage() {
             </div>
           </div>
           <div className="text-right">
-            <div className="text-3xl font-semibold">{fmtCurrency(f.currentPrice)}</div>
+            <div className="text-3xl font-semibold">{fmtCurrency(f.currentPrice, f.currency)}</div>
             <div className="text-sm text-gray-500">Live fundamentals</div>
           </div>
         </div>
@@ -119,14 +119,14 @@ export default function SymbolPage() {
               title="Valuation models"
               subtitle={`${consensus.applicableCount} of ${consensus.totalCount} applicable`}
             >
-              <ModelTable results={results} currentPrice={f.currentPrice} />
+              <ModelTable results={results} currentPrice={f.currentPrice} currency={f.currency} />
             </Card>
             <Card title="Technical indicators" subtitle="Based on weekly price history">
-              <TechnicalPanel t={computeTechnicals(series.points.map((p) => p.close))} />
+              <TechnicalPanel t={computeTechnicals(series.points.map((p) => p.close))} currency={f.currency} />
             </Card>
           </div>
           <div className="space-y-6">
-            <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} />
+            <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} currency={f.currency} />
             <HealthScoreCard health={health} />
           </div>
         </div>
