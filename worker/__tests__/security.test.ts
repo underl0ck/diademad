@@ -729,6 +729,20 @@ describe("Ticker validation", () => {
     expect(res.status).toBe(400);
   });
 
+  it("GET /api/valuation/EMBJ3 with an oversized ticker → 400", async () => {
+    const { default: app } = await import("../index");
+    const env = makeEnv(db);
+
+    const res = await makeRequest(
+      app,
+      "http://localhost/api/valuation/EMBJ3AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      {},
+      env,
+    );
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "invalid ticker" });
+  });
+
   it("GET /api/fundamentals/aapl → normalized, 404 when unsupported", async () => {
     const { default: app } = await import("../index");
     const env = makeEnv(db);

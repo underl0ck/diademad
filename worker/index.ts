@@ -3,7 +3,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { withCache } from "./lib/cache";
 import { fetchQuoteFmp } from "./lib/fmp";
 import { fetchFundamentalsBrapi, isB3Ticker } from "../src/lib/valuation/sources/brapi";
-import { fetchFundamentalsYahoo } from "../src/lib/valuation/sources/yahoo";
+import { fetchFundamentalsYahoo, fetchPriceSeriesYahoo } from "../src/lib/valuation/sources/yahoo";
 import { runAllModels } from "../src/lib/valuation/models";
 import { buildConsensus } from "../src/lib/valuation/consensus";
 import { rateLimit, maxBodySize, csrfProtection, generateCsrfToken } from "./middleware/security";
@@ -53,7 +53,7 @@ app.get("/api/csrf-token", (c) => {
   return c.json({ csrfToken: token });
 });
 
-const TICKER_RE = /^[A-Z0-9.]{1,10}$/;
+const TICKER_RE = /^(?:[A-Z0-9]{1,10}|[A-Z0-9]{1,6}\.SA)$/;
 
 app.get("/api/quote/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
@@ -77,11 +77,14 @@ app.get("/api/fundamentals/:ticker", async (c) => {
 app.get("/api/series/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
-  return c.json({ error: "not supported" }, 404);
+  if (!isB3Ticker(ticker)) return c.json({ error: "not supported" }, 404);
+  const series = await fetchPriceSeriesYahoo(ticker);
+  return series ? c.json(series) : c.json({ error: "not found" }, 404);
 });
 
 app.get("/api/valuation/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
+  if (ticker.length > 10) return c.json({ error: "invalid ticker" }, 400);
   if (!TICKER_RE.test(ticker) || !isB3Ticker(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const { data, hit } = await withCache(`v1:valuation:${ticker}`, c.executionCtx, 3600, async () => {
     let fundamentals = await fetchFundamentalsBrapi(ticker, c.env);

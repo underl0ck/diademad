@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ApiError, fetchValuation } from "../lib/api";
+import { ApiError, fetchPriceSeries, fetchValuation } from "../lib/api";
 import { healthScore } from "../lib/valuation/scoring";
 import { PriceChart } from "../components/PriceChart";
 import { HealthScoreCard } from "../components/HealthScoreCard";
@@ -11,7 +11,6 @@ import { TechnicalPanel } from "../components/TechnicalPanel";
 import { WatchStar } from "../components/WatchStar";
 import { computeTechnicals } from "../lib/technical/indicators";
 import { fmtCurrency } from "../lib/format";
-import type { PriceSeries } from "../lib/valuation/types";
 
 export default function SymbolPage() {
   const { ticker = "" } = useParams();
@@ -24,18 +23,14 @@ export default function SymbolPage() {
   });
 
   const data = valuation.data;
-  const series = useMemo<PriceSeries | null>(() => {
-    if (!data) return null;
-    // No live price-history endpoint wired yet; show a flat series anchored to current price.
-    const price = data.fundamentals.currentPrice;
-    const points = Array.from({ length: 52 }, (_, i) => {
-      const d = new Date(data.fundamentals.asOf);
-      d.setDate(d.getDate() - (51 - i) * 7);
-      const date = d.toISOString().slice(0, 10);
-      return { date, open: price, high: price, low: price, close: price, volume: 0 };
-    });
-    return { ticker: data.ticker, points, asOf: data.fundamentals.asOf, source: data.fundamentals.source };
-  }, [data]);
+  const priceHistory = useQuery({
+    queryKey: ["series", upper],
+    queryFn: () => fetchPriceSeries(upper),
+    enabled: !!data,
+    retry: (failureCount, error) =>
+      !(error instanceof ApiError && (error.status === 400 || error.status === 404)) && failureCount < 2,
+  });
+  const series = priceHistory.data ?? null;
 
   const health = useMemo(() => (data && series ? healthScore(data.fundamentals, series) : null), [data, series]);
 
@@ -58,6 +53,18 @@ export default function SymbolPage() {
               ? "Live valuation currently supports B3 (Brazil) tickers only. US/global coverage is not wired."
               : String(valuation.error)}
           </p>
+          <Link to="/" className="inline-block text-xs text-gray-400 underline hover:text-gray-200">Back</Link>
+        </div>
+      </Centered>
+    );
+  }
+
+  if (priceHistory.isError) {
+    return (
+      <Centered>
+        <div className="max-w-md space-y-3 text-center">
+          <p className="text-lg font-medium text-gray-100">{upper || "Symbol"}</p>
+          <p className="text-sm text-gray-300">Price history unavailable for this ticker.</p>
           <Link to="/" className="inline-block text-xs text-gray-400 underline hover:text-gray-200">Back</Link>
         </div>
       </Centered>
@@ -105,7 +112,7 @@ export default function SymbolPage() {
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            <Card title="Price vs. consensus fair value" subtitle="Price history not wired (flat placeholder)">
+            <Card title="Price vs. consensus fair value" subtitle="5 years of weekly prices">
               <PriceChart series={series} fairValue={consensus.fairValue} />
             </Card>
             <Card
@@ -114,7 +121,7 @@ export default function SymbolPage() {
             >
               <ModelTable results={results} currentPrice={f.currentPrice} />
             </Card>
-            <Card title="Technical indicators" subtitle="unavailable (price history not wired)">
+            <Card title="Technical indicators" subtitle="Based on weekly price history">
               <TechnicalPanel t={computeTechnicals(series.points.map((p) => p.close))} />
             </Card>
           </div>

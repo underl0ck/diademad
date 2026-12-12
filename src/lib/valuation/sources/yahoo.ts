@@ -1,5 +1,5 @@
 import YahooFinance from "yahoo-finance2";
-import type { Fundamentals, PeerMetrics } from "../types";
+import type { Fundamentals, PeerMetrics, PriceSeries } from "../types";
 
 const yf = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
 
@@ -165,6 +165,49 @@ export async function fetchFundamentalsYahoo(ticker: string): Promise<Fundamenta
     return mapYahooToFundamentals(normTicker, summary as AnyObj, annual.slice(-5));
   } catch (err) {
     console.warn(`[yahoo] fetch failed for ${symbol}:`, err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
+export async function fetchPriceSeriesYahoo(ticker: string): Promise<PriceSeries | null> {
+  const symbol = toB3Symbol(ticker);
+  try {
+    const result = await yf.chart(symbol, { period1: "5y", interval: "1wk" });
+    const points = result.quotes
+      .filter((quote): quote is typeof quote & {
+        open: number;
+        high: number;
+        low: number;
+        close: number;
+        volume: number;
+      } =>
+        quote.date instanceof Date &&
+        Number.isFinite(quote.date.getTime()) &&
+        isNum(quote.open) &&
+        isNum(quote.high) &&
+        isNum(quote.low) &&
+        isNum(quote.close) &&
+        isNum(quote.volume)
+      )
+      .map((quote) => ({
+        date: quote.date.toISOString().slice(0, 10),
+        open: quote.open,
+        high: quote.high,
+        low: quote.low,
+        close: quote.close,
+        volume: quote.volume,
+      }));
+
+    if (points.length === 0) return null;
+
+    return {
+      ticker: ticker.toUpperCase().replace(/\.SA$/i, ""),
+      points,
+      asOf: new Date().toISOString(),
+      source: "yahoo",
+    };
+  } catch (err) {
+    console.warn(`[yahoo] chart failed for ${symbol}:`, err instanceof Error ? err.message : String(err));
     return null;
   }
 }

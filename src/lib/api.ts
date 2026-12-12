@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useMe } from "./auth";
 import type { MethodologyTickerPayload } from "./methodology";
+import type { PriceSeries } from "./valuation/types";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -20,6 +21,10 @@ async function get<T>(path: string): Promise<T> {
 
 export function fetchValuation(ticker: string): Promise<MethodologyTickerPayload> {
   return get<MethodologyTickerPayload>(`/api/valuation/${encodeURIComponent(ticker)}`);
+}
+
+export function fetchPriceSeries(ticker: string): Promise<PriceSeries> {
+  return get<PriceSeries>(`/api/series/${encodeURIComponent(ticker)}`);
 }
 
 async function csrfToken(): Promise<string | null> {
