@@ -104,10 +104,21 @@ app.get("/api/valuation/:ticker", async (c) => {
   }
   if (!TICKER_RE.test(ticker) || !isB3Ticker(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const isBdr = isBdrTicker(ticker);
-  const { data, hit } = await withCache(`v2:valuation:${ticker}`, c.executionCtx, 3600, async () => {
+  const { data, hit } = await withCache(`v3:valuation:${ticker}`, c.executionCtx, 3600, async () => {
     let fundamentals = await fetchFundamentalsBrapi(ticker, c.env);
     if (fundamentals) {
       console.log(`[valuation] Source: brapi (${ticker})`);
+      if (fundamentals.analystTargetPrice == null) {
+        const yahoo = await fetchFundamentalsYahoo(ticker);
+        if (yahoo) {
+          fundamentals = {
+            ...fundamentals,
+            analystTargetPrice: yahoo.analystTargetPrice,
+            analystTargetLow: yahoo.analystTargetLow,
+            analystTargetHigh: yahoo.analystTargetHigh,
+          };
+        }
+      }
     } else {
       console.log(`[valuation] brapi unavailable for ${ticker}, falling back to yahoo`);
       fundamentals = await fetchFundamentalsYahoo(ticker);

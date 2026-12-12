@@ -37,7 +37,7 @@ async function getJson<T>(url: string, key: string): Promise<T> {
 
 export async function fetchBrapiFundamentals(ticker: string, key: string): Promise<Fundamentals> {
   const sym = ticker.toUpperCase().replace(/\.SA$/i, "");
-  const url = `${BASE}/${sym}?modules=balanceSheetHistory,incomeStatementHistory,cashflowHistory,defaultKeyStatistics,financialData`;
+  const url = `${BASE}/${sym}?modules=balanceSheetHistory,incomeStatementHistory,cashflowHistory,defaultKeyStatistics,financialData,summaryProfile`;
   const data = await getJson<BrapiQuoteResponse>(url, key);
   const res = data?.results?.[0];
   if (!res || typeof res !== "object") throw new Error(`brapi: missing results[0] for ${ticker}: ${JSON.stringify(data)?.slice(0, 400)}`);
@@ -60,6 +60,7 @@ export async function fetchFundamentalsBrapi(
 export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
   const dks = res.defaultKeyStatistics ?? {};
   const fd = res.financialData ?? {};
+  const profile = res.summaryProfile ?? {};
   const income0 = asArray(res.incomeStatementHistory)[0] ?? {};
   const balance0 = asArray(res.balanceSheetHistory)[0] ?? {};
   const cashflowHist = asArray(res.cashflowHistory);
@@ -89,14 +90,40 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
   const revenueGrowth5Y = numOrNull(fd.revenueGrowthAnnual ?? fd.revenueGrowth) ?? 0;
   const epsGrowth5Y = numOrNull(fd.earningsGrowthAnnual ?? fd.earningsGrowth) ?? 0;
   const dividendPerShare = numOrNull(dks.lastDividendValue) ?? ((numOrNull(dks.dividendYield) ?? 0) * currentPrice);
-  const epsForward = epsTTM * (1 + epsGrowth5Y);
+  const rawEpsForward = numOrNull(dks.forwardEps ?? res.forwardEps) ?? (epsTTM * (1 + epsGrowth5Y));
+  const epsForward = (rawEpsForward && rawEpsForward > 0 && rawEpsForward >= (epsTTM * 0.5)) ? rawEpsForward : epsTTM;
 
   // TODO: replace synthetic targets with live consensus source.
   const syntheticAnalystTargets: Record<string, number> = { ITSA4: 16.51, EMBJ3: 131.47, GRND3: 6.22 };
-  const analystTargetPrice = numOrNull(res.targetMeanPrice ?? dks.targetMeanPrice) ?? syntheticAnalystTargets[ticker] ?? null;
+  const targetHigh = numOrNull(res.targetHighPrice ?? dks.targetHighPrice ?? fd.targetHighPrice);
+  const targetLow = numOrNull(res.targetLowPrice ?? dks.targetLowPrice ?? fd.targetLowPrice);
+  const analystTargetPrice =
+    numOrNull(res.targetMeanPrice ?? dks.targetMeanPrice ?? fd.targetMeanPrice) ??
+    numOrNull(res.targetMedianPrice ?? dks.targetMedianPrice ?? fd.targetMedianPrice) ??
+    (targetHigh != null && targetLow != null ? (targetHigh + targetLow) / 2 : null) ??
+    syntheticAnalystTargets[ticker] ??
+    null;
 
-  let sector = str(res.sector ?? "Unknown", "sector");
+  let sector = typeof res.sector === "string" && res.sector.length > 0 ? res.sector
+    : typeof profile.sector === "string" && profile.sector.length > 0 ? profile.sector
+    : null;
+  const sectorAliases: Record<string, string> = {
+    "Materiais Básicos": "Basic Materials",
+    "Energia": "Energy",
+    "Serviços Financeiros": "Financials",
+    "Financeiro": "Financials",
+  };
+  if (sector != null && sectorAliases[sector]) sector = sectorAliases[sector];
   const name = str(res.longName ?? res.shortName ?? ticker, "name");
+  if (sector == null || sector === "Unknown" || sector === "Unknown Sector") {
+    const industry = typeof profile.industry === "string" ? profile.industry
+      : typeof res.industry === "string" ? res.industry
+      : "";
+    if (/metals|mining|steel|minera|metal/i.test(industry)) sector = "Basic Materials";
+    else if (/oil|gas|gás|petr/i.test(industry)) sector = "Energy";
+    else if (/bank|financial|banc|financeir/i.test(industry)) sector = "Financials";
+    else sector = "Unknown";
+  }
   // TODO: replace heuristic with a proper sector taxonomy.
   const knownFinancials = new Set(["ITSA4", "ITSA3", "ITUB4", "ITUB3", "BBDC4", "BBDC3", "BBAS3", "SANB11", "BPAC11"]);
   const nameLower = name.toLowerCase();
@@ -125,8 +152,8 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
     equityRiskPremium: 0.055,
     longTermGrowthRate: 0.025,
     analystTargetPrice,
-    analystTargetLow: numOrNull(res.targetLowPrice ?? dks.targetLowPrice) ?? null,
-    analystTargetHigh: numOrNull(res.targetHighPrice ?? dks.targetHighPrice) ?? null,
+    analystTargetLow: targetLow,
+    analystTargetHigh: targetHigh,
     peers: syntheticPeersFor(ticker), // TODO: replace with live peers
     source: "brapi",
     asOf: new Date().toISOString(),
