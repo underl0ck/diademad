@@ -27,7 +27,10 @@ const annual = [
   makeAnnualRow("2025-12-31"),
 ];
 
-const summary = (defaultKeyStatistics: Record<string, number>) => ({
+const summary = (
+  defaultKeyStatistics: Record<string, number>,
+  sector = "Industrials",
+) => ({
   price: {
     regularMarketPrice: 10,
     sharesOutstanding: 100,
@@ -37,7 +40,7 @@ const summary = (defaultKeyStatistics: Record<string, number>) => ({
   },
   defaultKeyStatistics: { trailingEps: 1, beta: 1, ...defaultKeyStatistics },
   financialData: {},
-  summaryProfile: { sector: "Industrials" },
+  summaryProfile: { sector },
 });
 
 describe("mapYahooToFundamentals dividends", () => {
@@ -61,5 +64,15 @@ describe("mapYahooToFundamentals dividends", () => {
     }), annual);
 
     expect(fundamentals?.dividendPerShare).toBeCloseTo(0.25);
+  });
+
+  it("normalizes Financial Services to Financials", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "ROXO34",
+      summary({}, "Financial Services"),
+      annual,
+    );
+
+    expect(fundamentals?.sector).toBe("Financials");
   });
 });

@@ -729,10 +729,14 @@ describe("Ticker validation", () => {
     expect(res.status).toBe(400);
   });
 
-  it("GET /api/valuation/GRND3 with an oversized suffix → 400", async () => {
+  it.each([
+    "GRND3AAAAAAAAAAAAAAAAAAAA",
+    "RIOIGRJIRGJ",
+    "............................",
+  ])("rejects oversized valuation ticker %s before session DB access", async (ticker) => {
     const { default: app } = await import("../index");
     const env = makeEnv(db);
-    const ticker = "GRND3AAAAAAAAAAAAAAAAAAAA";
+    const prepare = vi.spyOn(db, "prepare");
 
     const res = await makeRequest(
       app,
@@ -742,16 +746,19 @@ describe("Ticker validation", () => {
     );
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: "invalid ticker" });
+    expect(prepare).not.toHaveBeenCalled();
   });
 
   it("GET /api/series with an oversized ticker → 400", async () => {
     const { default: app } = await import("../index");
     const env = makeEnv(db);
     const ticker = "AAAAAAAAAAAAAAAAAAAA";
+    const prepare = vi.spyOn(db, "prepare");
 
     const res = await makeRequest(app, `http://localhost/api/series/${ticker}`, {}, env);
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: "invalid ticker" });
+    expect(prepare).not.toHaveBeenCalled();
   });
 
   it("GET /api/fundamentals/aapl → normalized, 404 when unsupported", async () => {

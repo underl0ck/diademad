@@ -1,5 +1,6 @@
 import type { Fundamentals } from "../types";
 import { syntheticPeersFor } from "./peers";
+import { normalizeSector } from "./sector";
 
 const BASE = "https://brapi.dev/api/quote";
 
@@ -102,6 +103,7 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
   if (knownFinancials.has(ticker.toUpperCase()) || (sector === "Unknown" && (nameLower.includes("banco") || nameLower.includes("itaúsa") || nameLower.includes("itausa") || nameLower.includes("holding")))) {
     sector = "Financials";
   }
+  sector = normalizeSector(sector);
 
   const fundamentals: Fundamentals = {
     ticker, name, sector, currency: "BRL", fiscalYearEnd: "12-31", // TODO: map fiscalYearEnd

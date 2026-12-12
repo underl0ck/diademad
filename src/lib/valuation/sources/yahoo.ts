@@ -1,6 +1,7 @@
 import YahooFinance from "yahoo-finance2";
 import type { Fundamentals, PriceSeries } from "../types";
 import { syntheticPeersFor } from "./peers";
+import { normalizeSector } from "./sector";
 
 const yf = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
 
@@ -275,6 +276,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     if (knownFinancials.has(ticker.toUpperCase()) || (sector === "Unknown" && (nameLower.includes("banco") || nameLower.includes("itaúsa") || nameLower.includes("itausa") || nameLower.includes("holding")))) {
       sector = "Financials";
     }
+    sector = normalizeSector(sector);
 
     const payoutRatio = num(dks.payoutRatio) ?? (epsTTM > 0 ? Math.max(0, dividendPerShare / epsTTM) : 0);
 

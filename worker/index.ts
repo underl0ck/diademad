@@ -4,8 +4,8 @@ import { withCache } from "./lib/cache";
 import { fetchQuoteFmp } from "./lib/fmp";
 import { fetchFundamentalsBrapi, isB3Ticker } from "../src/lib/valuation/sources/brapi";
 import { fetchFundamentalsYahoo, fetchPriceSeriesYahoo } from "../src/lib/valuation/sources/yahoo";
-import { runAllModels } from "../src/lib/valuation/models";
 import { buildConsensus } from "../src/lib/valuation/consensus";
+import { isBdrTicker, runTickerModels } from "./lib/valuation";
 import { rateLimit, maxBodySize, csrfProtection, generateCsrfToken } from "./middleware/security";
 import { withSession, requireAuth } from "./middleware/auth";
 import type { Bindings, AuthVariables } from "./lib/bindings";
@@ -26,6 +26,18 @@ app.use("*", secureHeaders({
     connectSrc: ["'self'"],
   },
 }));
+
+app.use("/api/valuation/:ticker", async (c, next) => {
+  const ticker = c.req.param("ticker").toUpperCase();
+  if (ticker.length > 10) return c.json({ error: "invalid ticker" }, 400);
+  await next();
+});
+
+app.use("/api/series/:ticker", async (c, next) => {
+  const ticker = c.req.param("ticker").toUpperCase();
+  if (ticker.length > 10) return c.json({ error: "invalid ticker" }, 400);
+  await next();
+});
 
 app.use("*", withSession);
 
@@ -91,7 +103,8 @@ app.get("/api/valuation/:ticker", async (c) => {
     return c.json({ error: "invalid ticker" }, 400);
   }
   if (!TICKER_RE.test(ticker) || !isB3Ticker(ticker)) return c.json({ error: "invalid ticker" }, 400);
-  const { data, hit } = await withCache(`v1:valuation:${ticker}`, c.executionCtx, 3600, async () => {
+  const isBdr = isBdrTicker(ticker);
+  const { data, hit } = await withCache(`v2:valuation:${ticker}`, c.executionCtx, 3600, async () => {
     let fundamentals = await fetchFundamentalsBrapi(ticker, c.env);
     if (fundamentals) {
       console.log(`[valuation] Source: brapi (${ticker})`);
@@ -101,12 +114,17 @@ app.get("/api/valuation/:ticker", async (c) => {
       if (fundamentals) console.log(`[valuation] Source: yahoo (fallback) (${ticker})`);
     }
     if (!fundamentals) return null;
-    const results = runAllModels(fundamentals);
+    const results = runTickerModels(ticker, fundamentals);
+    if (isBdr && !results.some((result) => result.status === "ok")) return null;
     const consensus = buildConsensus(results, fundamentals.currentPrice, { sector: fundamentals.sector });
     return { ticker, fundamentals, consensus, results };
   });
   c.header("X-Cache", hit ? "HIT" : "MISS");
-  return data ? c.json(data) : c.json({ error: "not found" }, 404);
+  return data
+    ? c.json(data)
+    : isBdr
+      ? c.json({ error: "insufficient valuation data for BDR" }, 422)
+      : c.json({ error: "not found" }, 404);
 });
 
 app.get("/api/watchlist", async (c) => {

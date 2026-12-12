@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { fetchFundamentalsBrapi, isB3Ticker } from "../../src/lib/valuation/sources/brapi";
+import { fetchFundamentalsBrapi, isB3Ticker, mapBrapiToFundamentals } from "../../src/lib/valuation/sources/brapi";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -23,5 +23,33 @@ describe("isB3Ticker", () => {
 
     expect(fundamentals).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("normalizes Financial Services to Financials", () => {
+    const fundamentals = mapBrapiToFundamentals("ROXO34", {
+      regularMarketPrice: 10,
+      marketCap: 1000,
+      sector: "Financial Services",
+      longName: "Nu Holdings",
+      defaultKeyStatistics: {
+        sharesOutstanding: 100,
+        netIncomeToCommon: 50,
+        trailingEps: 0.5,
+        priceToBook: 5,
+      },
+      financialData: {
+        totalRevenue: 1000,
+        ebitda: 100,
+        totalDebt: 100,
+        totalCash: 50,
+        freeCashflow: 100,
+        operatingCashflow: 150,
+      },
+      incomeStatementHistory: [{ operatingIncome: 100, netIncome: 50 }],
+      balanceSheetHistory: [{ totalStockholderEquity: 200 }],
+      cashflowHistory: [{ freeCashFlow: 100 }],
+    });
+
+    expect(fundamentals.sector).toBe("Financials");
   });
 });
