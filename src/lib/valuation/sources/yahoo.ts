@@ -27,6 +27,11 @@ function str(v: unknown): string | null {
   return typeof v === "string" && v.length > 0 ? v : null;
 }
 
+function normalizeCurrency(v: unknown): string | null {
+  const value = str(v);
+  return value ? value.trim().toUpperCase() : null;
+}
+
 function toB3Symbol(ticker: string): string {
   const t = ticker.toUpperCase().trim();
   if (t.endsWith(".SA")) return t;
@@ -214,6 +219,12 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     if (totalRevenue == null || totalRevenue <= 0) return null;
     if (marketCap == null || marketCap <= 0) return null;
 
+    const currency = normalizeCurrency(price.currency) ?? normalizeCurrency(fd.currency);
+    if (currency == null) {
+      console.warn(`[yahoo] missing currency for ${ticker}`);
+      return null;
+    }
+
     const netIncomeTTM = latest.netIncome;
     const epsTTM = num(dks.trailingEps) ?? (sharesOutstanding > 0 ? netIncomeTTM / sharesOutstanding : null);
     if (epsTTM == null || !Number.isFinite(epsTTM)) return null;
@@ -303,7 +314,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       ticker,
       name,
       sector,
-      currency: str(price.currency) ?? "BRL",
+      currency,
       fiscalYearEnd: "12-31", // TODO: map fiscalYearEnd
       currentPrice,
       sharesOutstanding,

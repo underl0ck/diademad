@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { peModel } from "../models/pe";
 import { ddmModel } from "../models/ddm";
 import { dcfModel } from "../models/dcf";
+import { dividendGrowthModel } from "../models/dividend-growth";
+import { dividendMultistageModel } from "../models/dividend-multistage";
 import { ITUB_MOCK, PBR_MOCK, NEG_MOCK } from "../../mock/fundamentals";
 
 describe("P/E model", () => {
@@ -36,6 +38,32 @@ describe("DDM model", () => {
     const r = ddmModel(NEG_MOCK);
     expect(r.status).toBe("n/a");
     if (r.status === "n/a") expect(["no_dividend", "no_dividends", "low_dividend_yield"]).toContain(r.reason);
+  });
+});
+
+describe("bank dividend caps", () => {
+  const explosive = { ...ITUB_MOCK, sector: "Banks", dividendPerShare: 2 };
+
+  it("caps DDM, dividend growth, and multistage at 3x price for banks", () => {
+    for (const model of [ddmModel, dividendGrowthModel, dividendMultistageModel]) {
+      const r = model(explosive);
+      expect(r.status).toBe("ok");
+      if (r.status === "ok") {
+        expect(r.fairValue).toBeCloseTo(explosive.currentPrice * 3, 5);
+      }
+    }
+  });
+
+  it("applies the same cap to legacy Financials", () => {
+    const r = ddmModel({ ...explosive, sector: "Financials" });
+    expect(r.status).toBe("ok");
+    if (r.status === "ok") expect(r.fairValue).toBeCloseTo(explosive.currentPrice * 3, 5);
+  });
+
+  it("does not cap dividend models outside banks/financials", () => {
+    const r = ddmModel({ ...explosive, sector: "Technology" });
+    expect(r.status).toBe("ok");
+    if (r.status === "ok") expect(r.fairValue).toBeGreaterThan(explosive.currentPrice * 3);
   });
 });
 

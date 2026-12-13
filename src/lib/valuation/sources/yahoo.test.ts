@@ -30,19 +30,46 @@ const annual = [
 const summary = (
   defaultKeyStatistics: Record<string, number>,
   sector = "Industrials",
-  extra: { industry?: string; financialData?: Record<string, number>; longName?: string } = {},
+  extra: {
+    industry?: string;
+    financialData?: Record<string, number>;
+    longName?: string;
+    currency?: string;
+  } = {},
 ) => ({
   price: {
     regularMarketPrice: 10,
     sharesOutstanding: 100,
     marketCap: 1000,
-    currency: "BRL",
+    currency: extra.currency ?? "BRL",
     shortName: "WEG",
     longName: extra.longName,
   },
   defaultKeyStatistics: { trailingEps: 1, beta: 1, ...defaultKeyStatistics },
   financialData: extra.financialData ?? {},
   summaryProfile: { sector, industry: extra.industry },
+});
+
+describe("mapYahooToFundamentals currency", () => {
+  it("uses the currency returned by Yahoo for ADRs", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "ITUB",
+      summary({}, "Financial Services", { currency: "usd" }),
+      annual,
+    );
+
+    expect(fundamentals?.currency).toBe("USD");
+  });
+
+  it("uses the currency returned by Yahoo for B3 tickers", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "ITUB4",
+      summary({}, "Financial Services", { currency: "BRL" }),
+      annual,
+    );
+
+    expect(fundamentals?.currency).toBe("BRL");
+  });
 });
 
 describe("mapYahooToFundamentals dividends", () => {

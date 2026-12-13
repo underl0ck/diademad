@@ -1,9 +1,7 @@
-import type { ConsensusFairValue, ModelCategory, NaReason } from "../lib/valuation/types";
+import type { ConsensusFairValue, ConsensusLabel, ModelCategory, NaReason } from "../lib/valuation/types";
 import { MODELS } from "../lib/valuation/registry";
 import { isBankSector, isHoldingCompanySector } from "../lib/valuation/sectors";
 import { fmtCurrency, fmtPct } from "../lib/format";
-
-type Label = "High" | "Medium" | "Low";
 
 const FAMILY_ORDER: ModelCategory[] = [
   "cash_flow",
@@ -51,24 +49,7 @@ function reasonLabel(reason: NaReason, sector: string): string {
   }
 }
 
-function dataQuality(consensus: ConsensusFairValue): Label {
-  const missingInputs = consensus.excluded.filter(
-    (e) => e.reason === "missing_inputs" || e.reason === "insufficient_history",
-  ).length;
-  const present = consensus.totalCount - missingInputs;
-  const ratio = consensus.totalCount > 0 ? present / consensus.totalCount : 0;
-  return ratio > 0.8 ? "High" : ratio > 0.5 ? "Medium" : "Low";
-}
-
-function modelAgreement(spread: number): Label {
-  return spread < 1.5 ? "High" : spread < 3.0 ? "Medium" : "Low";
-}
-
-function inverse(agreement: Label): Label {
-  return agreement === "High" ? "Low" : agreement === "Low" ? "High" : "Medium";
-}
-
-function tone(label: Label, higherIsBetter: boolean): string {
+function tone(label: ConsensusLabel, higherIsBetter: boolean): string {
   if (label === "Medium") return "text-gray-200";
   const isGood = higherIsBetter ? label === "High" : label === "Low";
   return isGood ? "text-bull" : "text-bear";
@@ -87,9 +68,6 @@ export function ConsensusCard({
   const label = undervalued ? "Undervalued" : "Overvalued";
   const clamped = Math.abs(consensus.fairValue - consensus.mean) > 0.01;
 
-  const quality = dataQuality(consensus);
-  const agreement = modelAgreement(consensus.spread);
-  const uncertainty = inverse(agreement);
   const families = FAMILY_ORDER.filter((family) => consensus.familyMedians[family] !== null);
 
   return (
@@ -111,12 +89,20 @@ export function ConsensusCard({
         </div>
 
         <dl className="grid grid-cols-3 gap-3 text-xs">
-          <Field label="Data Quality" value={quality} valueClassName={tone(quality, true)} />
-          <Field label="Model Agreement" value={agreement} valueClassName={tone(agreement, true)} />
+          <Field
+            label="Data Quality"
+            value={consensus.dataQuality}
+            valueClassName={tone(consensus.dataQuality, true)}
+          />
+          <Field
+            label="Model Agreement"
+            value={consensus.modelAgreement}
+            valueClassName={tone(consensus.modelAgreement, true)}
+          />
           <Field
             label="Valuation Uncertainty"
-            value={uncertainty}
-            valueClassName={tone(uncertainty, false)}
+            value={consensus.valuationUncertainty}
+            valueClassName={tone(consensus.valuationUncertainty, false)}
           />
         </dl>
 

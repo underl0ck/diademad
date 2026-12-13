@@ -82,4 +82,15 @@ describe("buildConsensus", () => {
     const c = buildConsensus(fake, base);
     expect(c.median).toBeCloseTo(base * 1.0, 5);
   });
+
+  it("returns data quality, model agreement, and uncertainty labels", () => {
+    const base = 100;
+    const c = buildConsensus(
+      [ok("dcf", "cash_flow", base), ok("pe", "multiple", base * 3)],
+      base,
+    );
+    expect(c.dataQuality).toBe("High");
+    expect(c.modelAgreement).toBe("Low");
+    expect(c.valuationUncertainty).toBe("High");
+  });
 });

@@ -1,4 +1,10 @@
-import type { ModelResult, ConsensusFairValue, ModelCategory } from "./types";
+import type {
+  ModelResult,
+  ConsensusFairValue,
+  ConsensusLabel,
+  ModelCategory,
+  NaReason,
+} from "./types";
 
 type Ok = Extract<ModelResult, { status: "ok" }>;
 type FamilyMedians = Record<ModelCategory, number | null>;
@@ -37,6 +43,23 @@ function stdDevOf(values: number[]): number {
   return Math.sqrt(variance);
 }
 
+function dataQualityOf(excluded: Array<{ id: string; reason: NaReason }>, totalCount: number): ConsensusLabel {
+  const missingInputs = excluded.filter(
+    (e) => e.reason === "missing_inputs" || e.reason === "insufficient_history",
+  ).length;
+  const present = totalCount - missingInputs;
+  const ratio = totalCount > 0 ? present / totalCount : 0;
+  return ratio > 0.8 ? "High" : ratio > 0.5 ? "Medium" : "Low";
+}
+
+function labelForSpread(spread: number): ConsensusLabel {
+  return spread < 1.5 ? "High" : spread < 3.0 ? "Medium" : "Low";
+}
+
+function inverse(label: ConsensusLabel): ConsensusLabel {
+  return label === "High" ? "Low" : label === "Low" ? "High" : "Medium";
+}
+
 export function buildConsensus(
   results: ModelResult[],
   currentPrice: number,
@@ -48,6 +71,7 @@ export function buildConsensus(
   const excluded = na.map((r) => ({ id: r.modelId, reason: r.reason }));
   const includedModels = ok.map((r) => r.modelId);
   const familyMedians = emptyFamilyMedians();
+  const dataQuality = dataQualityOf(excluded, results.length);
 
   for (const family of FAMILIES) {
     familyMedians[family] = medianOf(
@@ -67,6 +91,9 @@ export function buildConsensus(
       stdDev: 0,
       spread: 0,
       certainty: "low",
+      dataQuality,
+      modelAgreement: "Low",
+      valuationUncertainty: "High",
       applicableCount: 0,
       totalCount: results.length,
       varianceVsPrice: 0,
@@ -80,14 +107,17 @@ export function buildConsensus(
   const median = medianOf(familyValues) ?? 0;
   const stdDev = stdDevOf(familyValues);
 
-  const min = Math.min(...familyValues);
-  const max = Math.max(...familyValues);
-  const spread = min > 0 ? max / min : 0;
+  const positiveValues = ok.map((r) => r.fairValue).filter((value) => value > 0);
+  const spread = positiveValues.length > 0
+    ? Math.max(...positiveValues) / Math.min(...positiveValues)
+    : 1;
+  const modelAgreement = positiveValues.length > 0 ? labelForSpread(spread) : "Low";
+  const valuationUncertainty = inverse(modelAgreement);
+  const certainty: "high" | "medium" | "low" =
+    modelAgreement === "High" ? "high" : modelAgreement === "Medium" ? "medium" : "low";
 
   const clamped = Math.max(0.2 * currentPrice, Math.min(5 * currentPrice, mean));
   const varianceVsPrice = currentPrice > 0 ? (clamped - currentPrice) / currentPrice : 0;
-  const certainty: "high" | "medium" | "low" =
-    spread < 1.5 ? "high" : spread < 3.0 ? "medium" : "low";
 
   return {
     fairValue: clamped,
@@ -96,6 +126,9 @@ export function buildConsensus(
     stdDev,
     spread,
     certainty,
+    dataQuality,
+    modelAgreement,
+    valuationUncertainty,
     applicableCount: ok.length,
     totalCount: results.length,
     varianceVsPrice,

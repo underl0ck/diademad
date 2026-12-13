@@ -145,6 +145,8 @@ export interface HealthScore {
   relativeValue: SubScore;
 }
 
+export type ConsensusLabel = "High" | "Medium" | "Low";
+
 export interface ConsensusFairValue {
   fairValue: number;
   median: number;
@@ -152,6 +154,9 @@ export interface ConsensusFairValue {
   stdDev: number;
   spread: number;
   certainty: "high" | "medium" | "low";
+  dataQuality: ConsensusLabel;
+  modelAgreement: ConsensusLabel;
+  valuationUncertainty: ConsensusLabel;
   applicableCount: number;
   totalCount: number;
   varianceVsPrice: number;

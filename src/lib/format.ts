@@ -1,8 +1,10 @@
-export const fmtCurrency = (v: number, currency = "USD") =>
-  new Intl.NumberFormat(currency === "BRL" ? "pt-BR" : "en-US", {
-    style: "currency", currency,
+export const fmtCurrency = (v: number, currency = "USD") => {
+  const code = currency.trim().toUpperCase();
+  return new Intl.NumberFormat(code === "BRL" ? "pt-BR" : "en-US", {
+    style: "currency", currency: code,
     maximumFractionDigits: 2, minimumFractionDigits: 2,
   }).format(v);
+};
 
 export const fmtPct = (v: number, digits = 2) => `${(v * 100).toFixed(digits)}%`;
 

@@ -103,7 +103,7 @@ app.get("/api/valuation/:ticker", async (c) => {
   }
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const isBdr = isBdrTicker(ticker);
-  const { data, hit } = await withCache(`v6:valuation:${ticker}`, c.executionCtx, 3600, async () => {
+  const { data, hit } = await withCache(`v7:valuation:${ticker}`, c.executionCtx, 3600, async () => {
     let fundamentals = isB3Ticker(ticker) ? await fetchFundamentalsBrapi(ticker, c.env) : null;
     if (fundamentals) {
       console.log(`[valuation] Source: brapi (${ticker})`);

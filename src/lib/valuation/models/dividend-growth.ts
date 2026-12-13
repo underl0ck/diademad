@@ -1,6 +1,7 @@
 import type { Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { costOfEquity } from "../math";
+import { isBankOrFinancialSector } from "../sectors";
 
 export function dividendGrowthModel(f: Fundamentals): ModelResult {
   const meta = MODELS.dividend_growth;
@@ -21,7 +22,10 @@ export function dividendGrowthModel(f: Fundamentals): ModelResult {
       reason: "growth_exceeds_discount_rate", detail: `r ${r.toFixed(4)} <= g ${g}` };
   }
   const d1 = f.dividendPerShare * (1 + g);
-  const fairValue = d1 / (r - g);
+  const rawFairValue = d1 / (r - g);
+  const fairValue = isBankOrFinancialSector(f.sector)
+    ? Math.min(rawFairValue, f.currentPrice * 3)
+    : rawFairValue;
   return { status: "ok", modelId: "dividend_growth", modelName: meta.name, category: meta.category,
     fairValue, confidence: meta.baseConfidence,
     inputs: { dps: f.dividendPerShare, d1, r, g }, asOf: f.asOf };

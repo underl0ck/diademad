@@ -14,6 +14,10 @@ export function isFinancialSector(sector: string): boolean {
   return sector === FINANCIALS || sector === BANKS || sector === HOLDING_COMPANIES;
 }
 
+export function isBankOrFinancialSector(sector: string): boolean {
+  return sector === BANKS || sector === FINANCIALS;
+}
+
 export function isAssetHeavyFinancialSector(sector: string): boolean {
   return sector === FINANCIALS || sector === HOLDING_COMPANIES;
 }
