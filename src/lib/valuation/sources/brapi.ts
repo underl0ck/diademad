@@ -1,8 +1,10 @@
 import type { Fundamentals } from "../types";
 import { riskFreeRateForCurrency } from "../rates";
+import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
 import { normalizeSector } from "./sector";
 import { reconcileShareCount } from "./shares";
+import { fetchYahooPeerMetrics } from "./yahoo";
 
 const BASE = "https://brapi.dev/api/quote";
 
@@ -43,7 +45,8 @@ export async function fetchBrapiFundamentals(ticker: string, key: string): Promi
   const data = await getJson<BrapiQuoteResponse>(url, key);
   const res = data?.results?.[0];
   if (!res || typeof res !== "object") throw new Error(`brapi: missing results[0] for ${ticker}: ${JSON.stringify(data)?.slice(0, 400)}`);
-  return mapBrapiToFundamentals(sym, res);
+  const fundamentals = mapBrapiToFundamentals(sym, res);
+  return applyPeerFallback(fundamentals, fetchYahooPeerMetrics);
 }
 
 export async function fetchFundamentalsBrapi(

@@ -163,6 +163,11 @@ export default function SymbolPage() {
               subtitle={`${consensus.applicableCount} of ${consensus.totalCount} applicable`}
             >
               <ModelTable results={results} currentPrice={f.currentPrice} currency={f.currency} />
+              {f.peerSource === "yahoo_fallback" && (
+                <p className="mt-3 text-xs text-gray-500">
+                  Peer set uses industry-standard fallback companies; their multiples are fetched from Yahoo Finance.
+                </p>
+              )}
             </Card>
           </div>
           <div className="space-y-6">

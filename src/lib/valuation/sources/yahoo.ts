@@ -1,6 +1,7 @@
 import YahooFinance from "yahoo-finance2";
-import type { Fundamentals, PriceSeries } from "../types";
+import type { Fundamentals, PeerMetrics, PriceSeries } from "../types";
 import { riskFreeRateForCurrency } from "../rates";
+import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
 import { normalizeSector } from "./sector";
 import { reconcileShareCount } from "./shares";
@@ -147,11 +148,63 @@ export async function fetchFundamentalsYahoo(ticker: string): Promise<Fundamenta
       return null;
     }
 
-    return mapYahooToFundamentals(normTicker, summary as AnyObj, annual.slice(-5));
+    const fundamentals = mapYahooToFundamentals(normTicker, summary as AnyObj, annual.slice(-5));
+    return fundamentals ? applyPeerFallback(fundamentals, fetchYahooPeerMetrics) : null;
   } catch (err) {
     console.warn(`[yahoo] fetch failed for ${symbol}:`, err instanceof Error ? err.message : String(err));
     return null;
   }
+}
+
+function positiveMetric(...values: unknown[]): number | null {
+  for (const value of values) {
+    const metric = num(value);
+    if (metric != null && metric > 0) return metric;
+  }
+  return null;
+}
+
+export function mapYahooPeerMetrics(ticker: string, summary: AnyObj): PeerMetrics | null {
+  const statistics = (summary.defaultKeyStatistics ?? {}) as AnyObj;
+  const details = (summary.summaryDetail ?? {}) as AnyObj;
+  const profile = (summary.summaryProfile ?? {}) as AnyObj;
+
+  const metrics = {
+    peRatio: positiveMetric(details.trailingPE, statistics.trailingPE, details.forwardPE, statistics.forwardPE),
+    evToEbitda: positiveMetric(statistics.enterpriseToEbitda),
+    pbRatio: positiveMetric(statistics.priceToBook),
+    priceToSales: positiveMetric(details.priceToSalesTrailing12Months, statistics.priceToSalesTrailing12Months),
+    evToRevenue: positiveMetric(statistics.enterpriseToRevenue),
+    evToEbit: positiveMetric(statistics.enterpriseToEbit),
+  };
+  if (Object.values(metrics).every((metric) => metric == null)) return null;
+
+  const name = str(profile.longName) ?? str(profile.shortName) ?? ticker;
+  const industry = str(profile.industry) ?? "";
+  const sector = normalizeSector(str(profile.sector) ?? "Unknown", name, industry);
+  return {
+    ticker: ticker.toUpperCase().replace(/\.SA$/i, ""),
+    sector,
+    ...metrics,
+  };
+}
+
+export async function fetchYahooPeerMetrics(tickers: readonly string[]): Promise<PeerMetrics[]> {
+  const peers = await Promise.all(tickers.map(async (ticker) => {
+    const symbol = toB3Symbol(ticker);
+    try {
+      const summary = await yf.quoteSummary(symbol, {
+        modules: ["defaultKeyStatistics", "summaryDetail", "summaryProfile"],
+      } as any);
+      const peer = mapYahooPeerMetrics(ticker, summary as AnyObj);
+      if (!peer) console.warn(`[yahoo] no usable peer multiples for ${symbol}`);
+      return peer;
+    } catch (err) {
+      console.warn(`[yahoo] peer quote failed for ${symbol}:`, err instanceof Error ? err.message : String(err));
+      return null;
+    }
+  }));
+  return peers.filter((peer): peer is PeerMetrics => peer !== null);
 }
 
 export async function fetchPriceSeriesYahoo(ticker: string): Promise<PriceSeries | null> {

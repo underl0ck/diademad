@@ -109,6 +109,7 @@ export interface Fundamentals {
   analystTargetHigh: number | null;
 
   peers: PeerMetrics[];
+  peerSource?: "yahoo_fallback";
 
   source: DataSource;
   asOf: AsOf;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapYahooToFundamentals } from "./yahoo";
+import { mapYahooPeerMetrics, mapYahooToFundamentals } from "./yahoo";
 
 const makeAnnualRow = (date: string) => ({
   date,
@@ -48,6 +48,43 @@ const summary = (
   defaultKeyStatistics: { trailingEps: 1, beta: 1, ...defaultKeyStatistics },
   financialData: extra.financialData ?? {},
   summaryProfile: { sector, industry: extra.industry },
+});
+
+describe("Yahoo peer multiple mapping", () => {
+  it("maps live valuation multiples and sector data", () => {
+    const peer = mapYahooPeerMetrics("GOOGL", {
+      defaultKeyStatistics: {
+        enterpriseToEbitda: 18,
+        enterpriseToRevenue: 8,
+        priceToBook: 6,
+        enterpriseToEbit: 20,
+      },
+      summaryDetail: {
+        trailingPE: 25,
+        priceToSalesTrailing12Months: 8,
+      },
+      summaryProfile: { sector: "Technology" },
+    });
+
+    expect(peer).toEqual({
+      ticker: "GOOGL",
+      sector: "Technology",
+      peRatio: 25,
+      evToEbitda: 18,
+      pbRatio: 6,
+      priceToSales: 8,
+      evToRevenue: 8,
+      evToEbit: 20,
+    });
+  });
+
+  it("rejects Yahoo peer quotes without any usable multiples", () => {
+    expect(mapYahooPeerMetrics("ORCL", {
+      defaultKeyStatistics: {},
+      summaryDetail: {},
+      summaryProfile: { sector: "Technology" },
+    })).toBeNull();
+  });
 });
 
 describe("mapYahooToFundamentals currency", () => {
