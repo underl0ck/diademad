@@ -32,7 +32,11 @@ describe("DDM model", () => {
   it("computes fair value for ITUB", () => {
     const r = ddmModel(ITUB_MOCK);
     expect(r.status).toBe("ok");
-    if (r.status === "ok") expect(r.fairValue).toBeGreaterThan(0);
+    if (r.status === "ok") {
+      expect(r.fairValue).toBeGreaterThan(0);
+      expect(r.inputs.dps).toBe(ITUB_MOCK.dividendPerShare);
+      expect(r.assumptions).toEqual([]);
+    }
   });
   it("returns n/a with no_dividend when DPS is zero", () => {
     const r = ddmModel(NEG_MOCK);
@@ -64,6 +68,29 @@ describe("bank dividend caps", () => {
     const r = ddmModel({ ...explosive, sector: "Technology" });
     expect(r.status).toBe("ok");
     if (r.status === "ok") expect(r.fairValue).toBeGreaterThan(explosive.currentPrice * 3);
+  });
+
+  it("normalizes unsustainable dividends to EPS across all dividend models", () => {
+    const unsustainable = {
+      ...ITUB_MOCK,
+      sector: "Technology",
+      dividendPerShare: 1.6,
+      payoutRatio: 2.11,
+      epsTTM: 0.8,
+    };
+
+    for (const model of [ddmModel, dividendGrowthModel, dividendMultistageModel]) {
+      const result = model(unsustainable);
+      const unnormalized = model({ ...unsustainable, payoutRatio: 1 });
+      expect(result.status).toBe("ok");
+      expect(unnormalized.status).toBe("ok");
+      if (result.status === "ok" && unnormalized.status === "ok") {
+        expect(result.fairValue).toBeLessThan(unnormalized.fairValue);
+        expect(result.inputs.dps).toBe(unsustainable.epsTTM);
+        expect(result.inputs.rawDps).toBe(unsustainable.dividendPerShare);
+        expect(result.assumptions).toEqual(["dividend_normalized_for_sustainability"]);
+      }
+    }
   });
 });
 

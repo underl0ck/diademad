@@ -32,7 +32,11 @@ describe("buildConsensus", () => {
     expect(c.applicableCount).toBe(2);
     expect(c.totalCount).toBe(3);
     expect(c.includedModels).toEqual(["pe", "ddm"]);
-    expect(c.excluded[0]).toEqual({ id: "dcf", reason: "invalid_for_financials" });
+    expect(c.excluded[0]).toEqual({
+      id: "dcf",
+      reason: "invalid_for_financials",
+      reasonCategory: "excluded_by_sector",
+    });
     expect(c.fairValue).toBeGreaterThan(0);
     expect(c.familyMedians.multiple).not.toBeNull();
     expect(c.familyMedians.dividend).not.toBeNull();
@@ -108,6 +112,8 @@ describe("buildConsensus", () => {
     expect(c.median).toBeCloseTo(base, 5);
     expect(c.marketExpectations).toBeCloseTo(base * 3, 5);
     expect(c.varianceVsPrice).toBeCloseTo(0, 5);
+    expect(c.applicableCount).toBe(1);
+    expect(c.includedModels).toEqual(["dcf"]);
   });
 
   it("keeps market expectations when no intrinsic family is applicable", () => {
@@ -117,5 +123,7 @@ describe("buildConsensus", () => {
     expect(c.intrinsicFairValue).toBe(0);
     expect(c.fairValue).toBe(0);
     expect(c.marketExpectations).toBeCloseTo(base * 3, 5);
+    expect(c.applicableCount).toBe(0);
+    expect(c.includedModels).toEqual([]);
   });
 });

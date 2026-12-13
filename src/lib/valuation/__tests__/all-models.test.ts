@@ -40,7 +40,38 @@ describe("runAllModels", () => {
       if (r.status === "n/a") {
         expect(r.reason).toBeTruthy();
         expect(r.detail.length).toBeGreaterThan(0);
+        expect(r.reasonCategory).toBeTruthy();
       }
+    }
+  });
+
+  it("categorizes sector exclusions, missing data, and missing peer multiples", () => {
+    const financialDcf = runAllModels(ITUB_MOCK).find((r) => r.modelId === "dcf");
+    const negativeEarningsPe = runAllModels(NEG_MOCK).find((r) => r.modelId === "pe");
+    const noPeerPe = runAllModels({ ...ITUB_MOCK, peers: [] }).find((r) => r.modelId === "pe");
+
+    expect(financialDcf?.status).toBe("n/a");
+    if (financialDcf?.status === "n/a") expect(financialDcf.reasonCategory).toBe("excluded_by_sector");
+    expect(negativeEarningsPe?.status).toBe("n/a");
+    if (negativeEarningsPe?.status === "n/a") expect(negativeEarningsPe.reasonCategory).toBe("missing_data");
+    expect(noPeerPe?.status).toBe("n/a");
+    if (noPeerPe?.status === "n/a") expect(noPeerPe.reasonCategory).toBe("missing_peers");
+  });
+
+  it("preserves sustainability assumptions in final dividend model results", () => {
+    const fundamentals = {
+      ...ITUB_MOCK,
+      dividendPerShare: 1.6,
+      payoutRatio: 2.11,
+      epsTTM: 0.8,
+    };
+    const results = runAllModels(fundamentals);
+
+    for (const modelId of ["ddm", "dividend_growth", "dividend_multistage"] as const) {
+      const result = results.find((entry) => entry.modelId === modelId)!;
+      expect(result.status).toBe("ok");
+      expect(JSON.parse(JSON.stringify(result)).assumptions)
+        .toEqual(["dividend_normalized_for_sustainability"]);
     }
   });
 });
@@ -109,6 +140,22 @@ describe("individual new models", () => {
     expect(ana.status).toBe("ok");
     if (sop.status === "ok") expect(sop.confidence).toBeGreaterThan(MODELS.sum_of_parts.baseConfidence);
     if (ana.status === "ok") expect(ana.confidence).toBeGreaterThan(MODELS.adjusted_net_assets.baseConfidence);
+  });
+
+  it("allows Basic Materials stocks in asset-based models", () => {
+    const valeLike = {
+      ...ITUB_MOCK,
+      sector: "Basic Materials",
+      totalDebt: 0,
+      ebitdaTTM: 100_000_000_000,
+      peers: ITUB_MOCK.peers.map((peer) => ({ ...peer, evToEbitda: 8 })),
+    };
+    const results = runAllModels(valeLike);
+    const sumOfParts = results.find((r) => r.modelId === "sum_of_parts")!;
+    const adjustedAssets = results.find((r) => r.modelId === "adjusted_net_assets")!;
+
+    expect(sumOfParts.status).toBe("ok");
+    expect(adjustedAssets.status).toBe("ok");
   });
 
   it("excludes asset and enterprise models for banks", () => {

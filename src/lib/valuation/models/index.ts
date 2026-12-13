@@ -1,4 +1,5 @@
 import type { Fundamentals, ModelResult } from "../types";
+import { withNaReasonCategories } from "../model-status";
 
 import { dcfModel } from "./dcf";
 import { peModel } from "./pe";
@@ -37,7 +38,7 @@ export {
 
 
 export function runAllModels(f: Fundamentals): ModelResult[] {
-  return [
+  return withNaReasonCategories([
     dcfModel(f),
     fcffModel(f),
     fcfeModel(f),
@@ -62,5 +63,5 @@ export function runAllModels(f: Fundamentals): ModelResult[] {
     dcf10yEbitdaModel(f),
     evEbitModel(f),
     dividendMultistageModel(f),
-  ];
+  ]);
 }

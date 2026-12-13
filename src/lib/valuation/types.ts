@@ -19,6 +19,14 @@ export type NaReason =
   | "growth_exceeds_discount_rate" | "insufficient_history"
   | "missing_inputs" | "not_applicable_sector" | "not_asset_heavy" | "invalid_for_financials";
 
+export type NaReasonCategory =
+  | "excluded_by_sector"
+  | "missing_data"
+  | "missing_peers"
+  | "model_constraint";
+
+export type ModelAssumption = "dividend_normalized_for_sustainability";
+
 export type ModelResult =
   | {
       status: "ok";
@@ -29,6 +37,7 @@ export type ModelResult =
       confidence: number;
       inputs: Record<string, number>;
       asOf: AsOf;
+      assumptions?: ModelAssumption[];
     }
   | {
       status: "n/a";
@@ -37,6 +46,7 @@ export type ModelResult =
       category: ModelCategory;
       reason: NaReason;
       detail: string;
+      reasonCategory?: NaReasonCategory;
     };
 
 export interface PeerMetrics {
@@ -164,6 +174,6 @@ export interface ConsensusFairValue {
   totalCount: number;
   varianceVsPrice: number;
   includedModels: ModelId[];
-  excluded: Array<{ id: ModelId; reason: NaReason }>;
+  excluded: Array<{ id: ModelId; reason: NaReason; reasonCategory: NaReasonCategory }>;
   familyMedians: Record<ModelCategory, number | null>;
 }

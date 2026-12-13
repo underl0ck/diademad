@@ -1,6 +1,10 @@
-import type { NaReason } from "../../lib/valuation/types";
+import type { NaReason, NaReasonCategory } from "../../lib/valuation/types";
 
-const REASONS: { code: NaReason; label: string; meaning: string }[] = [
+const REASONS: { code: NaReason | NaReasonCategory; label: string; meaning: string }[] = [
+  { code: "excluded_by_sector", label: "Excluded by sector", meaning: "The model is not designed for this sector or business type." },
+  { code: "missing_data", label: "Missing data", meaning: "Required company metrics are missing, negative, or have insufficient history." },
+  { code: "missing_peers", label: "Missing peers", meaning: "The model cannot find valid comparable-company multiples." },
+  { code: "model_constraint", label: "Model constraint", meaning: "The model's financial assumptions or mathematical constraints are not satisfied." },
   { code: "invalid_for_financials", label: "Not valid for financials", meaning: "DCF/FCFF/FCFE/P-S/EV-style enterprise cash-flow models are not meaningful for banks/holding companies." },
   { code: "not_applicable_sector", label: "Not applicable to sector", meaning: "Model metric is not meaningful for this sector (e.g., EV/EBITDA for financials)." },
   { code: "not_asset_heavy", label: "Not an asset-heavy business", meaning: "Asset/sum-of-parts models apply to financial/asset-heavy sectors, not this business type." },

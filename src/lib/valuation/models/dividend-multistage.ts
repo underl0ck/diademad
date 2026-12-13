@@ -2,15 +2,18 @@ import type { Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { costOfEquity } from "../math";
 import { isBankOrFinancialSector } from "../sectors";
+import { normalizeDividendInput } from "./dividend-input";
 
 export function dividendMultistageModel(f: Fundamentals): ModelResult {
   const meta = MODELS.dividend_multistage;
-  const dividendYield = f.currentPrice > 0 ? f.dividendPerShare / f.currentPrice : 0;
+  const normalizedDividend = normalizeDividendInput(f);
+  const dividendPerShare = normalizedDividend.dividendPerShare;
+  const dividendYield = f.currentPrice > 0 ? dividendPerShare / f.currentPrice : 0;
   if (dividendYield < 0.02) {
     return { status: "n/a", modelId: meta.id, modelName: meta.name, category: meta.category,
       reason: "low_dividend_yield", detail: `Dividend yield ${(dividendYield * 100).toFixed(2)}% < 2%` };
   }
-  if (f.dividendPerShare <= 0.1 || f.payoutRatio <= 0) {
+  if (dividendPerShare <= 0.1 || f.payoutRatio <= 0) {
     return { status: "n/a", modelId: meta.id, modelName: meta.name, category: meta.category,
       reason: "no_dividends", detail: "Dividend too small or no payout to support multistage dividend model" };
   }
@@ -23,7 +26,7 @@ export function dividendMultistageModel(f: Fundamentals): ModelResult {
   }
   const stage1Years = 5;
   let pvStage1 = 0;
-  let dividend = f.dividendPerShare;
+  let dividend = dividendPerShare;
   for (let t = 1; t <= stage1Years; t++) {
     dividend *= 1 + g1;
     pvStage1 += dividend / Math.pow(1 + r, t);
@@ -36,5 +39,11 @@ export function dividendMultistageModel(f: Fundamentals): ModelResult {
     : rawFairValue;
   return { status: "ok", modelId: meta.id, modelName: meta.name, category: meta.category,
     fairValue, confidence: meta.baseConfidence,
-    inputs: { dps: f.dividendPerShare, g1, g2, r, pvStage1, pvTerminal, stage1Years }, asOf: f.asOf };
+    inputs: {
+      dps: dividendPerShare,
+      ...(normalizedDividend.assumptions.length > 0 ? { rawDps: f.dividendPerShare } : {}),
+      g1, g2, r, pvStage1, pvTerminal, stage1Years,
+    },
+    assumptions: normalizedDividend.assumptions,
+    asOf: f.asOf };
 }

@@ -19,5 +19,7 @@ export function isBankOrFinancialSector(sector: string): boolean {
 }
 
 export function isAssetHeavyFinancialSector(sector: string): boolean {
-  return sector === FINANCIALS || sector === HOLDING_COMPANIES;
+  return sector === FINANCIALS
+    || sector === HOLDING_COMPANIES
+    || ["Basic Materials", "Materials", "Mining"].includes(sector);
 }

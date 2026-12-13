@@ -11,7 +11,8 @@ import {
   Cell,
 } from "recharts";
 import type { MethodologyTickerPayload } from "../../lib/methodology";
-import type { ModelResult } from "../../lib/valuation/types";
+import type { ModelResult, NaReasonCategory } from "../../lib/valuation/types";
+import { classifyNaReason, NA_REASON_CATEGORY_LABELS } from "../../lib/valuation/model-status";
 import { fmtBrl } from "../../lib/methodology";
 import investingTargets from "../../../fixtures/investing-fair-values.json";
 
@@ -44,6 +45,9 @@ type Point = {
   confidence: number;
   inputs: Record<string, number>;
   trimmed: boolean;
+  _reason?: string;
+  _reasonCategory?: NaReasonCategory;
+  _detail?: string;
 };
 
 function findInvestingTarget(ticker: string): number | null {
@@ -177,8 +181,9 @@ export default function ModelDispersionChart({ ticker, data }: Props) {
 
       <ExcludedModelsChips excluded={excluded} onSelect={(r) => setSelected({
         x: 0, y: CATEGORY_LABEL[r.category] ?? r.category, modelId: r.modelId, modelName: r.modelName,
-        category: r.category, confidence: 0, inputs: {}, trimmed: false, _reason: r.reason, _detail: r.detail,
-      } as Point & { _reason?: string; _detail?: string })} />
+        category: r.category, confidence: 0, inputs: {}, trimmed: false, _reason: r.reason,
+        _reasonCategory: r.reasonCategory ?? classifyNaReason(r.reason, r.detail), _detail: r.detail,
+      })} />
 
       {selected && <ModelDetailDrawer point={selected} onClose={() => setSelected(null)} />}
     </div>
@@ -213,7 +218,9 @@ function ExcludedModelsChips({ excluded, onSelect }: { excluded: Extract<ModelRe
             className="rounded border border-amber-900/50 bg-amber-950/20 px-2 py-1 text-[11px] text-amber-300/90 hover:bg-amber-950/40"
             title={r.detail}
           >
-            {r.modelName} <span className="font-mono text-[10px] opacity-80">· {r.reason}</span>
+            {r.modelName} <span className="font-mono text-[10px] opacity-80">
+              · {NA_REASON_CATEGORY_LABELS[r.reasonCategory ?? classifyNaReason(r.reason, r.detail)]}
+            </span>
           </button>
         ))}
       </div>
@@ -238,6 +245,12 @@ function ModelDetailDrawer({ point, onClose }: { point: Point & { _reason?: stri
         {isNa ? (
           <div className="space-y-2 text-sm">
             <p><span className="text-gray-500">Status:</span> <span className="text-amber-300">N/A</span></p>
+            <p>
+              <span className="text-gray-500">Category:</span>{" "}
+              <span className="text-amber-300/90">
+                {point._reasonCategory ? NA_REASON_CATEGORY_LABELS[point._reasonCategory] : ""}
+              </span>
+            </p>
             <p><span className="text-gray-500">Reason:</span> <span className="font-mono text-amber-300/90">{point._reason}</span></p>
             <p><span className="text-gray-500">Detail:</span> <span className="text-gray-300">{point._detail}</span></p>
           </div>

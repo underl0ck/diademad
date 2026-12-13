@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from "react";
 import type { MethodologyTickerPayload } from "../../lib/methodology";
 import type { ModelResult } from "../../lib/valuation/types";
+import { classifyNaReason, NA_REASON_CATEGORY_LABELS } from "../../lib/valuation/model-status";
 import { fmtBrl } from "../../lib/methodology";
 
 type Filter = "all" | "applicable" | "excluded";
@@ -110,14 +111,19 @@ export function ApplicabilityMatrix({ tickers }: { tickers: MethodologyTickerPay
                           ) : (
                             <span>
                               <span className="font-semibold">N/A</span>{" "}
-                              <span className="font-mono text-[10px] opacity-90">{cell.reason}</span>
+                              <span className="font-mono text-[10px] opacity-90">
+                                {NA_REASON_CATEGORY_LABELS[cell.reasonCategory ?? classifyNaReason(cell.reason, cell.detail)]}
+                              </span>
                             </span>
                           )}
                         </button>
                         {isOpen && (
                           <div className="mt-1 rounded border border-gray-700 bg-gray-950/80 px-2 py-1.5 text-[11px] text-gray-300">
                             {cell.status === "n/a" ? (
-                              <p><span className="text-gray-500">Detail:</span> {cell.detail}</p>
+                              <p>
+                                <span className="text-gray-500">Reason:</span> {cell.reason.replace(/_/g, " ")}
+                                <span className="text-gray-500"> · Detail:</span> {cell.detail}
+                              </p>
                             ) : (
                               <div className="space-y-0.5">
                                 <p><span className="text-gray-500">FV:</span> {fmtBrl(cell.fairValue)} <span className="text-gray-500">· conf.</span> {cell.confidence.toFixed(2)}</p>

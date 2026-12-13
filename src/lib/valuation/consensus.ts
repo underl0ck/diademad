@@ -3,8 +3,8 @@ import type {
   ConsensusFairValue,
   ConsensusLabel,
   ModelCategory,
-  NaReason,
 } from "./types";
+import { classifyNaReason } from "./model-status";
 
 type Ok = Extract<ModelResult, { status: "ok" }>;
 type FamilyMedians = Record<ModelCategory, number | null>;
@@ -51,9 +51,12 @@ function stdDevOf(values: number[]): number {
   return Math.sqrt(variance);
 }
 
-function dataQualityOf(excluded: Array<{ id: string; reason: NaReason }>, totalCount: number): ConsensusLabel {
+function dataQualityOf(
+  excluded: ConsensusFairValue["excluded"],
+  totalCount: number,
+): ConsensusLabel {
   const missingInputs = excluded.filter(
-    (e) => e.reason === "missing_inputs" || e.reason === "insufficient_history",
+    (e) => e.reasonCategory === "missing_data" || e.reasonCategory === "missing_peers",
   ).length;
   const present = totalCount - missingInputs;
   const ratio = totalCount > 0 ? present / totalCount : 0;
@@ -76,8 +79,13 @@ export function buildConsensus(
   const ok = results.filter((r): r is Ok => r.status === "ok");
   const na = results.filter((r): r is Extract<ModelResult, { status: "n/a" }> => r.status === "n/a");
 
-  const excluded = na.map((r) => ({ id: r.modelId, reason: r.reason }));
-  const includedModels = ok.map((r) => r.modelId);
+  const excluded = na.map((r) => ({
+    id: r.modelId,
+    reason: r.reason,
+    reasonCategory: r.reasonCategory ?? classifyNaReason(r.reason, r.detail),
+  }));
+  const intrinsicOk = ok.filter((r) => r.category !== "market");
+  const includedModels = intrinsicOk.map((r) => r.modelId);
   const familyMedians = emptyFamilyMedians();
   const dataQuality = dataQualityOf(excluded, results.length);
 
@@ -105,7 +113,7 @@ export function buildConsensus(
       dataQuality,
       modelAgreement: "Low",
       valuationUncertainty: "High",
-      applicableCount: ok.length,
+      applicableCount: intrinsicOk.length,
       totalCount: results.length,
       varianceVsPrice: 0,
       includedModels,
@@ -145,7 +153,7 @@ export function buildConsensus(
     dataQuality,
     modelAgreement,
     valuationUncertainty,
-    applicableCount: ok.length,
+    applicableCount: intrinsicOk.length,
     totalCount: results.length,
     varianceVsPrice,
     includedModels,

@@ -1,4 +1,5 @@
 import type { ConsensusFairValue, ConsensusLabel, ModelCategory, NaReason } from "../lib/valuation/types";
+import { NA_REASON_CATEGORY_LABELS } from "../lib/valuation/model-status";
 import { MODELS } from "../lib/valuation/registry";
 import { isBankSector, isHoldingCompanySector } from "../lib/valuation/sectors";
 import { fmtCurrency, fmtPct } from "../lib/format";
@@ -159,7 +160,9 @@ export function ConsensusCard({
               {consensus.excluded.map((e) => (
                 <li key={e.id} className="flex justify-between gap-3">
                   <span className="text-gray-300">{MODELS[e.id].name}</span>
-                  <span>{reasonLabel(e.reason, sector)}</span>
+                  <span>
+                    {NA_REASON_CATEGORY_LABELS[e.reasonCategory]} · {reasonLabel(e.reason, sector)}
+                  </span>
                 </li>
               ))}
             </ul>
