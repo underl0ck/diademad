@@ -139,6 +139,11 @@ export default function SymbolPage() {
               </span>
             </span>
           </div>
+          {consensus.marketExpectations != null && (
+            <p className="mt-1 max-w-3xl text-xs text-gray-500">
+              Market expectations reflect analyst consensus and may include future growth not yet in historical cash flows. This is excluded from intrinsic valuation.
+            </p>
+          )}
           {f.dataWarnings && f.dataWarnings.length > 0 && (
             <div className="mt-3 rounded border border-amber-900/50 bg-amber-950/20 px-3 py-2 text-xs text-amber-300">
               Data warning:{" "}
@@ -162,12 +167,12 @@ export default function SymbolPage() {
               title="Valuation models"
               subtitle={`${consensus.applicableCount} of ${consensus.totalCount} applicable`}
             >
-              <ModelTable results={results} currentPrice={f.currentPrice} currency={f.currency} />
-              {f.peerSource === "yahoo_fallback" && (
-                <p className="mt-3 text-xs text-gray-500">
-                  Peer set uses industry-standard fallback companies; their multiples are fetched from Yahoo Finance.
-                </p>
-              )}
+              <ModelTable
+                results={results}
+                currentPrice={f.currentPrice}
+                currency={f.currency}
+                peerSource={f.peerSource}
+              />
             </Card>
           </div>
           <div className="space-y-6">

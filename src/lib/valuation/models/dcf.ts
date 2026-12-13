@@ -1,4 +1,4 @@
-import type { Fundamentals, ModelResult } from "../types";
+import type { DcfSensitivity, Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { costOfEquity } from "../math";
 import { isFinancialSector } from "../sectors";
@@ -9,6 +9,61 @@ function wacc(f: Fundamentals): number {
   const re = costOfEquity(f);
   const rd = (f.interestExpenseTTM / Math.max(D, 1)) * (1 - f.effectiveTaxRate);
   return (E / (E + D)) * re + (D / (E + D)) * rd;
+}
+
+function calculateDcf(f: Fundamentals, discount: number, terminalGrowth: number) {
+  const g1 = Math.min(0.10, f.revenueGrowth5Y);
+  let pvExplicit = 0;
+  let fcf = f.freeCashFlowTTM;
+  for (let t = 1; t <= 5; t++) {
+    fcf *= 1 + g1;
+    pvExplicit += fcf / Math.pow(1 + discount, t);
+  }
+  const terminalFcf = (fcf * (1 + terminalGrowth)) / (discount - terminalGrowth);
+  const pvTerminal = terminalFcf / Math.pow(1 + discount, 5);
+  const equityValue = pvExplicit + pvTerminal - f.totalDebt + f.cashAndEquivalents;
+  return {
+    fairValue: equityValue / f.sharesOutstanding,
+    pvExplicit,
+    pvTerminal,
+    equityValue,
+    g1,
+  };
+}
+
+function calculateSensitivity(
+  f: Fundamentals,
+  discount: number,
+  terminalGrowth: number,
+): DcfSensitivity {
+  const waccs: DcfSensitivity["wacc"] = [discount - 0.01, discount, discount + 0.01];
+  const growths: DcfSensitivity["growth"] = [
+    terminalGrowth - 0.005,
+    terminalGrowth,
+    terminalGrowth + 0.005,
+  ];
+  const valueAt = (waccValue: number, growthValue: number): number | null =>
+    waccValue <= growthValue ? null : calculateDcf(f, waccValue, growthValue).fairValue;
+
+  const grid: DcfSensitivity["grid"] = [
+    [
+      valueAt(waccs[0], growths[0]),
+      valueAt(waccs[0], growths[1]),
+      valueAt(waccs[0], growths[2]),
+    ],
+    [
+      valueAt(waccs[1], growths[0]),
+      valueAt(waccs[1], growths[1]),
+      valueAt(waccs[1], growths[2]),
+    ],
+    [
+      valueAt(waccs[2], growths[0]),
+      valueAt(waccs[2], growths[1]),
+      valueAt(waccs[2], growths[2]),
+    ],
+  ];
+
+  return { wacc: waccs, growth: growths, grid };
 }
 
 export function dcfModel(f: Fundamentals): ModelResult {
@@ -28,22 +83,13 @@ export function dcfModel(f: Fundamentals): ModelResult {
       detail: `WACC ${discount.toFixed(3)} <= terminal g ${f.longTermGrowthRate}` };
   }
 
-  const g1 = Math.min(0.10, f.revenueGrowth5Y);
-  let pvExplicit = 0;
-  let fcf = f.freeCashFlowTTM;
-  for (let t = 1; t <= 5; t++) {
-    fcf *= 1 + g1;
-    pvExplicit += fcf / Math.pow(1 + discount, t);
-  }
-  const terminalFcf = (fcf * (1 + f.longTermGrowthRate)) / (discount - f.longTermGrowthRate);
-  const pvTerminal = terminalFcf / Math.pow(1 + discount, 5);
-  const equityValue = pvExplicit + pvTerminal - f.totalDebt + f.cashAndEquivalents;
-  const fairValue = equityValue / f.sharesOutstanding;
+  const valuation = calculateDcf(f, discount, f.longTermGrowthRate);
+  const sensitivity = calculateSensitivity(f, discount, f.longTermGrowthRate);
 
   return { status: "ok", modelId: "dcf", modelName: meta.name, category: meta.category,
-    fairValue, confidence: meta.baseConfidence,
+    fairValue: valuation.fairValue, confidence: meta.baseConfidence, sensitivity,
     inputs: {
-      fcfTTM: f.freeCashFlowTTM, wacc: discount, g1, g2: f.longTermGrowthRate,
-      pvExplicit, pvTerminal, equityValue,
+      fcfTTM: f.freeCashFlowTTM, wacc: discount, g1: valuation.g1, g2: f.longTermGrowthRate,
+      pvExplicit: valuation.pvExplicit, pvTerminal: valuation.pvTerminal, equityValue: valuation.equityValue,
     }, asOf: f.asOf };
 }

@@ -1,21 +1,39 @@
-import type { ModelResult } from "../lib/valuation/types";
+import type { Fundamentals, ModelResult } from "../lib/valuation/types";
 import { classifyNaReason, NA_REASON_CATEGORY_LABELS } from "../lib/valuation/model-status";
 import { fmtCurrency, fmtPct, fmtInput } from "../lib/format";
+import { SensitivityTable } from "./SensitivityTable";
 
 export function ModelTable({
-  results, currentPrice, currency,
-}: { results: ModelResult[]; currentPrice: number; currency: string }) {
+  results, currentPrice, currency, peerSource,
+}: {
+  results: ModelResult[];
+  currentPrice: number;
+  currency: string;
+  peerSource?: Fundamentals["peerSource"];
+}) {
   const sorted = [...results].sort((a, b) => {
     const cat = a.category.localeCompare(b.category);
     return cat !== 0 ? cat : a.modelName.localeCompare(b.modelName);
   });
+  const peerSourceLabel = peerSource === "yahoo_fallback"
+    ? "Industry standard fallbacks"
+    : peerSource === "live"
+      ? "Live market peers"
+      : null;
 
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead className="text-xs uppercase tracking-wide text-gray-500">
           <tr className="border-b border-gray-800">
-            <th className="px-2 py-2 text-left">Model</th>
+            <th className="px-2 py-2 text-left">
+              <div>Model</div>
+              {peerSourceLabel && sorted.some((result) => result.category === "multiple") && (
+                <div className="mt-1 normal-case tracking-normal text-gray-600">
+                  Peer data: {peerSourceLabel}
+                </div>
+              )}
+            </th>
             <th className="px-2 py-2 text-right">Fair value</th>
             <th className="px-2 py-2 text-right">vs. price</th>
           </tr>
@@ -72,6 +90,9 @@ function Row({ result, currentPrice, currency }: { result: ModelResult; currentP
             <p className="mt-2 text-xs text-amber-400/90">
               Payout exceeded 100%; the dividend input uses the lower of DPS and trailing EPS.
             </p>
+          )}
+          {result.sensitivity && (
+            <SensitivityTable sensitivity={result.sensitivity} currency={currency} />
           )}
         </details>
       </td>

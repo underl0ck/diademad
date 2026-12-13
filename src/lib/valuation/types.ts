@@ -27,6 +27,16 @@ export type NaReasonCategory =
 
 export type ModelAssumption = "dividend_normalized_for_sustainability";
 
+export type DcfSensitivity = {
+  wacc: [number, number, number];
+  growth: [number, number, number];
+  grid: [
+    [number | null, number | null, number | null],
+    [number | null, number | null, number | null],
+    [number | null, number | null, number | null],
+  ];
+};
+
 export type ModelResult =
   | {
       status: "ok";
@@ -38,6 +48,7 @@ export type ModelResult =
       inputs: Record<string, number>;
       asOf: AsOf;
       assumptions?: ModelAssumption[];
+      sensitivity?: DcfSensitivity;
     }
   | {
       status: "n/a";
@@ -109,7 +120,7 @@ export interface Fundamentals {
   analystTargetHigh: number | null;
 
   peers: PeerMetrics[];
-  peerSource?: "yahoo_fallback";
+  peerSource?: "yahoo_fallback" | "live";
 
   source: DataSource;
   asOf: AsOf;

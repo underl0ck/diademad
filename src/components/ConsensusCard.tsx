@@ -108,7 +108,9 @@ export function ConsensusCard({
               ? fmtCurrency(consensus.marketExpectations, currency)
               : "N/A"}
           </div>
-          <div className="text-xs text-gray-500">Separate from intrinsic fair value</div>
+          <div className="text-xs text-gray-500">
+            Market expectations reflect analyst consensus and may include future growth not yet in historical cash flows. This is excluded from intrinsic valuation.
+          </div>
         </div>
 
         <dl className="grid grid-cols-3 gap-3 text-xs">
@@ -131,7 +133,7 @@ export function ConsensusCard({
 
         <div>
           <div className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500">
-            Family medians
+            Family medians · Stage 1
           </div>
           {families.length > 0 ? (
             <dl className="grid grid-cols-2 gap-2 text-xs">
@@ -147,7 +149,10 @@ export function ConsensusCard({
             <p className="text-xs text-gray-500">No applicable model families.</p>
           )}
           <p className="mt-2 text-xs text-gray-500">
-            Equal-weighted across {intrinsicFamilyCount} intrinsic families · {consensus.applicableCount} / {consensus.totalCount} models applicable
+            Equal-weighted across {intrinsicFamilyCount} families ({consensus.applicableCount} models applicable).
+          </p>
+          <p className="mt-1 text-xs text-gray-500">
+            Models are grouped into families. The median of each family is calculated first, then families are equal-weighted to prevent correlated models (like 6 DCF variants) from skewing the result.
           </p>
         </div>
 

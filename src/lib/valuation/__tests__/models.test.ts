@@ -103,6 +103,31 @@ describe("DCF model", () => {
     expect(pbr.status).toBe("ok");
     if (pbr.status === "ok") expect(pbr.fairValue).toBeGreaterThan(0);
   });
+
+  it("returns a 3x3 WACC and terminal-growth sensitivity matrix", () => {
+    const result = dcfModel(PBR_MOCK);
+
+    expect(result.status).toBe("ok");
+    if (result.status === "ok") {
+      expect(result.sensitivity).toBeDefined();
+      const sensitivity = result.sensitivity!;
+      expect(sensitivity.wacc).toEqual([
+        result.inputs.wacc - 0.01,
+        result.inputs.wacc,
+        result.inputs.wacc + 0.01,
+      ]);
+      expect(sensitivity.growth).toEqual([
+        PBR_MOCK.longTermGrowthRate - 0.005,
+        PBR_MOCK.longTermGrowthRate,
+        PBR_MOCK.longTermGrowthRate + 0.005,
+      ]);
+      expect(sensitivity.grid).toHaveLength(3);
+      expect(sensitivity.grid.every((row) => row.length === 3)).toBe(true);
+      expect(sensitivity.grid[1][1]).toBeCloseTo(result.fairValue, 10);
+      expect(sensitivity.grid.flat().every((value) => value === null || Number.isFinite(value))).toBe(true);
+    }
+  });
+
   it("returns n/a with negative_fcf when FCF <= 0", () => {
     const r = dcfModel(NEG_MOCK);
     expect(r.status).toBe("n/a");
