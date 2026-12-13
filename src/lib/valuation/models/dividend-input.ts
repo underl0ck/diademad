@@ -10,7 +10,11 @@ export function normalizeDividendInput(f: Fundamentals): DividendInput {
     return { dividendPerShare: f.dividendPerShare, assumptions: [] };
   }
 
-  const earningsCap = Math.max(0, f.epsTTM);
+  if (f.epsTTM <= 0) {
+    return { dividendPerShare: f.dividendPerShare, assumptions: [] };
+  }
+
+  const earningsCap = f.epsTTM;
   const dividendPerShare = Math.min(f.dividendPerShare, earningsCap);
   return {
     dividendPerShare,

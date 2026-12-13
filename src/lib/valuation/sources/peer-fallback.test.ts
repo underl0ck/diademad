@@ -58,4 +58,25 @@ describe("peer fallback mappings", () => {
     expect(fetchPeers).not.toHaveBeenCalled();
     expect(result.peers).toEqual([]);
   });
+
+  it("getFallbackPeers returns non-empty array for MSFT", () => {
+    const peers = fallbackPeerTickers("MSFT");
+    expect(peers.length).toBeGreaterThanOrEqual(3);
+    expect(peers.length).toBeLessThanOrEqual(5);
+  });
+
+  it("getFallbackPeers returns empty array for unknown ticker", () => {
+    expect(fallbackPeerTickers("UNKNOWN_TICKER_XYZ")).toEqual([]);
+  });
+
+  it("fallback is applied only when peers.length === 0", async () => {
+    const fetchPeers = vi.fn(async () => [peer]);
+    const fundamentalsWithPeers = { ...ITUB_MOCK, ticker: "MSFT", peers: [peer] };
+
+    const result = await applyPeerFallback(fundamentalsWithPeers, fetchPeers);
+
+    expect(fetchPeers).not.toHaveBeenCalled();
+    expect(result.peers).toHaveLength(1);
+    expect(result.peerSource).toBeUndefined();
+  });
 });

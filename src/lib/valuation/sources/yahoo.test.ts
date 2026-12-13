@@ -86,6 +86,93 @@ describe("Yahoo historical price sanitization", () => {
   });
 });
 
+describe("Yahoo OHLC sanitization edge cases", () => {
+  it("nulls zero OHLC when close is valid", () => {
+    const points = sanitizeYahooPriceQuotes([
+      {
+        date: new Date("2026-12-11T00:00:00.000Z"),
+        open: 0,
+        high: 0,
+        low: 0,
+        close: 39.79,
+        volume: 0,
+      },
+    ]);
+
+    expect(points).toEqual([{
+      date: "2026-12-11",
+      open: null,
+      high: null,
+      low: null,
+      close: 39.79,
+      volume: 0,
+    }]);
+  });
+
+  it("drops quotes with close 0", () => {
+    const points = sanitizeYahooPriceQuotes([
+      {
+        date: new Date("2026-12-11T00:00:00.000Z"),
+        open: 39,
+        high: 40,
+        low: 38,
+        close: 0,
+        volume: 1000,
+      },
+      {
+        date: new Date("2026-12-04T00:00:00.000Z"),
+        open: 38,
+        high: 39,
+        low: 37,
+        close: 38.5,
+        volume: 1000,
+      },
+    ]);
+
+    expect(points).toHaveLength(1);
+    expect(points[0]?.close).toBe(38.5);
+  });
+
+  it("drops quotes with close null", () => {
+    const points = sanitizeYahooPriceQuotes([
+      {
+        date: new Date("2026-12-11T00:00:00.000Z"),
+        open: 39,
+        high: 40,
+        low: 38,
+        close: null,
+        volume: 1000,
+      },
+      {
+        date: new Date("2026-12-04T00:00:00.000Z"),
+        open: 38,
+        high: 39,
+        low: 37,
+        close: 38.5,
+        volume: 1000,
+      },
+    ]);
+
+    expect(points).toHaveLength(1);
+    expect(points[0]?.close).toBe(38.5);
+  });
+
+  it("keeps volume 0 as valid", () => {
+    const points = sanitizeYahooPriceQuotes([
+      {
+        date: new Date("2026-12-11T00:00:00.000Z"),
+        open: 39,
+        high: 40,
+        low: 38,
+        close: 39.79,
+        volume: 0,
+      },
+    ]);
+
+    expect(points[0]?.volume).toBe(0);
+  });
+});
+
 describe("Yahoo peer multiple mapping", () => {
   it("maps live valuation multiples and sector data", () => {
     const peer = mapYahooPeerMetrics("GOOGL", {

@@ -126,4 +126,61 @@ describe("buildConsensus", () => {
     expect(c.applicableCount).toBe(0);
     expect(c.includedModels).toEqual([]);
   });
+
+  it("equal-weights non-market family medians for intrinsic fair value", () => {
+    const base = 100;
+    const fake = [
+      ok("dcf", "cash_flow", base),
+      ok("pe", "multiple", base * 1.2),
+      ok("ddm", "dividend", base * 0.9),
+      ok("analyst_consensus", "market", base * 3),
+    ];
+    const c = buildConsensus(fake, base);
+
+    expect(c.intrinsicFairValue).toBeCloseTo((base + base * 1.2 + base * 0.9) / 3, 5);
+    expect(c.marketExpectations).toBeCloseTo(base * 3, 5);
+    expect(c.includedModels).not.toContain("analyst_consensus");
+    expect(c.applicableCount).toBe(c.includedModels.length);
+  });
+
+  it("excludes market family from includedModels", () => {
+    const base = 100;
+    const fake = [
+      ok("dcf", "cash_flow", base),
+      ok("pe", "multiple", base * 1.2),
+      ok("analyst_consensus", "market", base * 3),
+    ];
+    const c = buildConsensus(fake, base);
+
+    expect(c.includedModels).toEqual(["dcf", "pe"]);
+    expect(c.includedModels).not.toContain("analyst_consensus");
+  });
+
+  it("applicableCount equals includedModels length", () => {
+    const base = 100;
+    const fake = [
+      ok("dcf", "cash_flow", base),
+      ok("pe", "multiple", base * 1.2),
+      ok("ddm", "dividend", base * 0.9),
+      ok("analyst_consensus", "market", base * 3),
+    ];
+    const c = buildConsensus(fake, base);
+
+    expect(c.applicableCount).toBe(3);
+    expect(c.includedModels.length).toBe(3);
+  });
+
+  it("missing family does not affect the average denominator", () => {
+    const base = 100;
+    const fake = [
+      ok("dcf", "cash_flow", base),
+      ok("pe", "multiple", base * 1.2),
+      ok("analyst_consensus", "market", base * 3),
+    ];
+    const c = buildConsensus(fake, base);
+
+    // Only cash_flow and multiple are non-null intrinsic families
+    expect(c.intrinsicFairValue).toBeCloseTo((base + base * 1.2) / 2, 5);
+    expect(c.applicableCount).toBe(2);
+  });
 });
