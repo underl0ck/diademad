@@ -1,10 +1,11 @@
 import type { Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { costOfEquity } from "../math";
+import { isFinancialSector } from "../sectors";
 
 export function fcfeModel(f: Fundamentals): ModelResult {
   const meta = MODELS.fcfe;
-  if (f.sector === "Financials") {
+  if (isFinancialSector(f.sector)) {
     return { status: "n/a", modelId: "fcfe", modelName: meta.name, category: meta.category,
       reason: "invalid_for_financials", detail: "FCFE is not applicable to financials" };
   }

@@ -278,8 +278,8 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
 
     let sector = str(profile.sector) ?? str(price.sector);
     const name = str(price.longName) ?? str(price.shortName) ?? ticker;
+    const industry = str(profile.industry) ?? "";
     if (sector == null || sector === "Unknown" || sector === "Unknown Sector") {
-      const industry = str(profile.industry) ?? "";
       if (/metals|mining|steel/i.test(industry)) sector = "Basic Materials";
       else if (/oil|gas/i.test(industry)) sector = "Energy";
       else if (/bank|financial/i.test(industry)) sector = "Financials";
@@ -291,7 +291,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     if (knownFinancials.has(ticker.toUpperCase()) || (sector === "Unknown" && (nameLower.includes("banco") || nameLower.includes("itaúsa") || nameLower.includes("itausa") || nameLower.includes("holding")))) {
       sector = "Financials";
     }
-    sector = normalizeSector(sector);
+    sector = normalizeSector(sector, name, industry);
 
     const payoutRatio = num(dks.payoutRatio) ?? (epsTTM > 0 ? Math.max(0, dividendPerShare / epsTTM) : 0);
 

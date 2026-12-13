@@ -134,8 +134,8 @@ export default function SymbolPage() {
             </Card>
           </div>
           <div className="space-y-6">
-            <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} currency={f.currency} />
-            <HealthScoreCard health={health} />
+            <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} currency={f.currency} sector={f.sector} />
+            <HealthScoreCard health={health} sector={f.sector} />
           </div>
         </div>
       </main>

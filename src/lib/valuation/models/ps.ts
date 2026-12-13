@@ -1,10 +1,11 @@
 import type { Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { median } from "../math";
+import { isFinancialSector } from "../sectors";
 
 export function psModel(f: Fundamentals): ModelResult {
   const meta = MODELS.ps;
-  if (f.sector === "Financials") {
+  if (isFinancialSector(f.sector)) {
     return { status: "n/a", modelId: "ps", modelName: meta.name, category: meta.category,
       reason: "invalid_for_financials", detail: "P/S is not meaningful for financials" };
   }

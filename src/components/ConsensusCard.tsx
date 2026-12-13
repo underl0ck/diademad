@@ -1,9 +1,44 @@
-import type { ConsensusFairValue } from "../lib/valuation/types";
+import type { ConsensusFairValue, NaReason } from "../lib/valuation/types";
+import { MODELS } from "../lib/valuation/registry";
+import { isBankSector, isHoldingCompanySector } from "../lib/valuation/sectors";
 import { fmtCurrency, fmtPct } from "../lib/format";
 
+function reasonLabel(reason: NaReason, sector: string): string {
+  switch (reason) {
+    case "invalid_for_financials":
+      return isHoldingCompanySector(sector) ? "Not valid for holdings"
+        : isBankSector(sector) ? "Not valid for banks"
+        : "Not valid for financials";
+    case "not_applicable_sector":
+      return "Not applicable to sector";
+    case "not_asset_heavy":
+      return "Not asset-heavy";
+    case "negative_earnings":
+      return "Negative earnings";
+    case "negative_fcf":
+      return "Negative cash flow";
+    case "low_dividend_yield":
+      return "Dividend yield too low";
+    case "no_dividend":
+    case "no_dividends":
+      return "No meaningful dividend";
+    case "growth_exceeds_discount_rate":
+      return "Growth exceeds discount rate";
+    case "insufficient_history":
+      return "Insufficient history";
+    case "missing_inputs":
+      return "Missing inputs";
+  }
+}
+
 export function ConsensusCard({
-  consensus, currentPrice, currency,
-}: { consensus: ConsensusFairValue; currentPrice: number; currency: string }) {
+  consensus, currentPrice, currency, sector,
+}: {
+  consensus: ConsensusFairValue;
+  currentPrice: number;
+  currency: string;
+  sector: string;
+}) {
   const undervalued = consensus.varianceVsPrice > 0;
   const tone = undervalued ? "text-bull" : "text-bear";
   const label = undervalued ? "Undervalued" : "Overvalued";
@@ -27,61 +62,57 @@ export function ConsensusCard({
           )}
         </div>
 
-        <dl className="grid grid-cols-2 gap-3 text-xs">
+        <dl className="grid grid-cols-3 gap-3 text-xs">
+          <Field label="Applicable Models" value={`${consensus.applicableCount} / ${consensus.totalCount}`} />
+          <Field label="Model Dispersion" value={`${consensus.spread.toFixed(2)}×`} />
+          <Field
+            label="Confidence"
+            value={consensus.certainty.toUpperCase()}
+            valueClassName={
+              consensus.certainty === "high" ? "text-bull"
+              : consensus.certainty === "low" ? "text-bear"
+              : "text-gray-200"
+            }
+          />
+        </dl>
+
+        <dl className="grid grid-cols-3 gap-3 text-xs">
           <Field label="Median" value={fmtCurrency(consensus.median, currency)} />
           <Field label="Mean" value={fmtCurrency(consensus.mean, currency)} />
           <Field label="Std dev" value={fmtCurrency(consensus.stdDev, currency)} />
-          <Field label="Spread" value={`${consensus.spread.toFixed(2)}×`} />
         </dl>
 
-        <div className="flex items-center gap-2 text-xs">
-          <span className="text-gray-500">Certainty</span>
-          <span
-            className={
-              consensus.certainty === "high" ? "text-bull"
-              : consensus.certainty === "low" ? "text-bear"
-              : "text-gray-300"
-            }
-          >
-            {consensus.certainty.toUpperCase()}
-          </span>
-          <span className="text-gray-600">
-            ({consensus.certainty === "high" ? "models tightly clustered"
-              : consensus.certainty === "low" ? "models diverge widely"
-              : "moderate dispersion"})
-          </span>
-        </div>
-
-        <div>
-          <div className="text-xs text-gray-400">
-            Applicable models: {consensus.applicableCount} / {consensus.totalCount}
-          </div>
-          {consensus.excluded.length > 0 && (
-            <details className="mt-2 text-xs">
-              <summary className="cursor-pointer text-gray-400 hover:text-gray-200">
-                {consensus.excluded.length} excluded — show reasons
-              </summary>
-              <ul className="mt-2 space-y-1 text-gray-500">
-                {consensus.excluded.map((e) => (
-                  <li key={e.id} className="flex justify-between gap-3">
-                    <span className="font-mono">{e.id}</span>
-                    <span>{e.reason.replace(/_/g, " ")}</span>
-                  </li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </div>
+        {consensus.excluded.length > 0 && (
+          <details className="text-xs">
+            <summary className="cursor-pointer text-gray-400 hover:text-gray-200">
+              Show excluded models ({consensus.excluded.length})
+            </summary>
+            <ul className="mt-2 space-y-1 text-gray-500">
+              {consensus.excluded.map((e) => (
+                <li key={e.id} className="flex justify-between gap-3">
+                  <span className="text-gray-300">{MODELS[e.id].name}</span>
+                  <span>{reasonLabel(e.reason, sector)}</span>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
       </div>
     </section>
   );
 }
 
-function Field({ label, value }: { label: string; value: string }) {
+function Field({
+  label, value, valueClassName = "text-gray-200",
+}: {
+  label: string;
+  value: string;
+  valueClassName?: string;
+}) {
   return (
     <div>
       <dt className="text-gray-500">{label}</dt>
-      <dd className="font-mono text-gray-200">{value}</dd>
+      <dd className={`font-mono ${valueClassName}`}>{value}</dd>
     </div>
   );
 }

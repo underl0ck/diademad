@@ -1,5 +1,6 @@
 import type { HealthScore, SubScore } from "../lib/valuation/types";
 import { fmtInput } from "../lib/format";
+import { isBankSector, isHoldingCompanySector } from "../lib/valuation/sectors";
 
 const LABELS: Record<Exclude<keyof HealthScore, "composite">, string> = {
   momentum: "Price momentum",
@@ -9,10 +10,28 @@ const LABELS: Record<Exclude<keyof HealthScore, "composite">, string> = {
   relativeValue: "Relative value",
 };
 
-export function HealthScoreCard({ health }: { health: HealthScore }) {
+export function HealthScoreCard({ health, sector }: { health: HealthScore; sector: string }) {
   const subs = (Object.keys(LABELS) as Array<keyof typeof LABELS>).map(
     (k) => [k, health[k]] as [keyof typeof LABELS, SubScore],
   );
+
+  if (isHoldingCompanySector(sector) || isBankSector(sector)) {
+    const message = isHoldingCompanySector(sector)
+      ? "Health Score unavailable for holding companies. Valuation based on NAV and SOTP."
+      : "Health Score unavailable for banks. Valuation based on book value and earnings.";
+    return (
+      <section className="rounded-lg border border-gray-800 bg-gray-900/50">
+        <div className="border-b border-gray-800 px-4 py-3">
+          <h2 className="text-sm font-medium">Health score</h2>
+        </div>
+        <div className="p-4">
+          <p className="inline-block rounded border border-amber-900/50 bg-amber-950/20 px-3 py-2 text-xs text-amber-300">
+            {message}
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="rounded-lg border border-gray-800 bg-gray-900/50">

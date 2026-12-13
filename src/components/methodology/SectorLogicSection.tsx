@@ -2,16 +2,22 @@ import type { MethodologyTickerPayload } from "../../lib/methodology";
 import { fmtBrl } from "../../lib/methodology";
 import type { ModelId } from "../../lib/valuation/types";
 
-const WEIGHTS: { sector: string; key: "Financials" | "Non-financials"; cash_flow: string; multiple: string; earnings: string; dividend: string; asset: string; market: string }[] = [
-  { sector: "Financials (banks/holdings)", key: "Financials", cash_flow: "1.0 (N/A)*", multiple: "1.5x", earnings: "1.5x", dividend: "1.0x", asset: "2.0x", market: "1.0x" },
+type SectorKey = "Banks" | "Holding Companies" | "Financials" | "Non-financials";
+
+const WEIGHTS: { sector: string; key: SectorKey; cash_flow: string; multiple: string; earnings: string; dividend: string; asset: string; market: string }[] = [
+  { sector: "Banks", key: "Banks", cash_flow: "1.0 (N/A)*", multiple: "1.5x", earnings: "1.5x", dividend: "1.0x", asset: "N/A", market: "1.0x" },
+  { sector: "Holding Companies", key: "Holding Companies", cash_flow: "1.0 (N/A)*", multiple: "1.5x", earnings: "1.5x", dividend: "1.0x", asset: "2.0x", market: "1.0x" },
+  { sector: "Financials (legacy)", key: "Financials", cash_flow: "1.0 (N/A)*", multiple: "1.5x", earnings: "1.5x", dividend: "1.0x", asset: "2.0x", market: "1.0x" },
   { sector: "Non-financials (default)", key: "Non-financials", cash_flow: "1.0x", multiple: "1.0x", earnings: "1.0x", dividend: "1.0x", asset: "1.0x", market: "1.0x" },
 ];
 
-function sectorKeyFor(t: MethodologyTickerPayload): "Financials" | "Non-financials" {
-  return t.fundamentals.sector === "Financials" ? "Financials" : "Non-financials";
+function sectorKeyFor(t: MethodologyTickerPayload): SectorKey {
+  const sector = t.fundamentals.sector;
+  if (sector === "Banks" || sector === "Holding Companies" || sector === "Financials") return sector;
+  return "Non-financials";
 }
 function sectorLabelFor(t: MethodologyTickerPayload): string {
-  if (t.ticker === "ITSA4") return "Financial holding (Financials)";
+  if (t.ticker === "ITSA4") return "Holding company (Holding Companies)";
   if (t.ticker === "EMBJ3") return "Industrials (non-financial)";
   if (t.ticker === "GRND3") return "Consumer cyclical (non-financial)";
   return t.fundamentals.sector;
@@ -19,7 +25,7 @@ function sectorLabelFor(t: MethodologyTickerPayload): string {
 
 export function SectorWeightMatrix({ data, selected }: { data: MethodologyTickerPayload[]; selected: string }) {
   const sel = data.find((d) => d.ticker === selected);
-  const active = sel ? sectorKeyFor(sel) : "Financials";
+  const active = sel ? sectorKeyFor(sel) : "Holding Companies";
   return (
     <div className="overflow-x-auto">
       <p className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500">Category weight multipliers (confidence-weighted mean)</p>
@@ -56,7 +62,8 @@ export function SectorWeightMatrix({ data, selected }: { data: MethodologyTicker
         </tbody>
       </table>
       <p className="mt-2 text-[11px] text-gray-500">
-        *Cash-flow DCF/FCFF/FCFE models are excluded for Financials by rule; the 1.0x weight applies only to sectors where they run.
+        *Cash-flow DCF/FCFF/FCFE and EV-family models are excluded for Banks, Holding Companies, and legacy Financials by rule;
+        the 1.0x weight applies only to sectors where they run.
         Multipliers apply inside the trimmed weighted mean: <span className="font-mono">FVᵢ · cᵢ · w(category, sector)</span>.
       </p>
     </div>
@@ -66,10 +73,16 @@ export function SectorWeightMatrix({ data, selected }: { data: MethodologyTicker
 export function SectorRoutingRules() {
   const rules = [
     {
-      title: "Financials (banks/holdings)",
-      body: "Value on book/earnings/payout. Use P/B, P/E, Residual Income, EPV, Adjusted Net Assets/SOTP, DDM (when yield is meaningful). Exclude DCF/FCFF/FCFE/DCF-variants, P/S, EV/EBITDA, EV/EBIT.",
-      example: "ITSA4 → 12/24 applicable (DCF family excluded).",
+      title: "Banks",
+      body: "Value on book, earnings, and payout. Use P/B, P/E, Residual Income, EPV, DDM. Exclude DCF/FCFF/FCFE/DCF-variants, P/S, EV/EBITDA, EV/EBIT, SOTP, and Adjusted Net Assets.",
+      example: "ITUB4 → enterprise and asset models excluded.",
       tone: "border-cyan-900/50 bg-cyan-950/10",
+    },
+    {
+      title: "Holding Companies",
+      body: "Value on NAV and look-through holdings. Use SOTP, Adjusted Net Assets, P/B, P/E, Residual Income, EPV, DDM. Exclude DCF/FCFF/FCFE/DCF-variants, P/S, EV/EBITDA, and EV/EBIT.",
+      example: "ITSA4 → asset models unlocked and up-weighted.",
+      tone: "border-sky-900/50 bg-sky-950/10",
     },
     {
       title: "Non-financials (growth/industrials/consumer)",
@@ -87,7 +100,7 @@ export function SectorRoutingRules() {
   return (
     <div className="mt-5">
       <p className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500">Routing rules (plain language)</p>
-      <div className="grid gap-3 md:grid-cols-3">
+      <div className="grid gap-3 md:grid-cols-2">
         {rules.map((r) => (
           <div key={r.title} className={`rounded-lg border p-3 ${r.tone}`}>
             <h4 className="text-sm font-medium text-gray-100">{r.title}</h4>
@@ -105,13 +118,13 @@ function topDrivers(t: MethodologyTickerPayload): { name: string; fv: number }[]
   // Prefer a representative mix: pick notable ones per ticker for the "why" narrative
   const byId = new Map(ok.map((r) => [r.modelId, r]));
   const pick = (ids: ModelId[]) => ids.map((id) => byId.get(id)).filter((r): r is (typeof ok)[number] => !!r).map((r) => ({ name: r.modelName, fv: r.fairValue }));
-  if (t.ticker === "ITSA4") return pick(["residual_income", "pe", "analyst_consensus"]);
+  if (t.ticker === "ITSA4") return pick(["sum_of_parts", "adjusted_net_assets", "pe"]);
   if (t.ticker === "EMBJ3") return pick(["dcf", "ev_ebitda", "analyst_consensus"]);
   return pick(["dcf", "pe", "analyst_consensus"]);
 }
 
 function whyLine(t: MethodologyTickerPayload): string {
-  if (t.ticker === "ITSA4") return "DCF family excluded for financials; consensus anchored by earnings, book/multiples, and analyst target (asset/earnings categories up-weighted).";
+  if (t.ticker === "ITSA4") return "Holding company: DCF and EV-family models excluded; consensus anchored by NAV/SOTP and adjusted net assets, with earnings and multiples supplementing.";
   if (t.ticker === "EMBJ3") return "Cash-flow and multiples carry weight; dividend models excluded (<2% yield) and asset models excluded (non-asset-heavy). Wide dispersion signals uncertainty.";
   return "Broad coverage (most models applicable). DCF, multiples, and dividend lenses all contribute; EVA excluded (negative EVA).";
 }
@@ -150,11 +163,11 @@ export function SectorExampleCards({ data }: { data: MethodologyTickerPayload[] 
 export function KnownLimitationsCard() {
   return (
     <div className="mt-5 rounded-lg border border-amber-900/40 bg-amber-950/10 p-4">
-      <p className="text-xs font-medium uppercase tracking-wider text-amber-400/80">Known limitation — sector taxonomy</p>
+      <p className="text-xs font-medium uppercase tracking-wider text-amber-400/80">Sector routing</p>
       <p className="mt-2 text-sm leading-relaxed text-amber-100/80">
-        "Financials" currently includes both holding companies and pure-play banks. SOTP and Adjusted Net Assets are
-        more appropriate for holdings (e.g., ITSA4) than pure banks (e.g., ITUB4). Refined sub-sector routing is on the
-        roadmap. (See model TODOs.)
+        Banks and holding companies are now routed separately. SOTP and Adjusted Net Assets apply to holding companies
+        (e.g., ITSA4) and are excluded for pure-play banks (e.g., ITUB4). Generic health scores are hidden for both;
+        holdings are valued on NAV and SOTP.
       </p>
     </div>
   );

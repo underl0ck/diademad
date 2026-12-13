@@ -5,6 +5,8 @@ import {
   psModel, pbModel, evEbitdaModel, compsModel, sumOfPartsModel,
 } from "../models";
 import { ddmModel } from "../models/ddm";
+import { dcfModel } from "../models/dcf";
+import { evEbitModel } from "../models/ev-ebit";
 import { MODELS } from "../registry";
 import { ITUB_MOCK, NEG_MOCK } from "../../mock/fundamentals";
 
@@ -96,6 +98,29 @@ describe("individual new models", () => {
     const sop = sumOfPartsModel({ ...ITUB_MOCK, totalDebt: 40_000_000_000 });
     expect(sop.status).toBe("ok");
     if (sop.status === "ok") expect(sop.fairValue).toBeGreaterThan(0);
+  });
+
+  it("unlocks asset models for holding companies with higher confidence", () => {
+    const holding = { ...ITUB_MOCK, sector: "Holding Companies" };
+    const sop = sumOfPartsModel({ ...holding, totalDebt: 40_000_000_000 });
+    const ana = adjustedNetAssetsModel(holding);
+
+    expect(sop.status).toBe("ok");
+    expect(ana.status).toBe("ok");
+    if (sop.status === "ok") expect(sop.confidence).toBeGreaterThan(MODELS.sum_of_parts.baseConfidence);
+    if (ana.status === "ok") expect(ana.confidence).toBeGreaterThan(MODELS.adjusted_net_assets.baseConfidence);
+  });
+
+  it("excludes asset and enterprise models for banks", () => {
+    const bank = { ...ITUB_MOCK, sector: "Banks" };
+
+    expect(sumOfPartsModel(bank).status).toBe("n/a");
+    expect(adjustedNetAssetsModel(bank).status).toBe("n/a");
+    expect(dcfModel(bank).status).toBe("n/a");
+    expect(fcffModel(bank).status).toBe("n/a");
+    expect(fcfeModel(bank).status).toBe("n/a");
+    expect(evEbitdaModel(bank).status).toBe("n/a");
+    expect(evEbitModel(bank).status).toBe("n/a");
   });
 
   it("multiple models compute for NEG", () => {

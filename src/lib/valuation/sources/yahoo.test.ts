@@ -30,7 +30,7 @@ const annual = [
 const summary = (
   defaultKeyStatistics: Record<string, number>,
   sector = "Industrials",
-  extra: { industry?: string; financialData?: Record<string, number> } = {},
+  extra: { industry?: string; financialData?: Record<string, number>; longName?: string } = {},
 ) => ({
   price: {
     regularMarketPrice: 10,
@@ -38,6 +38,7 @@ const summary = (
     marketCap: 1000,
     currency: "BRL",
     shortName: "WEG",
+    longName: extra.longName,
   },
   defaultKeyStatistics: { trailingEps: 1, beta: 1, ...defaultKeyStatistics },
   financialData: extra.financialData ?? {},
@@ -67,14 +68,40 @@ describe("mapYahooToFundamentals dividends", () => {
     expect(fundamentals?.dividendPerShare).toBeCloseTo(0.25);
   });
 
-  it("normalizes Financial Services to Financials", () => {
+  it("normalizes Financial Services to Banks", () => {
     const fundamentals = mapYahooToFundamentals(
       "ROXO34",
       summary({}, "Financial Services"),
       annual,
     );
 
-    expect(fundamentals?.sector).toBe("Financials");
+    expect(fundamentals?.sector).toBe("Banks");
+  });
+
+  it("maps holding companies to Holding Companies", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "ITSA4",
+      summary({}, "Industrials", {
+        industry: "Conglomerates",
+        longName: "Itaúsa S.A.",
+      }),
+      annual,
+    );
+
+    expect(fundamentals?.sector).toBe("Holding Companies");
+  });
+
+  it("keeps banks classified as Banks when the legal name includes Holding", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "ITUB4",
+      summary({}, "Financial Services", {
+        industry: "Banks - Regional",
+        longName: "Itaú Unibanco Holding S.A.",
+      }),
+      annual,
+    );
+
+    expect(fundamentals?.sector).toBe("Banks");
   });
 
   it("maps an unknown sector to Basic Materials from a mining industry", () => {

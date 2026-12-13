@@ -1,6 +1,7 @@
 import type { Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { costOfEquity } from "../math";
+import { isFinancialSector } from "../sectors";
 
 function wacc(f: Fundamentals): number {
   const E = f.marketCap;
@@ -12,7 +13,7 @@ function wacc(f: Fundamentals): number {
 
 export function dcfModel(f: Fundamentals): ModelResult {
   const meta = MODELS.dcf;
-  if (f.sector === "Financials") {
+  if (isFinancialSector(f.sector)) {
     return { status: "n/a", modelId: "dcf", modelName: meta.name, category: meta.category,
       reason: "invalid_for_financials", detail: "DCF is not applicable to financials" };
   }

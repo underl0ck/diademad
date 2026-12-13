@@ -1,10 +1,11 @@
 import type { Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { waccFor } from "../math";
+import { isFinancialSector } from "../sectors";
 
 export function fcffModel(f: Fundamentals): ModelResult {
   const meta = MODELS.fcff;
-  if (f.sector === "Financials") {
+  if (isFinancialSector(f.sector)) {
     return { status: "n/a", modelId: "fcff", modelName: meta.name, category: meta.category,
       reason: "invalid_for_financials", detail: "FCFF is not applicable to financials" };
   }

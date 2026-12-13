@@ -49,12 +49,12 @@ describe("isB3Ticker", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("normalizes Financial Services to Financials", () => {
+  it("normalizes Financial Services to Banks", () => {
     const fundamentals = mapBrapiToFundamentals("ROXO34", {
       regularMarketPrice: 10,
       marketCap: 1000,
       sector: "Financial Services",
-      longName: "Nu Holdings",
+      longName: "Nu Pagamentos S.A.",
       defaultKeyStatistics: {
         sharesOutstanding: 100,
         netIncomeToCommon: 50,
@@ -74,7 +74,17 @@ describe("isB3Ticker", () => {
       cashflowHistory: [{ freeCashFlow: 100 }],
     });
 
-    expect(fundamentals.sector).toBe("Financials");
+    expect(fundamentals.sector).toBe("Banks");
+  });
+
+  it("maps holding companies to Holding Companies", () => {
+    const fundamentals = mapBrapiToFundamentals("ITSA4", {
+      ...makeResponse(),
+      sector: "Financial Services",
+      longName: "Itausa SA Non-Cum Perp Pfd Registered Shs",
+    });
+
+    expect(fundamentals.sector).toBe("Holding Companies");
   });
 
   it("maps an unknown sector to Basic Materials from a mining industry", () => {

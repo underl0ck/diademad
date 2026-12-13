@@ -37,6 +37,16 @@ describe("buildConsensus", () => {
     expect(c.fairValue).toBeCloseTo(ITUB_MOCK.currentPrice * 5, 5);
   });
 
+  it("weights asset models for holding companies", () => {
+    const base = ITUB_MOCK.currentPrice;
+    const fake = [
+      { status: "ok" as const, modelId: "sum_of_parts" as const, modelName: "sotp",
+        category: "asset" as const, fairValue: base, confidence: 0.8, inputs: {}, asOf: ITUB_MOCK.asOf },
+    ];
+    const c = buildConsensus(fake, base, { sector: "Holding Companies" });
+    expect(c.categoryWeights.asset).toBe(2);
+  });
+
   it("weighted median suppresses a single outlier", () => {
     const base = ITUB_MOCK.currentPrice;
     const fake = [

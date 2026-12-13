@@ -1,6 +1,7 @@
 import type { Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { median } from "../math";
+import { isFinancialSector } from "../sectors";
 
 export function compsModel(f: Fundamentals): ModelResult {
   const meta = MODELS.comps;
@@ -34,7 +35,7 @@ export function compsModel(f: Fundamentals): ModelResult {
     }
   }
 
-  if (f.sector !== "Financials" && f.ebitdaTTM > 0) {
+  if (!isFinancialSector(f.sector) && f.ebitdaTTM > 0) {
     const evPeer = median(f.peers.map((p) => p.evToEbitda ?? NaN));
     if (evPeer !== null) {
       const ev = evPeer * f.ebitdaTTM;

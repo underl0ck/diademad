@@ -1,10 +1,11 @@
 import type { Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { median } from "../math";
+import { isFinancialSector } from "../sectors";
 
 export function evEbitdaModel(f: Fundamentals): ModelResult {
   const meta = MODELS.ev_ebitda;
-  if (f.sector === "Financials") {
+  if (isFinancialSector(f.sector)) {
     return { status: "n/a", modelId: "ev_ebitda", modelName: meta.name, category: meta.category,
       reason: "not_applicable_sector", detail: "EV/EBITDA is not meaningful for financials" };
   }

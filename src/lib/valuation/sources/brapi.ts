@@ -115,10 +115,10 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
   };
   if (sector != null && sectorAliases[sector]) sector = sectorAliases[sector];
   const name = str(res.longName ?? res.shortName ?? ticker, "name");
+  const industry = typeof profile.industry === "string" ? profile.industry
+    : typeof res.industry === "string" ? res.industry
+    : "";
   if (sector == null || sector === "Unknown" || sector === "Unknown Sector") {
-    const industry = typeof profile.industry === "string" ? profile.industry
-      : typeof res.industry === "string" ? res.industry
-      : "";
     if (/metals|mining|steel|minera|metal/i.test(industry)) sector = "Basic Materials";
     else if (/oil|gas|gás|petr/i.test(industry)) sector = "Energy";
     else if (/bank|financial|banc|financeir/i.test(industry)) sector = "Financials";
@@ -130,7 +130,7 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
   if (knownFinancials.has(ticker.toUpperCase()) || (sector === "Unknown" && (nameLower.includes("banco") || nameLower.includes("itaúsa") || nameLower.includes("itausa") || nameLower.includes("holding")))) {
     sector = "Financials";
   }
-  sector = normalizeSector(sector);
+  sector = normalizeSector(sector, name, industry);
 
   const fundamentals: Fundamentals = {
     ticker, name, sector, currency: "BRL", fiscalYearEnd: "12-31", // TODO: map fiscalYearEnd

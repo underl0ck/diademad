@@ -1,4 +1,5 @@
 import type { ModelResult, ConsensusFairValue, ModelCategory } from "./types";
+import { BANKS, isFinancialSector } from "./sectors";
 
 type Ok = Extract<ModelResult, { status: "ok" }>;
 
@@ -21,10 +22,10 @@ function trimmedItems<T extends { fairValue: number }>(items: T[], trimRatio = 0
 }
 
 function categoryMultiplier(category: ModelCategory, sector: string | undefined): number {
-  if (sector !== "Financials") return 1.0;
-  if (category === "asset") return 2.0;
+  if (!sector || !isFinancialSector(sector)) return 1.0;
+  if (category === "asset") return sector === BANKS ? 1.0 : 2.0;
   if (category === "earnings" || category === "multiple") return 1.5;
-  return 1.0; // dividend/market/cash_flow (cash_flow excluded for financials anyway)
+  return 1.0;
 }
 
 export function buildConsensus(
