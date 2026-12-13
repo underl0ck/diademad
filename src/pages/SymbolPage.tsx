@@ -10,7 +10,7 @@ import { ModelTable } from "../components/ModelTable";
 import { TechnicalPanel } from "../components/TechnicalPanel";
 import { WatchStar } from "../components/WatchStar";
 import { computeTechnicals } from "../lib/technical/indicators";
-import { fmtCurrency } from "../lib/format";
+import { fmtCurrency, fmtPct } from "../lib/format";
 
 export default function SymbolPage() {
   const { ticker = "" } = useParams();
@@ -85,6 +85,7 @@ export default function SymbolPage() {
 
   const f = data.fundamentals;
   const { consensus, results } = data;
+  const upside = consensus.varianceVsPrice >= 0;
 
   return (
     <div className="min-h-screen">
@@ -104,17 +105,28 @@ export default function SymbolPage() {
       </header>
 
       <main className="mx-auto max-w-6xl px-6 py-8">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <div className="text-sm text-gray-400">{f.name}</div>
-            <div className="flex items-baseline gap-3">
-              <h1 className="text-4xl font-semibold tracking-tight">{f.ticker}</h1>
-              <span className="text-sm text-gray-500">{f.sector}</span>
-            </div>
+        <div className="mb-8">
+          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+            <span className="text-gray-400">{f.name}</span>
+            <span className="text-gray-600">·</span>
+            <span className="font-mono text-gray-300">{f.ticker}</span>
+            <span className="text-gray-600">·</span>
+            <span className="text-gray-500">{f.sector}</span>
           </div>
-          <div className="text-right">
-            <div className="text-3xl font-semibold">{fmtCurrency(f.currentPrice, f.currency)}</div>
-            <div className="text-sm text-gray-500">Live fundamentals</div>
+          <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">
+            <span className="mr-2 text-2xl font-normal text-gray-400 sm:text-3xl">
+              Estimated Fair Value:
+            </span>
+            {fmtCurrency(consensus.fairValue, f.currency)}
+          </h1>
+          <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
+            <span className="text-gray-400">
+              Current market price{" "}
+              <span className="font-mono text-gray-100">{fmtCurrency(f.currentPrice, f.currency)}</span>
+            </span>
+            <span className={upside ? "text-bull" : "text-bear"}>
+              {upside ? "Implied upside" : "Implied downside"} {fmtPct(Math.abs(consensus.varianceVsPrice), 2)}
+            </span>
           </div>
         </div>
 
@@ -129,15 +141,24 @@ export default function SymbolPage() {
             >
               <ModelTable results={results} currentPrice={f.currentPrice} currency={f.currency} />
             </Card>
-            <Card title="Technical indicators" subtitle="Based on weekly price history">
-              <TechnicalPanel t={computeTechnicals(series.points.map((p) => p.close))} currency={f.currency} />
-            </Card>
           </div>
           <div className="space-y-6">
             <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} currency={f.currency} sector={f.sector} />
             <HealthScoreCard health={health} sector={f.sector} />
           </div>
         </div>
+
+        <details className="mt-6 rounded-lg border border-gray-800 bg-gray-900/50">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
+            Technical indicators
+            <span className="ml-2 text-xs font-normal text-gray-500">
+              RSI · MACD · moving averages · Bollinger
+            </span>
+          </summary>
+          <div className="border-t border-gray-800 p-4">
+            <TechnicalPanel t={computeTechnicals(series.points.map((p) => p.close))} currency={f.currency} />
+          </div>
+        </details>
       </main>
     </div>
   );

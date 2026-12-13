@@ -1,7 +1,27 @@
-import type { ConsensusFairValue, NaReason } from "../lib/valuation/types";
+import type { ConsensusFairValue, ModelCategory, NaReason } from "../lib/valuation/types";
 import { MODELS } from "../lib/valuation/registry";
 import { isBankSector, isHoldingCompanySector } from "../lib/valuation/sectors";
 import { fmtCurrency, fmtPct } from "../lib/format";
+
+type Label = "High" | "Medium" | "Low";
+
+const FAMILY_ORDER: ModelCategory[] = [
+  "cash_flow",
+  "earnings",
+  "multiple",
+  "dividend",
+  "asset",
+  "market",
+];
+
+const FAMILY_LABELS: Record<ModelCategory, string> = {
+  cash_flow: "Cash flow",
+  earnings: "Earnings",
+  multiple: "Multiple",
+  dividend: "Dividend",
+  asset: "Asset",
+  market: "Market",
+};
 
 function reasonLabel(reason: NaReason, sector: string): string {
   switch (reason) {
@@ -31,6 +51,29 @@ function reasonLabel(reason: NaReason, sector: string): string {
   }
 }
 
+function dataQuality(consensus: ConsensusFairValue): Label {
+  const missingInputs = consensus.excluded.filter(
+    (e) => e.reason === "missing_inputs" || e.reason === "insufficient_history",
+  ).length;
+  const present = consensus.totalCount - missingInputs;
+  const ratio = consensus.totalCount > 0 ? present / consensus.totalCount : 0;
+  return ratio > 0.8 ? "High" : ratio > 0.5 ? "Medium" : "Low";
+}
+
+function modelAgreement(spread: number): Label {
+  return spread < 1.5 ? "High" : spread < 3.0 ? "Medium" : "Low";
+}
+
+function inverse(agreement: Label): Label {
+  return agreement === "High" ? "Low" : agreement === "Low" ? "High" : "Medium";
+}
+
+function tone(label: Label, higherIsBetter: boolean): string {
+  if (label === "Medium") return "text-gray-200";
+  const isGood = higherIsBetter ? label === "High" : label === "Low";
+  return isGood ? "text-bull" : "text-bear";
+}
+
 export function ConsensusCard({
   consensus, currentPrice, currency, sector,
 }: {
@@ -40,9 +83,14 @@ export function ConsensusCard({
   sector: string;
 }) {
   const undervalued = consensus.varianceVsPrice > 0;
-  const tone = undervalued ? "text-bull" : "text-bear";
+  const toneClass = undervalued ? "text-bull" : "text-bear";
   const label = undervalued ? "Undervalued" : "Overvalued";
-  const clamped = Math.abs(consensus.fairValue - consensus.median) > 0.01;
+  const clamped = Math.abs(consensus.fairValue - consensus.mean) > 0.01;
+
+  const quality = dataQuality(consensus);
+  const agreement = modelAgreement(consensus.spread);
+  const uncertainty = inverse(agreement);
+  const families = FAMILY_ORDER.filter((family) => consensus.familyMedians[family] !== null);
 
   return (
     <section className="rounded-lg border border-gray-800 bg-gray-900/50">
@@ -52,35 +100,47 @@ export function ConsensusCard({
       <div className="space-y-4 p-4">
         <div>
           <div className="text-3xl font-semibold">{fmtCurrency(consensus.fairValue, currency)}</div>
-          <div className={`text-sm ${tone}`}>
+          <div className={`text-sm ${toneClass}`}>
             {label} · {fmtPct(consensus.varianceVsPrice, 2)} vs. {fmtCurrency(currentPrice, currency)}
           </div>
           {clamped && (
             <div className="mt-1 text-xs text-gray-500">
-              Raw median {fmtCurrency(consensus.median, currency)} — clamped to [0.2×, 5×] of price
+              Raw family average {fmtCurrency(consensus.mean, currency)} — clamped to [0.2×, 5×] of price
             </div>
           )}
         </div>
 
         <dl className="grid grid-cols-3 gap-3 text-xs">
-          <Field label="Applicable Models" value={`${consensus.applicableCount} / ${consensus.totalCount}`} />
-          <Field label="Model Dispersion" value={`${consensus.spread.toFixed(2)}×`} />
+          <Field label="Data Quality" value={quality} valueClassName={tone(quality, true)} />
+          <Field label="Model Agreement" value={agreement} valueClassName={tone(agreement, true)} />
           <Field
-            label="Confidence"
-            value={consensus.certainty.toUpperCase()}
-            valueClassName={
-              consensus.certainty === "high" ? "text-bull"
-              : consensus.certainty === "low" ? "text-bear"
-              : "text-gray-200"
-            }
+            label="Valuation Uncertainty"
+            value={uncertainty}
+            valueClassName={tone(uncertainty, false)}
           />
         </dl>
 
-        <dl className="grid grid-cols-3 gap-3 text-xs">
-          <Field label="Median" value={fmtCurrency(consensus.median, currency)} />
-          <Field label="Mean" value={fmtCurrency(consensus.mean, currency)} />
-          <Field label="Std dev" value={fmtCurrency(consensus.stdDev, currency)} />
-        </dl>
+        <div>
+          <div className="mb-2 text-xs font-medium uppercase tracking-wider text-gray-500">
+            Family medians
+          </div>
+          {families.length > 0 ? (
+            <dl className="grid grid-cols-2 gap-2 text-xs">
+              {families.map((family) => (
+                <Field
+                  key={family}
+                  label={FAMILY_LABELS[family]}
+                  value={fmtCurrency(consensus.familyMedians[family]!, currency)}
+                />
+              ))}
+            </dl>
+          ) : (
+            <p className="text-xs text-gray-500">No applicable model families.</p>
+          )}
+          <p className="mt-2 text-xs text-gray-500">
+            Equal-weighted across {families.length} families · {consensus.applicableCount} / {consensus.totalCount} models applicable
+          </p>
+        </div>
 
         {consensus.excluded.length > 0 && (
           <details className="text-xs">

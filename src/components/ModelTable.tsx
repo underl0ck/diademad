@@ -17,7 +17,6 @@ export function ModelTable({
             <th className="px-2 py-2 text-left">Model</th>
             <th className="px-2 py-2 text-right">Fair value</th>
             <th className="px-2 py-2 text-right">vs. price</th>
-            <th className="px-2 py-2 text-right">Conf.</th>
           </tr>
         </thead>
         <tbody>
@@ -40,7 +39,7 @@ function Row({ result, currentPrice, currency }: { result: ModelResult; currentP
           <div>{result.modelName}</div>
           <div className="text-xs text-gray-600">{catLabel}</div>
         </td>
-        <td colSpan={3} className="px-2 py-2 text-right text-xs italic">
+        <td colSpan={2} className="px-2 py-2 text-right text-xs italic">
           n/a — {result.reason.replace(/_/g, " ")}
           <span className="ml-2 text-gray-600">({result.detail})</span>
         </td>
@@ -71,9 +70,6 @@ function Row({ result, currentPrice, currency }: { result: ModelResult; currentP
       </td>
       <td className="px-2 py-2 text-right font-mono">{fmtCurrency(result.fairValue, currency)}</td>
       <td className={`px-2 py-2 text-right font-mono ${tone}`}>{fmtPct(variance, 1)}</td>
-      <td className="px-2 py-2 text-right font-mono text-gray-400">
-        {(result.confidence * 100).toFixed(0)}%
-      </td>
     </tr>
   );
 }

@@ -1,11 +1,30 @@
 import { describe, it, expect } from "vitest";
 import { buildConsensus } from "../consensus";
+import type { ModelCategory, ModelId, ModelResult } from "../types";
 import { peModel } from "../models/pe";
 import { ddmModel } from "../models/ddm";
 import { dcfModel } from "../models/dcf";
 import { ITUB_MOCK, NEG_MOCK } from "../../mock/fundamentals";
 
 const models = (f: typeof ITUB_MOCK) => [peModel(f), ddmModel(f), dcfModel(f)];
+
+function ok(
+  modelId: ModelId,
+  category: ModelCategory,
+  fairValue: number,
+  confidence = 1,
+): ModelResult {
+  return {
+    status: "ok",
+    modelId,
+    modelName: modelId,
+    category,
+    fairValue,
+    confidence,
+    inputs: {},
+    asOf: ITUB_MOCK.asOf,
+  };
+}
 
 describe("buildConsensus", () => {
   it("includes applicable models for ITUB (DCF excluded for financials)", () => {
@@ -15,6 +34,9 @@ describe("buildConsensus", () => {
     expect(c.includedModels).toEqual(["pe", "ddm"]);
     expect(c.excluded[0]).toEqual({ id: "dcf", reason: "invalid_for_financials" });
     expect(c.fairValue).toBeGreaterThan(0);
+    expect(c.familyMedians.multiple).not.toBeNull();
+    expect(c.familyMedians.dividend).not.toBeNull();
+    expect(c.familyMedians.cash_flow).toBeNull();
   });
 
   it("returns 0 and lists exclusions when every model is n/a", () => {
@@ -25,36 +47,39 @@ describe("buildConsensus", () => {
     expect(c.excluded.map((e) => e.reason).sort()).toEqual(
       ["low_dividend_yield", "negative_earnings", "negative_fcf"]
     );
+    expect(Object.values(c.familyMedians).every((value) => value === null)).toBe(true);
   });
 
   it("clamps a wildly out-of-band consensus to 5x current price", () => {
-    const fake = [
-      { status: "ok" as const, modelId: "dcf" as const, modelName: "x", category: "cash_flow" as const,
-        fairValue: ITUB_MOCK.currentPrice * 100, confidence: 1, inputs: {}, asOf: ITUB_MOCK.asOf },
-    ];
+    const fake = [ok("dcf", "cash_flow", ITUB_MOCK.currentPrice * 100)];
     const c = buildConsensus(fake, ITUB_MOCK.currentPrice);
     expect(c.median).toBeCloseTo(ITUB_MOCK.currentPrice * 100, 5);
     expect(c.fairValue).toBeCloseTo(ITUB_MOCK.currentPrice * 5, 5);
   });
 
-  it("weights asset models for holding companies", () => {
-    const base = ITUB_MOCK.currentPrice;
+  it("equal-weights family medians instead of individual models", () => {
+    const base = 100;
     const fake = [
-      { status: "ok" as const, modelId: "sum_of_parts" as const, modelName: "sotp",
-        category: "asset" as const, fairValue: base, confidence: 0.8, inputs: {}, asOf: ITUB_MOCK.asOf },
-    ];
-    const c = buildConsensus(fake, base, { sector: "Holding Companies" });
-    expect(c.categoryWeights.asset).toBe(2);
-  });
-
-  it("weighted median suppresses a single outlier", () => {
-    const base = ITUB_MOCK.currentPrice;
-    const fake = [
-      { status: "ok" as const, modelId: "dcf" as const, modelName: "a", category: "cash_flow" as const, fairValue: base * 0.9, confidence: 0.8, inputs: {}, asOf: ITUB_MOCK.asOf },
-      { status: "ok" as const, modelId: "pe" as const,  modelName: "b", category: "multiple" as const,  fairValue: base * 1.0, confidence: 0.8, inputs: {}, asOf: ITUB_MOCK.asOf },
-      { status: "ok" as const, modelId: "ddm" as const, modelName: "c", category: "dividend" as const,  fairValue: base * 10,  confidence: 0.1, inputs: {}, asOf: ITUB_MOCK.asOf },
+      ok("dcf", "cash_flow", base * 0.8),
+      ok("fcff", "cash_flow", base * 1.0),
+      ok("fcfe", "cash_flow", base * 2.0),
+      ok("pe", "multiple", base * 1.2),
     ];
     const c = buildConsensus(fake, base);
-    expect(c.median).toBeLessThan(base * 2);
+    expect(c.familyMedians.cash_flow).toBeCloseTo(base * 1.0, 5);
+    expect(c.familyMedians.multiple).toBeCloseTo(base * 1.2, 5);
+    expect(c.mean).toBeCloseTo(base * 1.1, 5);
+    expect(c.fairValue).toBeCloseTo(base * 1.1, 5);
+  });
+
+  it("uses the median of family medians to suppress a single outlier", () => {
+    const base = 100;
+    const fake = [
+      ok("dcf", "cash_flow", base * 0.9),
+      ok("pe", "multiple", base * 1.0),
+      ok("ddm", "dividend", base * 10),
+    ];
+    const c = buildConsensus(fake, base);
+    expect(c.median).toBeCloseTo(base * 1.0, 5);
   });
 });

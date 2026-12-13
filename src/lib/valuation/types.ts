@@ -157,4 +157,5 @@ export interface ConsensusFairValue {
   varianceVsPrice: number;
   includedModels: ModelId[];
   excluded: Array<{ id: ModelId; reason: NaReason }>;
+  familyMedians: Record<ModelCategory, number | null>;
 }
