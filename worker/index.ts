@@ -92,7 +92,6 @@ app.get("/api/series/:ticker", async (c) => {
     return c.json({ error: "invalid ticker" }, 400);
   }
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
-  if (!isB3Ticker(ticker)) return c.json({ error: "not supported" }, 404);
   const series = await fetchPriceSeriesYahoo(ticker);
   return series ? c.json(series) : c.json({ error: "not found" }, 404);
 });
@@ -104,7 +103,7 @@ app.get("/api/valuation/:ticker", async (c) => {
   }
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const isBdr = isBdrTicker(ticker);
-  const { data, hit } = await withCache(`v3:valuation:${ticker}`, c.executionCtx, 3600, async () => {
+  const { data, hit } = await withCache(`v4:valuation:${ticker}`, c.executionCtx, 3600, async () => {
     let fundamentals = isB3Ticker(ticker) ? await fetchFundamentalsBrapi(ticker, c.env) : null;
     if (fundamentals) {
       console.log(`[valuation] Source: brapi (${ticker})`);

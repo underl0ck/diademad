@@ -11,7 +11,19 @@ type Peer = {
   evEbit: number;
 };
 
+// USD-listed Technology peer multiples from Yahoo Finance, as of 2026-12-13.
+const TECH_PEERS: Peer[] = [
+  { ticker: "AAPL", sector: "Technology", pe: 37.71, evEbitda: 28.92, pb: 43.91, ps: 10.28, evRev: 10.36, evEbit: 31.38 },
+  { ticker: "MSFT", sector: "Technology", pe: 23.91, evEbitda: 16.22, pb: 6.94, ps: 9.43, evRev: 9.63, evEbit: 20.44 },
+  { ticker: "GOOGL", sector: "Communication Services", pe: 14.04, evEbitda: 17.30, pb: 5.01, ps: 7.02, evRev: 6.81, evEbit: 20.44 },
+  { ticker: "AMD", sector: "Technology", pe: 92.37, evEbitda: 61.27, pb: 10.08, ps: 15.31, evRev: 15.03, evEbit: 84.32 },
+  { ticker: "AVGO", sector: "Technology", pe: 37.68, evEbitda: 26.69, pb: 14.90, ps: 15.72, evRev: 16.00, evEbit: 30.93 },
+];
+
 const sets: Record<string, Peer[]> = {
+  NVDA: TECH_PEERS,
+  AMD: TECH_PEERS,
+  INTC: TECH_PEERS,
   ITSA4: [
     { ticker: "ITUB4", sector: "Financials", pe: 9.5, evEbitda: 7.0, pb: 1.6, ps: 2.2, evRev: 2.8, evEbit: 9.0 },
     { ticker: "BBDC4", sector: "Financials", pe: 8.0, evEbitda: 6.5, pb: 1.0, ps: 1.8, evRev: 2.2, evEbit: 8.0 },

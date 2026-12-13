@@ -13,6 +13,16 @@ const cacheStore = new Map<string, Response>();
   },
 };
 
+vi.mock("../../src/lib/valuation/sources/yahoo", () => ({
+  fetchFundamentalsYahoo: vi.fn(async () => null),
+  fetchPriceSeriesYahoo: vi.fn(async (ticker: string) => ({
+    ticker: ticker.toUpperCase().replace(/\.SA$/i, ""),
+    points: [{ date: "2025-01-01", open: 1, high: 1, low: 1, close: 1, volume: 1 }],
+    asOf: new Date().toISOString(),
+    source: "yahoo",
+  })),
+}));
+
 // Minimal in-memory D1 mock for testing auth and watchlist paths.
 class D1Mock {
   private rows: Map<string, any[]> = new Map();
@@ -774,12 +784,13 @@ describe("Ticker validation", () => {
     expect(res.status).toBe(404);
   });
 
-  it("GET /api/series/aapl → normalized, 404 when unsupported", async () => {
+  it("GET /api/series/aapl → 200 for US tickers", async () => {
     const { default: app } = await import("../index");
     const env = makeEnv(db);
 
     const res = await makeRequest(app, "http://localhost/api/series/aapl", {}, env);
-    expect(res.status).toBe(404);
+    expect(res.status).toBe(200);
+    expect((await res.json()).ticker).toBe("AAPL");
   });
 });
 
