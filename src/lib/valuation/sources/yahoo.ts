@@ -29,7 +29,8 @@ function str(v: unknown): string | null {
 
 function toB3Symbol(ticker: string): string {
   const t = ticker.toUpperCase().trim();
-  return t.endsWith(".SA") ? t : `${t}.SA`;
+  if (t.endsWith(".SA")) return t;
+  return /^[A-Z][A-Z0-9]{2,4}\d$/.test(t) ? `${t}.SA` : t;
 }
 
 type AnyObj = Record<string, any>;

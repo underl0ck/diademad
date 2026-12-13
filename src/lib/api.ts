@@ -5,17 +5,28 @@ import type { PriceSeries } from "./valuation/types";
 
 export class ApiError extends Error {
   readonly status: number;
+  readonly code?: string;
 
-  constructor(status: number, path: string) {
-    super(`${path} returned ${status}`);
+  constructor(status: number, path: string, code?: string) {
+    super(code ? `${path} returned ${status}: ${code}` : `${path} returned ${status}`);
     this.name = "ApiError";
     this.status = status;
+    this.code = code;
   }
 }
 
 async function get<T>(path: string): Promise<T> {
   const res = await fetch(path);
-  if (!res.ok) throw new ApiError(res.status, path);
+  if (!res.ok) {
+    let code: string | undefined;
+    try {
+      const body = (await res.json()) as { error?: unknown };
+      if (typeof body.error === "string") code = body.error;
+    } catch {
+      // non-JSON error body
+    }
+    throw new ApiError(res.status, path, code);
+  }
   return (await res.json()) as T;
 }
 

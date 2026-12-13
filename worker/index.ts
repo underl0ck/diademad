@@ -102,10 +102,10 @@ app.get("/api/valuation/:ticker", async (c) => {
   if (ticker.length > 10) {
     return c.json({ error: "invalid ticker" }, 400);
   }
-  if (!TICKER_RE.test(ticker) || !isB3Ticker(ticker)) return c.json({ error: "invalid ticker" }, 400);
+  if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const isBdr = isBdrTicker(ticker);
   const { data, hit } = await withCache(`v3:valuation:${ticker}`, c.executionCtx, 3600, async () => {
-    let fundamentals = await fetchFundamentalsBrapi(ticker, c.env);
+    let fundamentals = isB3Ticker(ticker) ? await fetchFundamentalsBrapi(ticker, c.env) : null;
     if (fundamentals) {
       console.log(`[valuation] Source: brapi (${ticker})`);
       if (fundamentals.analystTargetPrice == null) {
@@ -120,9 +120,9 @@ app.get("/api/valuation/:ticker", async (c) => {
         }
       }
     } else {
-      console.log(`[valuation] brapi unavailable for ${ticker}, falling back to yahoo`);
+      if (isB3Ticker(ticker)) console.log(`[valuation] brapi unavailable for ${ticker}, falling back to yahoo`);
       fundamentals = await fetchFundamentalsYahoo(ticker);
-      if (fundamentals) console.log(`[valuation] Source: yahoo (fallback) (${ticker})`);
+      if (fundamentals) console.log(`[valuation] Source: yahoo (${isB3Ticker(ticker) ? "fallback" : "direct"}) (${ticker})`);
     }
     if (!fundamentals) return null;
     const results = runTickerModels(ticker, fundamentals);

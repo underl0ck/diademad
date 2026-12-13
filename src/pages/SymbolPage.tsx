@@ -40,6 +40,8 @@ export default function SymbolPage() {
 
   if (valuation.isError) {
     const status = valuation.error instanceof ApiError ? valuation.error.status : null;
+    const code = valuation.error instanceof ApiError ? valuation.error.code : undefined;
+    const unsupportedMarket = status === 400 && code === "unsupported_market";
     const unavailable = status === 400 || status === 404 || status === 422;
     return (
       <Centered>
@@ -48,12 +50,14 @@ export default function SymbolPage() {
           <p className="text-sm text-gray-300">
             {status === 422
               ? "Insufficient comparable valuation data for this BDR."
+              : unsupportedMarket
+              ? "This market is not supported."
               : unavailable ? "Data unavailable for this ticker." : `Failed to load ${upper}.`}
           </p>
           <p className="text-xs text-gray-500">
             {status === 422
               ? "At least one valid P/E, P/B, or analyst target model is required."
-              : unavailable
+              : unsupportedMarket
               ? "Live valuation currently supports B3 (Brazil) tickers only. US/global coverage is not wired."
               : String(valuation.error)}
           </p>
