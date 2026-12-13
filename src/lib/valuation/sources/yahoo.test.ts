@@ -59,6 +59,7 @@ describe("mapYahooToFundamentals currency", () => {
     );
 
     expect(fundamentals?.currency).toBe("USD");
+    expect(fundamentals?.riskFreeRate).toBeCloseTo(0.042, 5);
   });
 
   it("uses the currency returned by Yahoo for B3 tickers", () => {
@@ -69,6 +70,7 @@ describe("mapYahooToFundamentals currency", () => {
     );
 
     expect(fundamentals?.currency).toBe("BRL");
+    expect(fundamentals?.riskFreeRate).toBeCloseTo(0.07, 5);
   });
 });
 

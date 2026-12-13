@@ -18,7 +18,7 @@ const FAMILY_LABELS: Record<ModelCategory, string> = {
   multiple: "Multiple",
   dividend: "Dividend",
   asset: "Asset",
-  market: "Market",
+  market: "Analyst target",
 };
 
 function reasonLabel(reason: NaReason, sector: string): string {
@@ -63,29 +63,51 @@ export function ConsensusCard({
   currency: string;
   sector: string;
 }) {
+  const hasIntrinsic = consensus.intrinsicFairValue > 0;
   const undervalued = consensus.varianceVsPrice > 0;
   const toneClass = undervalued ? "text-bull" : "text-bear";
   const label = undervalued ? "Undervalued" : "Overvalued";
-  const clamped = Math.abs(consensus.fairValue - consensus.mean) > 0.01;
+  const clamped = hasIntrinsic && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
 
-  const families = FAMILY_ORDER.filter((family) => consensus.familyMedians[family] !== null);
+  const families = FAMILY_ORDER.filter(
+    (family) => family !== "market" && consensus.familyMedians[family] !== null,
+  );
+  const intrinsicFamilyCount = families.length;
 
   return (
     <section className="rounded-lg border border-gray-800 bg-gray-900/50">
       <div className="border-b border-gray-800 px-4 py-3">
-        <h2 className="text-sm font-medium">Consensus fair value</h2>
+        <h2 className="text-sm font-medium">Intrinsic fair value</h2>
       </div>
       <div className="space-y-4 p-4">
         <div>
-          <div className="text-3xl font-semibold">{fmtCurrency(consensus.fairValue, currency)}</div>
-          <div className={`text-sm ${toneClass}`}>
-            {label} · {fmtPct(consensus.varianceVsPrice, 2)} vs. {fmtCurrency(currentPrice, currency)}
+          <div className="text-3xl font-semibold">
+            {hasIntrinsic ? fmtCurrency(consensus.intrinsicFairValue, currency) : "N/A"}
           </div>
+          {hasIntrinsic ? (
+            <div className={`text-sm ${toneClass}`}>
+              {label} · {fmtPct(consensus.varianceVsPrice, 2)} vs. {fmtCurrency(currentPrice, currency)}
+            </div>
+          ) : (
+            <div className="text-sm text-gray-500">No applicable intrinsic models</div>
+          )}
           {clamped && (
             <div className="mt-1 text-xs text-gray-500">
               Raw family average {fmtCurrency(consensus.mean, currency)} — clamped to [0.2×, 5×] of price
             </div>
           )}
+        </div>
+
+        <div className="rounded border border-gray-800 bg-gray-950/40 p-3">
+          <div className="text-xs uppercase tracking-wider text-gray-500">
+            Market expectations (analysts)
+          </div>
+          <div className="font-mono text-lg text-gray-100">
+            {consensus.marketExpectations != null
+              ? fmtCurrency(consensus.marketExpectations, currency)
+              : "N/A"}
+          </div>
+          <div className="text-xs text-gray-500">Separate from intrinsic fair value</div>
         </div>
 
         <dl className="grid grid-cols-3 gap-3 text-xs">
@@ -124,7 +146,7 @@ export function ConsensusCard({
             <p className="text-xs text-gray-500">No applicable model families.</p>
           )}
           <p className="mt-2 text-xs text-gray-500">
-            Equal-weighted across {families.length} families · {consensus.applicableCount} / {consensus.totalCount} models applicable
+            Equal-weighted across {intrinsicFamilyCount} intrinsic families · {consensus.applicableCount} / {consensus.totalCount} models applicable
           </p>
         </div>
 

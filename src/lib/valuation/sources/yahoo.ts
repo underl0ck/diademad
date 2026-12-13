@@ -1,7 +1,9 @@
 import YahooFinance from "yahoo-finance2";
 import type { Fundamentals, PriceSeries } from "../types";
+import { riskFreeRateForCurrency } from "../rates";
 import { syntheticPeersFor } from "./peers";
 import { normalizeSector } from "./sector";
+import { reconcileShareCount } from "./shares";
 
 const yf = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
 
@@ -208,14 +210,14 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     const yearsSpan = Math.max(1, annual.length - 1);
 
     const currentPrice = num(price.regularMarketPrice) ?? num(fd.currentPrice);
-    const sharesOutstanding = num(price.sharesOutstanding) ?? num(dks.sharesOutstanding) ?? num(dks.impliedSharesOutstanding);
+    const reportedSharesOutstanding = num(price.sharesOutstanding) ?? num(dks.sharesOutstanding) ?? num(dks.impliedSharesOutstanding);
     // Use latest annual revenue from real statements; fall back to financialData only if missing (should not happen given gate)
     const totalRevenue = latest.totalRevenue;
-    const marketCap = num(price.marketCap) ?? (currentPrice != null && sharesOutstanding != null ? currentPrice * sharesOutstanding : null);
+    const marketCap = num(price.marketCap) ?? (currentPrice != null && reportedSharesOutstanding != null ? currentPrice * reportedSharesOutstanding : null);
 
     // Critical fields: must be valid numbers
     if (currentPrice == null || currentPrice <= 0) return null;
-    if (sharesOutstanding == null || sharesOutstanding <= 0) return null;
+    if (reportedSharesOutstanding == null || reportedSharesOutstanding <= 0) return null;
     if (totalRevenue == null || totalRevenue <= 0) return null;
     if (marketCap == null || marketCap <= 0) return null;
 
@@ -224,6 +226,9 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       console.warn(`[yahoo] missing currency for ${ticker}`);
       return null;
     }
+
+    const shareReconciliation = reconcileShareCount(currentPrice, reportedSharesOutstanding, marketCap);
+    const sharesOutstanding = shareReconciliation.sharesOutstanding;
 
     const netIncomeTTM = latest.netIncome;
     const epsTTM = num(dks.trailingEps) ?? (sharesOutstanding > 0 ? netIncomeTTM / sharesOutstanding : null);
@@ -343,7 +348,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       revenueGrowth5Y,
       epsGrowth5Y,
       beta,
-      riskFreeRate: 0.045 + 0.025, // TODO: make configurable (normalized BR assumption)
+      riskFreeRate: riskFreeRateForCurrency(currency),
       equityRiskPremium: 0.055,
       longTermGrowthRate: 0.025,
       analystTargetPrice,
@@ -352,6 +357,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       peers: syntheticPeersFor(ticker), // TODO: replace with live peers
       source: "yahoo",
       asOf: new Date().toISOString(),
+      dataWarnings: shareReconciliation.warning ? [shareReconciliation.warning] : undefined,
     };
 
     // Final sanity check for NaN/invalid criticals

@@ -166,3 +166,42 @@ describe("mapBrapiToFundamentals forward EPS sanity", () => {
     expect(fundamentals.epsForward).toBe(0.5);
   });
 });
+
+describe("mapBrapiToFundamentals share count integrity", () => {
+  it("uses BRL risk-free rate for B3 fundamentals", () => {
+    const fundamentals = mapBrapiToFundamentals("VALE3", makeResponse());
+
+    expect(fundamentals.riskFreeRate).toBeCloseTo(0.07, 5);
+  });
+
+  it("reconciles reported shares against market cap when they diverge", () => {
+    const response = makeResponse();
+    const price = 38.8;
+    const marketCap = 427_654_578_176;
+    const impliedShares = marketCap / price;
+    const netIncome = 44_857_000_000;
+
+    const fundamentals = mapBrapiToFundamentals("ITUB4", {
+      ...response,
+      regularMarketPrice: price,
+      marketCap,
+      defaultKeyStatistics: {
+        ...response.defaultKeyStatistics,
+        sharesOutstanding: 5_404_282_925,
+        netIncomeToCommon: netIncome,
+        trailingEps: 4.23,
+      },
+    });
+
+    expect(fundamentals.sharesOutstanding).toBe(impliedShares);
+    expect(fundamentals.epsTTM).toBe(netIncome / impliedShares);
+    expect(fundamentals.dataWarnings).toContain("share_count_reconciled");
+  });
+
+  it("keeps consistent reported shares unchanged", () => {
+    const fundamentals = mapBrapiToFundamentals("VALE3", makeResponse());
+
+    expect(fundamentals.sharesOutstanding).toBe(100);
+    expect(fundamentals.dataWarnings).toBeUndefined();
+  });
+});

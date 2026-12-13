@@ -18,6 +18,14 @@ const FAMILIES: ModelCategory[] = [
   "market",
 ];
 
+const INTRINSIC_FAMILIES: ModelCategory[] = [
+  "cash_flow",
+  "earnings",
+  "multiple",
+  "dividend",
+  "asset",
+];
+
 function medianOf(values: number[]): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
@@ -79,13 +87,16 @@ export function buildConsensus(
     );
   }
 
-  const familyValues = FAMILIES
+  const intrinsicFamilyValues = INTRINSIC_FAMILIES
     .map((family) => familyMedians[family])
     .filter((value): value is number => value !== null);
+  const marketExpectations = familyMedians.market;
 
-  if (familyValues.length === 0) {
+  if (intrinsicFamilyValues.length === 0) {
     return {
       fairValue: 0,
+      intrinsicFairValue: 0,
+      marketExpectations,
       median: 0,
       mean: 0,
       stdDev: 0,
@@ -94,20 +105,23 @@ export function buildConsensus(
       dataQuality,
       modelAgreement: "Low",
       valuationUncertainty: "High",
-      applicableCount: 0,
+      applicableCount: ok.length,
       totalCount: results.length,
       varianceVsPrice: 0,
-      includedModels: [],
+      includedModels,
       excluded,
       familyMedians,
     };
   }
 
-  const mean = familyValues.reduce((a, b) => a + b, 0) / familyValues.length;
-  const median = medianOf(familyValues) ?? 0;
-  const stdDev = stdDevOf(familyValues);
+  const mean = intrinsicFamilyValues.reduce((a, b) => a + b, 0) / intrinsicFamilyValues.length;
+  const median = medianOf(intrinsicFamilyValues) ?? 0;
+  const stdDev = stdDevOf(intrinsicFamilyValues);
 
-  const positiveValues = ok.map((r) => r.fairValue).filter((value) => value > 0);
+  const positiveValues = ok
+    .filter((r) => r.category !== "market")
+    .map((r) => r.fairValue)
+    .filter((value) => value > 0);
   const spread = positiveValues.length > 0
     ? Math.max(...positiveValues) / Math.min(...positiveValues)
     : 1;
@@ -116,11 +130,13 @@ export function buildConsensus(
   const certainty: "high" | "medium" | "low" =
     modelAgreement === "High" ? "high" : modelAgreement === "Medium" ? "medium" : "low";
 
-  const clamped = Math.max(0.2 * currentPrice, Math.min(5 * currentPrice, mean));
-  const varianceVsPrice = currentPrice > 0 ? (clamped - currentPrice) / currentPrice : 0;
+  const intrinsicFairValue = Math.max(0.2 * currentPrice, Math.min(5 * currentPrice, mean));
+  const varianceVsPrice = currentPrice > 0 ? (intrinsicFairValue - currentPrice) / currentPrice : 0;
 
   return {
-    fairValue: clamped,
+    fairValue: intrinsicFairValue,
+    intrinsicFairValue,
+    marketExpectations,
     median,
     mean,
     stdDev,

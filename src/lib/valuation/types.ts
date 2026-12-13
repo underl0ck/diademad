@@ -102,6 +102,7 @@ export interface Fundamentals {
 
   source: DataSource;
   asOf: AsOf;
+  dataWarnings?: string[];
 }
 
 export interface Quote {
@@ -149,6 +150,8 @@ export type ConsensusLabel = "High" | "Medium" | "Low";
 
 export interface ConsensusFairValue {
   fairValue: number;
+  intrinsicFairValue: number;
+  marketExpectations: number | null;
   median: number;
   mean: number;
   stdDev: number;

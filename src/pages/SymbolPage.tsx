@@ -86,6 +86,7 @@ export default function SymbolPage() {
   const f = data.fundamentals;
   const { consensus, results } = data;
   const upside = consensus.varianceVsPrice >= 0;
+  const hasIntrinsic = consensus.intrinsicFairValue > 0;
 
   return (
     <div className="min-h-screen">
@@ -115,25 +116,47 @@ export default function SymbolPage() {
           </div>
           <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">
             <span className="mr-2 text-2xl font-normal text-gray-400 sm:text-3xl">
-              Estimated Fair Value:
+              Intrinsic Fair Value:
             </span>
-            {fmtCurrency(consensus.fairValue, f.currency)}
+            {hasIntrinsic ? fmtCurrency(consensus.intrinsicFairValue, f.currency) : "N/A"}
           </h1>
           <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
             <span className="text-gray-400">
               Current market price{" "}
               <span className="font-mono text-gray-100">{fmtCurrency(f.currentPrice, f.currency)}</span>
             </span>
-            <span className={upside ? "text-bull" : "text-bear"}>
-              {upside ? "Implied upside" : "Implied downside"} {fmtPct(Math.abs(consensus.varianceVsPrice), 2)}
+            {hasIntrinsic && (
+              <span className={upside ? "text-bull" : "text-bear"}>
+                {upside ? "Implied upside" : "Implied downside"} {fmtPct(Math.abs(consensus.varianceVsPrice), 2)}
+              </span>
+            )}
+            <span className="text-gray-400">
+              Market expectations (analysts){" "}
+              <span className="font-mono text-gray-100">
+                {consensus.marketExpectations != null
+                  ? fmtCurrency(consensus.marketExpectations, f.currency)
+                  : "N/A"}
+              </span>
             </span>
           </div>
+          {f.dataWarnings && f.dataWarnings.length > 0 && (
+            <div className="mt-3 rounded border border-amber-900/50 bg-amber-950/20 px-3 py-2 text-xs text-amber-300">
+              Data warning:{" "}
+              {f.dataWarnings
+                .map((warning) =>
+                  warning === "share_count_reconciled"
+                    ? "share count reconciled to market cap"
+                    : warning,
+                )
+                .join(", ")}
+            </div>
+          )}
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
           <div className="space-y-6 lg:col-span-2">
-            <Card title="Price vs. consensus fair value" subtitle="5 years of weekly prices">
-              <PriceChart series={series} fairValue={consensus.fairValue} />
+            <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
+              <PriceChart series={series} fairValue={consensus.intrinsicFairValue} />
             </Card>
             <Card
               title="Valuation models"

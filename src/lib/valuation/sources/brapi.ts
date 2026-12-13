@@ -1,6 +1,8 @@
 import type { Fundamentals } from "../types";
+import { riskFreeRateForCurrency } from "../rates";
 import { syntheticPeersFor } from "./peers";
 import { normalizeSector } from "./sector";
+import { reconcileShareCount } from "./shares";
 
 const BASE = "https://brapi.dev/api/quote";
 
@@ -66,13 +68,18 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
   const cashflowHist = asArray(res.cashflowHistory);
 
   const currentPrice = num(res.regularMarketPrice, "regularMarketPrice");
-  const sharesOutstanding = num(dks.sharesOutstanding ?? res.sharesOutstanding, "sharesOutstanding");
-  const marketCap = num(res.marketCap ?? currentPrice * sharesOutstanding, "marketCap");
+  const reportedSharesOutstanding = num(dks.sharesOutstanding ?? res.sharesOutstanding, "sharesOutstanding");
+  const marketCap = num(res.marketCap ?? currentPrice * reportedSharesOutstanding, "marketCap");
+  const shareReconciliation = reconcileShareCount(currentPrice, reportedSharesOutstanding, marketCap);
+  const sharesOutstanding = shareReconciliation.sharesOutstanding;
   const revenueTTM = num(fd.totalRevenue, "totalRevenue");
   const operatingIncomeTTM = num(income0.operatingIncome, "incomeStatementHistory[0].operatingIncome");
   const ebitdaTTM = num(fd.ebitda, "ebitda");
   const netIncomeTTM = num(dks.netIncomeToCommon ?? income0.netIncome, "netIncomeTTM");
-  const epsTTM = num(dks.trailingEps, "trailingEps");
+  const reportedEpsTTM = num(dks.trailingEps, "trailingEps");
+  const epsTTM = shareReconciliation.reconciled && netIncomeTTM > 0
+    ? netIncomeTTM / sharesOutstanding
+    : reportedEpsTTM;
   const totalDebt = num(fd.totalDebt, "totalDebt");
   const cashAndEquivalents = num(fd.totalCash, "totalCash");
   const totalEquity = num(balance0.totalStockholderEquity ?? (marketCap / num(dks.priceToBook, "priceToBook")), "totalEquity");
@@ -91,7 +98,9 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
   const epsGrowth5Y = numOrNull(fd.earningsGrowthAnnual ?? fd.earningsGrowth) ?? 0;
   const dividendPerShare = numOrNull(dks.lastDividendValue) ?? ((numOrNull(dks.dividendYield) ?? 0) * currentPrice);
   const rawEpsForward = numOrNull(dks.forwardEps ?? res.forwardEps) ?? (epsTTM * (1 + epsGrowth5Y));
-  const epsForward = (rawEpsForward && rawEpsForward > 0 && rawEpsForward >= (epsTTM * 0.5)) ? rawEpsForward : epsTTM;
+  const epsForward = shareReconciliation.reconciled
+    ? epsTTM * (1 + Math.max(0, epsGrowth5Y))
+    : (rawEpsForward && rawEpsForward > 0 && rawEpsForward >= (epsTTM * 0.5)) ? rawEpsForward : epsTTM;
 
   // TODO: replace synthetic targets with live consensus source.
   const syntheticAnalystTargets: Record<string, number> = { ITSA4: 16.51, EMBJ3: 131.47, GRND3: 6.22 };
@@ -148,7 +157,7 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
     payoutRatio: epsTTM > 0 ? Math.max(0, Math.abs(dividendPerShare) / epsTTM) : 0,
     revenueGrowth5Y, epsGrowth5Y,
     beta,
-    riskFreeRate: 0.045 + 0.025, // TODO: make configurable (normalized BR assumption)
+    riskFreeRate: riskFreeRateForCurrency("BRL"),
     equityRiskPremium: 0.055,
     longTermGrowthRate: 0.025,
     analystTargetPrice,
@@ -157,6 +166,7 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
     peers: syntheticPeersFor(ticker), // TODO: replace with live peers
     source: "brapi",
     asOf: new Date().toISOString(),
+    dataWarnings: shareReconciliation.warning ? [shareReconciliation.warning] : undefined,
   };
 
   if (fundamentals.sharesOutstanding <= 0) throw new Error("sharesOutstanding <= 0");

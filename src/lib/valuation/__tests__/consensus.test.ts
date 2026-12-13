@@ -93,4 +93,29 @@ describe("buildConsensus", () => {
     expect(c.modelAgreement).toBe("Low");
     expect(c.valuationUncertainty).toBe("High");
   });
+
+  it("separates analyst market expectations from intrinsic consensus", () => {
+    const base = 100;
+    const fake = [
+      ok("dcf", "cash_flow", base),
+      ok("analyst_consensus", "market", base * 3),
+    ];
+    const c = buildConsensus(fake, base);
+
+    expect(c.intrinsicFairValue).toBeCloseTo(base, 5);
+    expect(c.fairValue).toBeCloseTo(base, 5);
+    expect(c.mean).toBeCloseTo(base, 5);
+    expect(c.median).toBeCloseTo(base, 5);
+    expect(c.marketExpectations).toBeCloseTo(base * 3, 5);
+    expect(c.varianceVsPrice).toBeCloseTo(0, 5);
+  });
+
+  it("keeps market expectations when no intrinsic family is applicable", () => {
+    const base = 100;
+    const c = buildConsensus([ok("analyst_consensus", "market", base * 3)], base);
+
+    expect(c.intrinsicFairValue).toBe(0);
+    expect(c.fairValue).toBe(0);
+    expect(c.marketExpectations).toBeCloseTo(base * 3, 5);
+  });
 });
