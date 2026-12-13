@@ -8,13 +8,17 @@ import { HealthScoreCard } from "../components/HealthScoreCard";
 import { ConsensusCard } from "../components/ConsensusCard";
 import { ModelTable } from "../components/ModelTable";
 import { TechnicalPanel } from "../components/TechnicalPanel";
+import { FamilyOverview } from "../components/FamilyOverview";
+import { ModeToggle } from "../components/ModeToggle";
 import { WatchStar } from "../components/WatchStar";
+import { useAppMode } from "../lib/app-mode";
 import { computeTechnicals } from "../lib/technical/indicators";
 import { fmtCurrency, fmtPct } from "../lib/format";
 
 export default function SymbolPage() {
   const { ticker = "" } = useParams();
   const upper = ticker.toUpperCase();
+  const { isPro } = useAppMode();
   const valuation = useQuery({
     queryKey: ["valuation", upper],
     queryFn: () => fetchValuation(upper),
@@ -101,6 +105,7 @@ export default function SymbolPage() {
               {f.source}
             </span>
             <span className="text-gray-500">{new Date(f.asOf).toLocaleString()}</span>
+            <ModeToggle />
           </div>
         </div>
       </header>
@@ -159,43 +164,63 @@ export default function SymbolPage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
-            <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
-              <PriceChart series={series} fairValue={consensus.intrinsicFairValue} />
-            </Card>
-            <Card
-              title="Valuation models"
-              subtitle={`${consensus.applicableCount} of ${consensus.totalCount} applicable`}
-            >
-              <ModelTable
-                results={results}
-                currentPrice={f.currentPrice}
-                currency={f.currency}
-                peerSource={f.peerSource}
-                assumptions={f.assumptions}
-              />
-            </Card>
-          </div>
-          <div className="space-y-6">
-            <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} currency={f.currency} sector={f.sector} />
-            <HealthScoreCard health={health} sector={f.sector} />
-          </div>
+          {isPro ? (
+            <>
+              <div className="space-y-6 lg:col-span-2">
+                <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
+                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} />
+                </Card>
+                <Card
+                  title="Valuation models"
+                  subtitle={`${consensus.applicableCount} of ${consensus.totalCount} applicable`}
+                >
+                  <ModelTable
+                    results={results}
+                    currentPrice={f.currentPrice}
+                    currency={f.currency}
+                    peerSource={f.peerSource}
+                    assumptions={f.assumptions}
+                  />
+                </Card>
+              </div>
+              <div className="space-y-6">
+                <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} currency={f.currency} sector={f.sector} />
+                <HealthScoreCard health={health} sector={f.sector} />
+              </div>
+            </>
+          ) : (
+            <>
+              <div className="space-y-6 lg:col-span-2">
+                <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
+                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} />
+                </Card>
+                <Card title="Valuation families" subtitle="Equal-weighted family medians">
+                  <FamilyOverview consensus={consensus} currency={f.currency} />
+                </Card>
+              </div>
+              <div className="space-y-6">
+                <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} currency={f.currency} sector={f.sector} />
+              </div>
+            </>
+          )}
         </div>
 
-        <details className="mt-6 rounded-lg border border-gray-800 bg-gray-900/50">
-          <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
-            Technical indicators
-            <span className="ml-2 text-xs font-normal text-gray-500">
-              RSI · MACD · moving averages · Bollinger
-            </span>
-          </summary>
-          <div className="border-t border-gray-800 p-4">
-            <TechnicalPanel
-              t={computeTechnicals(series.points.map((point) => point.close).filter((close) => Number.isFinite(close) && close > 0))}
-              currency={f.currency}
-            />
-          </div>
-        </details>
+        {isPro && (
+          <details className="mt-6 rounded-lg border border-gray-800 bg-gray-900/50">
+            <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
+              Technical indicators
+              <span className="ml-2 text-xs font-normal text-gray-500">
+                RSI · MACD · moving averages · Bollinger
+              </span>
+            </summary>
+            <div className="border-t border-gray-800 p-4">
+              <TechnicalPanel
+                t={computeTechnicals(series.points.map((point) => point.close).filter((close) => Number.isFinite(close) && close > 0))}
+                currency={f.currency}
+              />
+            </div>
+          </details>
+        )}
       </main>
     </div>
   );
