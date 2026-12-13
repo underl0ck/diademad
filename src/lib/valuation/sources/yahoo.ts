@@ -1,5 +1,5 @@
 import YahooFinance from "yahoo-finance2";
-import type { Fundamentals, PeerMetrics, PriceSeries } from "../types";
+import type { Fundamentals, PeerMetrics, PricePoint, PriceSeries } from "../types";
 import { riskFreeRateForCurrency } from "../rates";
 import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
@@ -212,30 +212,7 @@ export async function fetchPriceSeriesYahoo(ticker: string): Promise<PriceSeries
   try {
     const fiveYearsAgo = Math.floor(Date.now() / 1000) - (5 * 365 * 24 * 60 * 60);
     const result = await yf.chart(symbol, { period1: fiveYearsAgo, interval: "1wk" });
-    const points = result.quotes
-      .filter((quote): quote is typeof quote & {
-        open: number;
-        high: number;
-        low: number;
-        close: number;
-        volume: number;
-      } =>
-        quote.date instanceof Date &&
-        Number.isFinite(quote.date.getTime()) &&
-        isNum(quote.open) &&
-        isNum(quote.high) &&
-        isNum(quote.low) &&
-        isNum(quote.close) &&
-        isNum(quote.volume)
-      )
-      .map((quote) => ({
-        date: quote.date.toISOString().slice(0, 10),
-        open: quote.open,
-        high: quote.high,
-        low: quote.low,
-        close: quote.close,
-        volume: quote.volume,
-      }));
+    const points = sanitizeYahooPriceQuotes(result.quotes);
 
     if (points.length === 0) return null;
 
@@ -249,6 +226,41 @@ export async function fetchPriceSeriesYahoo(ticker: string): Promise<PriceSeries
     console.warn(`[yahoo] chart failed for ${symbol}:`, err instanceof Error ? err.message : String(err));
     return null;
   }
+}
+
+function positivePriceOrNull(value: unknown): number | null {
+  return isNum(value) && value > 0 ? value : null;
+}
+
+export function sanitizeYahooPriceQuotes(
+  quotes: Array<{
+    date?: unknown;
+    open?: unknown;
+    high?: unknown;
+    low?: unknown;
+    close?: unknown;
+    volume?: unknown;
+  }>,
+): PricePoint[] {
+  return quotes.flatMap((quote) => {
+    if (
+      !(quote.date instanceof Date) ||
+      !Number.isFinite(quote.date.getTime()) ||
+      !isNum(quote.close) ||
+      quote.close <= 0
+    ) {
+      return [];
+    }
+
+    return [{
+      date: quote.date.toISOString().slice(0, 10),
+      open: positivePriceOrNull(quote.open),
+      high: positivePriceOrNull(quote.high),
+      low: positivePriceOrNull(quote.low),
+      close: quote.close,
+      volume: isNum(quote.volume) ? quote.volume : null,
+    }];
+  });
 }
 
 export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: AnnualRow[]): Fundamentals | null {
@@ -308,7 +320,8 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     if (fcfHistory5Y.length < 3 || fcfHistory5Y.some((v) => !Number.isFinite(v))) return null;
 
     // Growth derived from real historical series (CAGR where valid).
-    const revenueGrowth5Y = oldest.totalRevenue > 0 && latest.totalRevenue > 0
+    const hasHistoricalRevenueGrowth = oldest.totalRevenue > 0 && latest.totalRevenue > 0;
+    const revenueGrowth5Y = hasHistoricalRevenueGrowth
       ? Math.pow(latest.totalRevenue / oldest.totalRevenue, 1 / yearsSpan) - 1
       : (num(fd.revenueGrowth) ?? 0);
     const epsOldest = oldest.netIncome / sharesOutstanding;
@@ -399,6 +412,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       dividendGrowthRate5Y: 0,
       payoutRatio,
       revenueGrowth5Y,
+      revenueGrowthSource: hasHistoricalRevenueGrowth ? "historical" : "fallback",
       epsGrowth5Y,
       beta,
       riskFreeRate: riskFreeRateForCurrency(currency),

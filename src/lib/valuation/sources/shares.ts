@@ -1,4 +1,4 @@
-export const SHARE_COUNT_TOLERANCE = 0.15;
+export const SHARE_COUNT_TOLERANCE = 0.05;
 
 export interface ShareReconciliation {
   sharesOutstanding: number;

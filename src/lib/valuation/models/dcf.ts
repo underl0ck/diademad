@@ -1,18 +1,15 @@
 import type { DcfSensitivity, Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
-import { costOfEquity } from "../math";
 import { isFinancialSector } from "../sectors";
+import { buildValuationAssumptions } from "../assumptions";
 
-function wacc(f: Fundamentals): number {
-  const E = f.marketCap;
-  const D = f.totalDebt;
-  const re = costOfEquity(f);
-  const rd = (f.interestExpenseTTM / Math.max(D, 1)) * (1 - f.effectiveTaxRate);
-  return (E / (E + D)) * re + (D / (E + D)) * rd;
-}
-
-function calculateDcf(f: Fundamentals, discount: number, terminalGrowth: number) {
-  const g1 = Math.min(0.10, f.revenueGrowth5Y);
+function calculateDcf(
+  f: Fundamentals,
+  discount: number,
+  terminalGrowth: number,
+  initialGrowth: number,
+) {
+  const g1 = initialGrowth;
   let pvExplicit = 0;
   let fcf = f.freeCashFlowTTM;
   for (let t = 1; t <= 5; t++) {
@@ -35,6 +32,7 @@ function calculateSensitivity(
   f: Fundamentals,
   discount: number,
   terminalGrowth: number,
+  initialGrowth: number,
 ): DcfSensitivity {
   const waccs: DcfSensitivity["wacc"] = [discount - 0.01, discount, discount + 0.01];
   const growths: DcfSensitivity["growth"] = [
@@ -43,7 +41,8 @@ function calculateSensitivity(
     terminalGrowth + 0.005,
   ];
   const valueAt = (waccValue: number, growthValue: number): number | null =>
-    waccValue <= growthValue ? null : calculateDcf(f, waccValue, growthValue).fairValue;
+    waccValue <= growthValue     ? null
+    : calculateDcf(f, waccValue, growthValue, initialGrowth).fairValue;
 
   const grid: DcfSensitivity["grid"] = [
     [
@@ -76,15 +75,26 @@ export function dcfModel(f: Fundamentals): ModelResult {
     return { status: "n/a", modelId: "dcf", modelName: meta.name, category: meta.category,
       reason: "negative_fcf", detail: `FCF ${f.freeCashFlowTTM.toLocaleString()} <= 0` };
   }
-  const discount = wacc(f);
+  const valuationAssumptions = buildValuationAssumptions(f);
+  const discount = valuationAssumptions.wacc;
   if (discount <= f.longTermGrowthRate) {
     return { status: "n/a", modelId: "dcf", modelName: meta.name, category: meta.category,
       reason: "growth_exceeds_discount_rate",
       detail: `WACC ${discount.toFixed(3)} <= terminal g ${f.longTermGrowthRate}` };
   }
 
-  const valuation = calculateDcf(f, discount, f.longTermGrowthRate);
-  const sensitivity = calculateSensitivity(f, discount, f.longTermGrowthRate);
+  const valuation = calculateDcf(
+    f,
+    discount,
+    valuationAssumptions.terminalGrowth,
+    valuationAssumptions.initialGrowth,
+  );
+  const sensitivity = calculateSensitivity(
+    f,
+    discount,
+    valuationAssumptions.terminalGrowth,
+    valuationAssumptions.initialGrowth,
+  );
 
   return { status: "ok", modelId: "dcf", modelName: meta.name, category: meta.category,
     fairValue: valuation.fairValue, confidence: meta.baseConfidence, sensitivity,

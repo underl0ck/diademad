@@ -158,7 +158,7 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
     fcfHistory5Y,
     dividendPerShare: Math.abs(dividendPerShare), dividendGrowthRate5Y: 0,
     payoutRatio: epsTTM > 0 ? Math.max(0, Math.abs(dividendPerShare) / epsTTM) : 0,
-    revenueGrowth5Y, epsGrowth5Y,
+    revenueGrowth5Y, revenueGrowthSource: "fallback", epsGrowth5Y,
     beta,
     riskFreeRate: riskFreeRateForCurrency("BRL"),
     equityRiskPremium: 0.055,

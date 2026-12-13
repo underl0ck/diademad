@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { mapYahooPeerMetrics, mapYahooToFundamentals } from "./yahoo";
+import {
+  mapYahooPeerMetrics,
+  mapYahooToFundamentals,
+  sanitizeYahooPriceQuotes,
+} from "./yahoo";
 
 const makeAnnualRow = (date: string) => ({
   date,
@@ -48,6 +52,38 @@ const summary = (
   defaultKeyStatistics: { trailingEps: 1, beta: 1, ...defaultKeyStatistics },
   financialData: extra.financialData ?? {},
   summaryProfile: { sector, industry: extra.industry },
+});
+
+describe("Yahoo historical price sanitization", () => {
+  it("nulls invalid OHLC values when close is usable and excludes invalid closes", () => {
+    const points = sanitizeYahooPriceQuotes([
+      {
+        date: new Date("2026-12-11T00:00:00.000Z"),
+        open: 0,
+        high: 0,
+        low: null,
+        close: 38.79,
+        volume: 0,
+      },
+      {
+        date: new Date("2026-12-04T00:00:00.000Z"),
+        open: undefined,
+        high: 40,
+        low: 39,
+        close: 0,
+        volume: undefined,
+      },
+    ]);
+
+    expect(points).toEqual([{
+      date: "2026-12-11",
+      open: null,
+      high: null,
+      low: null,
+      close: 38.79,
+      volume: 0,
+    }]);
+  });
 });
 
 describe("Yahoo peer multiple mapping", () => {

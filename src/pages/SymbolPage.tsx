@@ -189,7 +189,10 @@ export default function SymbolPage() {
             </span>
           </summary>
           <div className="border-t border-gray-800 p-4">
-            <TechnicalPanel t={computeTechnicals(series.points.map((p) => p.close))} currency={f.currency} />
+            <TechnicalPanel
+              t={computeTechnicals(series.points.map((point) => point.close).filter((close) => Number.isFinite(close) && close > 0))}
+              currency={f.currency}
+            />
           </div>
         </details>
       </main>

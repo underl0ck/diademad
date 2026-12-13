@@ -26,6 +26,18 @@ export type NaReasonCategory =
   | "model_constraint";
 
 export type ModelAssumption = "dividend_normalized_for_sustainability";
+export type GrowthSource = "historical" | "capped_historical" | "fallback";
+
+export interface ValuationAssumptions {
+  riskFreeRate: number;
+  equityRiskPremium: number;
+  beta: number;
+  costOfEquity: number;
+  wacc: number;
+  terminalGrowth: number;
+  initialGrowth: number;
+  growthSource: GrowthSource;
+}
 
 export type DcfSensitivity = {
   wacc: [number, number, number];
@@ -108,6 +120,7 @@ export interface Fundamentals {
   payoutRatio: number;
 
   revenueGrowth5Y: number;
+  revenueGrowthSource?: "historical" | "fallback";
   epsGrowth5Y: number;
 
   beta: number;
@@ -121,6 +134,7 @@ export interface Fundamentals {
 
   peers: PeerMetrics[];
   peerSource?: "yahoo_fallback" | "live";
+  assumptions?: ValuationAssumptions;
 
   source: DataSource;
   asOf: AsOf;
@@ -139,11 +153,11 @@ export interface Quote {
 
 export interface PricePoint {
   date: string;
-  open: number;
-  high: number;
-  low: number;
+  open: number | null;
+  high: number | null;
+  low: number | null;
   close: number;
-  volume: number;
+  volume: number | null;
 }
 
 export interface PriceSeries {

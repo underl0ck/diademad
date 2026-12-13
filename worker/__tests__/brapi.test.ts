@@ -198,6 +198,21 @@ describe("mapBrapiToFundamentals share count integrity", () => {
     expect(fundamentals.dataWarnings).toContain("share_count_reconciled");
   });
 
+  it("reconciles PETR4 when the share-count mismatch is about 10%", () => {
+    const response = makeResponse();
+    const fundamentals = mapBrapiToFundamentals("PETR4", {
+      ...response,
+      defaultKeyStatistics: {
+        ...response.defaultKeyStatistics,
+        sharesOutstanding: 90.1,
+      },
+    });
+
+    expect(fundamentals.sharesOutstanding).toBe(100);
+    expect(fundamentals.currentPrice * fundamentals.sharesOutstanding).toBe(fundamentals.marketCap);
+    expect(fundamentals.dataWarnings).toContain("share_count_reconciled");
+  });
+
   it("keeps consistent reported shares unchanged", () => {
     const fundamentals = mapBrapiToFundamentals("VALE3", makeResponse());
 

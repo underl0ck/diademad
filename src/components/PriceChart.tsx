@@ -18,7 +18,8 @@ export function PriceChart({ series, fairValue }: Props) {
   const chartRef = useRef<IChartApi | null>(null);
 
   useEffect(() => {
-    if (!ref.current || series.points.length === 0) return;
+    const points = series.points.filter((point) => Number.isFinite(point.close) && point.close > 0);
+    if (!ref.current || points.length === 0) return;
 
     const chart = createChart(ref.current, {
       layout: {
@@ -39,14 +40,14 @@ export function PriceChart({ series, fairValue }: Props) {
       color: UP, lineWidth: 2, priceLineVisible: false, lastValueVisible: true,
     });
     price.setData(
-      series.points.map((p) => ({ time: p.date as Time, value: p.close })),
+      points.map((p) => ({ time: p.date as Time, value: p.close })),
     );
 
     const fair = chart.addSeries(LineSeries, {
       color: FAIR, lineWidth: 1, lineStyle: LineStyle.Dashed, priceLineVisible: false,
     });
-    const first = series.points[0].date as Time;
-    const last = series.points[series.points.length - 1].date as Time;
+    const first = points[0].date as Time;
+    const last = points[points.length - 1].date as Time;
     fair.setData([
       { time: first, value: fairValue },
       { time: last, value: fairValue },
