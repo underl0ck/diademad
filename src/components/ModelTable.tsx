@@ -4,12 +4,13 @@ import { fmtCurrency, fmtPct, fmtInput } from "../lib/format";
 import { SensitivityTable } from "./SensitivityTable";
 
 export function ModelTable({
-  results, currentPrice, currency, peerSource,
+  results, currentPrice, currency, peerSource, assumptions,
 }: {
   results: ModelResult[];
   currentPrice: number;
   currency: string;
   peerSource?: Fundamentals["peerSource"];
+  assumptions?: Fundamentals["assumptions"];
 }) {
   const sorted = [...results].sort((a, b) => {
     const cat = a.category.localeCompare(b.category);
@@ -40,7 +41,13 @@ export function ModelTable({
         </thead>
         <tbody>
           {sorted.map((r) => (
-            <Row key={r.modelId} result={r} currentPrice={currentPrice} currency={currency} />
+            <Row
+              key={r.modelId}
+              result={r}
+              currentPrice={currentPrice}
+              currency={currency}
+              assumptions={assumptions}
+            />
           ))}
         </tbody>
       </table>
@@ -48,7 +55,17 @@ export function ModelTable({
   );
 }
 
-function Row({ result, currentPrice, currency }: { result: ModelResult; currentPrice: number; currency: string }) {
+function Row({
+  result,
+  currentPrice,
+  currency,
+  assumptions,
+}: {
+  result: ModelResult;
+  currentPrice: number;
+  currency: string;
+  assumptions?: Fundamentals["assumptions"];
+}) {
   const catLabel = result.category.replace(/_/g, " ");
 
   if (result.status === "n/a") {
@@ -86,6 +103,36 @@ function Row({ result, currentPrice, currency }: { result: ModelResult; currentP
               </div>
             ))}
           </dl>
+          {result.category === "cash_flow" && assumptions && (
+            <dl className="mt-3 grid max-w-sm grid-cols-2 gap-x-4 gap-y-1 border-t border-gray-800 pt-2 text-[11px] text-gray-500 tabular-nums">
+              <dt>WACC</dt>
+              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.wacc, 2)}</dd>
+              <dt>Cost of equity</dt>
+              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.costOfEquity, 2)}</dd>
+              <dt>Initial growth</dt>
+              <dd className="flex items-center justify-end gap-1.5 font-mono text-gray-300">
+                {fmtPct(assumptions.initialGrowth, 2)}
+                {assumptions.growthSource === "capped_historical" && (
+                  <span
+                    className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[9px] text-gray-300"
+                    title="Initial growth was capped from historical rates to a maximum of 10% for long-term sustainability."
+                  >
+                    capped
+                  </span>
+                )}
+                {assumptions.growthSource === "fallback" && (
+                  <span
+                    className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[9px] text-gray-300"
+                    title="Historical growth was unavailable; an estimated fallback growth assumption is used."
+                  >
+                    estimated
+                  </span>
+                )}
+              </dd>
+              <dt>Terminal growth</dt>
+              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.terminalGrowth, 2)}</dd>
+            </dl>
+          )}
           {result.assumptions?.includes("dividend_normalized_for_sustainability") && (
             <p className="mt-2 text-xs text-amber-400/90">
               Payout exceeded 100%; the dividend input uses the lower of DPS and trailing EPS.

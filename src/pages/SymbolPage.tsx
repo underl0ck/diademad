@@ -172,6 +172,7 @@ export default function SymbolPage() {
                 currentPrice={f.currentPrice}
                 currency={f.currency}
                 peerSource={f.peerSource}
+                assumptions={f.assumptions}
               />
             </Card>
           </div>

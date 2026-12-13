@@ -1,31 +1,43 @@
-import { lazy, Suspense, useState } from "react";
 import { Link } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
-import { fetchValuation } from "../lib/api";
-import { ConsensusFormulaCard } from "../components/methodology/ConsensusFormulaCard";
-import { ConsensusEvidenceTable } from "../components/methodology/ConsensusEvidenceTable";
-import { ApplicabilityMatrix } from "../components/methodology/ApplicabilityMatrix";
-import { ReasonLegend } from "../components/methodology/ReasonLegend";
-import { SectorWeightMatrix, SectorRoutingRules, SectorExampleCards, KnownLimitationsCard } from "../components/methodology/SectorLogicSection";
-import { DataProvenancePanel, WhatWeDoNotDo, KnownLimits } from "../components/methodology/DataSourcesSection";
+import KatexBlock from "../components/methodology/KatexBlock";
 
-const ModelDispersionChart = lazy(() => import("../components/methodology/ModelDispersionChart"));
+const FAMILIES = [
+  { name: "Cash Flow", detail: "Discounted cash-flow models" },
+  { name: "Earnings", detail: "Earnings and residual-income models" },
+  { name: "Multiple", detail: "Peer-based relative valuation" },
+  { name: "Dividend", detail: "Dividend-based valuation" },
+  { name: "Asset", detail: "Asset value and sum-of-parts models" },
+  { name: "Market", detail: "Analyst consensus, shown separately" },
+];
 
-const TICKERS = ["ITSA4", "EMBJ3", "GRND3"] as const;
+const EXCLUSIONS = [
+  {
+    model: "DCF for banks",
+    rule: "Excluded for financial institutions",
+    reason: "Debt and operating cash flow have a different role in financial businesses.",
+  },
+  {
+    model: "Dividend models",
+    rule: "Require a qualifying dividend",
+    reason: "No dividend, or a yield below the model threshold, is not a stable basis for valuation.",
+  },
+  {
+    model: "Multiples",
+    rule: "Require usable peer data",
+    reason: "Without comparable peer multiples, a relative valuation is not defensible.",
+  },
+  {
+    model: "Asset models",
+    rule: "Require an asset-heavy business",
+    reason: "Book and replacement asset values are less informative for other sectors.",
+  },
+];
 
 export default function MethodologyPage() {
-  const [selected, setSelected] = useState<(typeof TICKERS)[number]>("ITSA4");
-  const { data, isLoading, error } = useQuery({
-    queryKey: ["methodology-live"],
-    queryFn: () => Promise.all(TICKERS.map(fetchValuation)),
-    staleTime: 5 * 60 * 1000,
-  });
-  const selectedFundamentals = data?.find((row) => row.ticker === selected)?.fundamentals;
-
   return (
     <div className="min-h-screen">
       <header className="border-b border-gray-800">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
           <div className="flex items-center gap-4">
             <Link to="/" className="text-lg font-semibold tracking-tight hover:text-gray-300">
               diademad
@@ -33,112 +45,98 @@ export default function MethodologyPage() {
             <span className="hidden text-gray-700 sm:inline">/</span>
             <span className="hidden text-sm text-gray-400 sm:inline">methodology</span>
           </div>
-          <div className="flex items-center gap-3 text-xs">
-            <span className="rounded bg-gray-800 px-2 py-1 uppercase tracking-wide text-gray-400">
-              brapi · live · {selectedFundamentals?.asOf ?? "…"}
-            </span>
-          </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl space-y-8 px-6 py-8">
-        <div className="space-y-3">
-          <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Scientific Methodology</p>
-          <h1 className="text-3xl font-semibold tracking-tight text-gray-100">
-            One consensus, 24 auditable models.
-          </h1>
-          <p className="max-w-3xl text-sm leading-relaxed text-gray-400">
-            No magic, no black box, no AI-estimated values. Every number is traceable to a named model,
-            explicit inputs, and a deterministic formula.
-          </p>
-          <div className="flex items-center gap-2 pt-1">
-            <span className="text-xs text-gray-500">Chart ticker:</span>
-            {TICKERS.map((t) => (
-              <button
-                key={t}
-                onClick={() => setSelected(t)}
-                className={`rounded border px-2 py-1 text-xs font-mono ${
-                  selected === t
-                    ? "border-gray-500 bg-gray-800 text-gray-100"
-                    : "border-gray-800 text-gray-400 hover:border-gray-600 hover:text-gray-200"
-                }`}
-                aria-pressed={selected === t}
-              >
-                {t}
-              </button>
-            ))}
-            <span className="ml-2 text-[11px] text-gray-600">(controls Section C dispersion chart)</span>
-          </div>
-          <p className="max-w-3xl text-[11px] leading-relaxed text-gray-500">
-            Peers and analyst targets are currently static placeholders for the 3 benchmark tickers. Live peer discovery is on the roadmap.
-          </p>
+      <main className="mx-auto max-w-4xl space-y-10 px-6 py-10">
+        <div className="space-y-2">
+          <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Methodology</p>
+          <h1 className="text-3xl font-semibold tracking-tight text-gray-100">How fair value is calculated</h1>
         </div>
 
-        {isLoading && <div className="text-sm text-gray-400">Loading live valuations…</div>}
-        {error && <div className="text-sm text-bear">Failed to load live valuations: {String(error)}</div>}
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-gray-100">The Core Idea</h2>
+          <p className="max-w-3xl text-sm leading-relaxed text-gray-400">
+            Diademad calculates intrinsic value using independent valuation families, then equal-weights them to prevent any single methodology from dominating.
+          </p>
+        </section>
 
-        {data && (
-          <>
-            <ConsensusFormulaCard />
-            <ConsensusEvidenceTable data={data} />
+        <section className="space-y-4">
+          <div className="space-y-2">
+            <h2 className="text-lg font-semibold text-gray-100">The Two-Stage Consensus</h2>
+            <p className="max-w-3xl text-sm leading-relaxed text-gray-400">
+              First, applicable model values are summarized by family using the median. Then the family medians are equally weighted. Market expectations are reported separately and do not enter intrinsic fair value.
+            </p>
+          </div>
+          <div className="overflow-x-auto rounded-lg border border-gray-800 bg-gray-900/40 px-4 py-3 text-gray-200">
+            <KatexBlock expression="\mathrm{Intrinsic\ value} = \frac{1}{|\mathcal{F}_{\mathrm{intrinsic}}|}\sum_{f \in \mathcal{F}_{\mathrm{intrinsic}}}\operatorname{median}(V_{f,1}, \ldots, V_{f,n_f})" />
+          </div>
+          <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {FAMILIES.map(({ name, detail }) => (
+              <li key={name} className="rounded border border-gray-800 px-3 py-2">
+                <div className="text-sm font-medium text-gray-200">{name}</div>
+                <div className="mt-1 text-xs leading-relaxed text-gray-500">{detail}</div>
+              </li>
+            ))}
+          </ul>
+          <p className="text-xs leading-relaxed text-gray-500">
+            Cash Flow, Earnings, Multiple, Dividend, and Asset contribute to intrinsic value. Market is shown separately.
+          </p>
+        </section>
 
-            <section className="rounded-xl border border-gray-800 bg-gray-900/40 p-6">
-              <div className="mb-4">
-                <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Section B — Applicability</p>
-                <h2 className="mt-1 text-lg font-semibold text-gray-100">We'd rather say N/A than guess.</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-400">
-                  Each model runs on the same fundamentals. When a model is not defensible for the data or
-                  sector, it returns <span className="font-mono text-amber-300/90">N/A</span> with an explicit
-                  reason — it is excluded from consensus, never silently guessed.
-                </p>
-              </div>
-              <ApplicabilityMatrix tickers={data} />
-              <ReasonLegend />
-            </section>
+        <section className="space-y-3">
+          <div>
+            <h2 className="text-lg font-semibold text-gray-100">What We Exclude and Why</h2>
+            <p className="mt-1 text-sm text-gray-400">
+              Excluded models stay visible in the results with a reason; they are not silently counted.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-700 text-xs uppercase tracking-wide text-gray-500">
+                  <th className="px-3 py-2 font-medium">Model</th>
+                  <th className="px-3 py-2 font-medium">Exclusion rule</th>
+                  <th className="px-3 py-2 font-medium">Reason</th>
+                </tr>
+              </thead>
+              <tbody>
+                {EXCLUSIONS.map(({ model, rule, reason }) => (
+                  <tr key={model} className="border-b border-gray-800/70 text-gray-400">
+                    <th scope="row" className="px-3 py-3 font-medium text-gray-300">{model}</th>
+                    <td className="px-3 py-3">{rule}</td>
+                    <td className="px-3 py-3">{reason}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
 
-            <section className="rounded-xl border border-gray-800 bg-gray-900/40 p-6">
-              <div className="mb-4">
-                <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Section C — Dispersion</p>
-                <h2 className="mt-1 text-lg font-semibold text-gray-100">See the range, not just the average.</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-400">
-                  Every applicable model is plotted by fair value and category. Vertical lines mark price, consensus,
-                  min/max, and the external reference target. Wide spread = high uncertainty (visible, not hidden).
-                </p>
-              </div>
-              <Suspense fallback={<div className="h-[340px] animate-pulse rounded bg-gray-800/40" />}>
-                <ModelDispersionChart ticker={selected} data={data} />
-              </Suspense>
-            </section>
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-gray-100">Data Normalization</h2>
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-400">
+            <li>Dividends with payout above 100% are capped at the lower of dividend per share and trailing EPS.</li>
+            <li>When reported shares and market capitalization differ by more than 5%, shares are reconciled to market capitalization divided by price, with a data warning.</li>
+            <li>Initial DCF growth is capped at 10%; the output identifies whether growth is historical, capped, or a fallback.</li>
+          </ul>
+        </section>
 
-            <section className="rounded-xl border border-gray-800 bg-gray-900/40 p-6">
-              <div className="mb-4">
-                <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Section D — Sector-specific logic</p>
-                <h2 className="mt-1 text-lg font-semibold text-gray-100">Method adapts to business type.</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-400">
-                  Not one-size-fits-all. Category weights and applicability rules change by sector so the consensus
-                  reflects how each business is actually valued.
-                </p>
-              </div>
-              <SectorWeightMatrix data={data} selected={selected} />
-              <SectorRoutingRules />
-              <SectorExampleCards data={data} />
-              <KnownLimitationsCard />
-            </section>
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-gray-100">Assumption Transparency</h2>
+          <p className="max-w-3xl text-sm leading-relaxed text-gray-400">
+            Model inputs and data timestamps are available in the results. DCF assumptions include WACC, cost of equity, initial and terminal growth, and the growth source. The sensitivity grid shows how DCF value changes across nearby discount rates and terminal growth rates.
+          </p>
+        </section>
 
-            <section className="rounded-xl border border-gray-800 bg-gray-900/40 p-6">
-              <div className="mb-4">
-                <p className="text-xs font-medium uppercase tracking-wider text-gray-500">Section E — Data sources & trust</p>
-                <h2 className="mt-1 text-lg font-semibold text-gray-100">Here's our math, here's our data, here's what we don't do.</h2>
-                <p className="mt-2 max-w-3xl text-sm leading-relaxed text-gray-400">
-                  Every output is traceable to a named source, timestamp, and model. Where we can't be defensible, we show N/A.
-                </p>
-              </div>
-              <DataProvenancePanel data={data} />
-              <WhatWeDoNotDo />
-              <KnownLimits />
-            </section>
-          </>
-        )}
+        <section className="space-y-3 border-t border-gray-800 pt-6">
+          <h2 className="text-lg font-semibold text-gray-100">What We Don&apos;t Do</h2>
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-400">
+            <li>We don&apos;t blend analyst targets into intrinsic value.</li>
+            <li>We don&apos;t fabricate missing inputs to force a model result; unsupported models are marked N/A.</li>
+            <li>We don&apos;t hide model exclusions or their reasons.</li>
+          </ul>
+        </section>
       </main>
     </div>
   );
