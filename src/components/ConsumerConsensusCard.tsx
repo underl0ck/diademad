@@ -1,6 +1,7 @@
 import type { ConsensusFairValue } from "../lib/valuation/types";
 import { NA_REASON_CATEGORY_LABELS } from "../lib/valuation/model-status";
 import { MODELS } from "../lib/valuation/registry";
+import { fmtCurrency } from "../lib/format";
 
 function tone(label: "High" | "Medium" | "Low", higherIsBetter: boolean): string {
   if (label === "Medium") return "text-gray-200";
@@ -36,33 +37,49 @@ function uncertaintyCopy(consensus: ConsensusFairValue): string[] {
 
 export function ConsumerConsensusCard({
   consensus,
+  currency,
 }: {
   consensus: ConsensusFairValue;
+  currency: string;
 }) {
+  const clamped = consensus.intrinsicFairValue > 0 && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
+
   return (
     <section className="rounded-lg border border-gray-800 bg-gray-900/50">
       <div className="border-b border-gray-800 px-4 py-3">
         <h2 className="text-sm font-medium">Model confidence</h2>
       </div>
       <div className="space-y-4 p-4">
-        <dl className="grid grid-cols-3 gap-3 text-xs">
-          <dt className="text-gray-500">Data Quality</dt>
-          <dd className={`font-mono ${tone(consensus.dataQuality, true)}`}>
-            {consensus.dataQuality}
-          </dd>
-          <dt className="text-gray-500">Model Agreement</dt>
-          <dd className={`font-mono ${tone(consensus.modelAgreement, true)}`}>
-            {consensus.modelAgreement}
-          </dd>
-          <dt className="text-gray-500">Valuation Uncertainty</dt>
-          <dd className={`font-mono ${tone(consensus.valuationUncertainty, false)}`}>
-            {consensus.valuationUncertainty}
-          </dd>
+        <dl className="grid grid-cols-3 gap-3 text-xs sm:flex sm:flex-col sm:gap-2">
+          <div className="flex items-baseline justify-between gap-2">
+            <dt className="text-gray-500">Data Quality</dt>
+            <dd className={`font-mono ${tone(consensus.dataQuality, true)}`}>
+              {consensus.dataQuality}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <dt className="text-gray-500">Model Agreement</dt>
+            <dd className={`font-mono ${tone(consensus.modelAgreement, true)}`}>
+              {consensus.modelAgreement}
+            </dd>
+          </div>
+          <div className="flex items-baseline justify-between gap-2">
+            <dt className="text-gray-500">Valuation Uncertainty</dt>
+            <dd className={`font-mono ${tone(consensus.valuationUncertainty, false)}`}>
+              {consensus.valuationUncertainty}
+            </dd>
+          </div>
         </dl>
 
         <p className="text-[11px] leading-relaxed text-gray-400">
           {uncertaintyCopy(consensus).join(" ")}
         </p>
+
+        {clamped && (
+          <p className="text-[11px] leading-relaxed text-amber-400/90">
+            Capped at 20% of price — models disagree strongly with market. Raw output: {fmtCurrency(consensus.mean, currency)}.
+          </p>
+        )}
 
         {consensus.excluded.length > 0 && (
           <details className="text-xs">

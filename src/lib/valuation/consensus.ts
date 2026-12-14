@@ -87,7 +87,7 @@ export function buildConsensus(
   const intrinsicOk = ok.filter((r) => r.category !== "market");
   const includedModels = intrinsicOk.map((r) => r.modelId);
   const familyMedians = emptyFamilyMedians();
-  const dataQuality = dataQualityOf(excluded, results.length);
+  const dataQuality = dataQualityOf(excluded, intrinsicOk.length + na.length);
 
   for (const family of FAMILIES) {
     familyMedians[family] = medianOf(
@@ -114,7 +114,7 @@ export function buildConsensus(
       modelAgreement: "Low",
       valuationUncertainty: "High",
       applicableCount: intrinsicOk.length,
-      totalCount: results.length,
+      totalCount: intrinsicOk.length + na.length,
       varianceVsPrice: 0,
       includedModels,
       excluded,

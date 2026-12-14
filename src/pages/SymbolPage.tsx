@@ -92,6 +92,7 @@ export default function SymbolPage() {
   const { consensus, results } = data;
   const upside = consensus.varianceVsPrice >= 0;
   const hasIntrinsic = consensus.intrinsicFairValue > 0;
+  const clamped = hasIntrinsic && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
 
   return (
     <div className="min-h-screen">
@@ -126,7 +127,16 @@ export default function SymbolPage() {
             <span className="mr-2 text-[clamp(1rem,4vw,1.5rem)] font-normal text-gray-400">
               Intrinsic Fair Value:
             </span>
-            {hasIntrinsic ? fmtCurrency(consensus.intrinsicFairValue, f.currency) : "N/A"}
+            {hasIntrinsic ? (
+              <>
+                {fmtCurrency(consensus.intrinsicFairValue, f.currency)}
+                {clamped && (
+                  <span className="ml-1 text-[10px] text-amber-400/90" title="Capped at 20%–500% of price due to model disagreement">
+                    *
+                  </span>
+                )}
+              </>
+            ) : "N/A"}
           </h1>
           <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
             <span className="text-gray-400">
@@ -169,7 +179,11 @@ export default function SymbolPage() {
         <div className="grid gap-6 lg:grid-cols-3">
           {isPro ? (
             <>
-              <div className="space-y-6 lg:col-span-2">
+              <div className="space-y-6 lg:order-2">
+                <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} currency={f.currency} sector={f.sector} />
+                <HealthScoreCard health={health} sector={f.sector} />
+              </div>
+              <div className="space-y-6 lg:col-span-2 lg:order-1">
                 <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
                   <PriceChart series={series} fairValue={consensus.intrinsicFairValue} />
                 </Card>
@@ -186,10 +200,6 @@ export default function SymbolPage() {
                   />
                 </Card>
               </div>
-              <div className="space-y-6">
-                <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} currency={f.currency} sector={f.sector} />
-                <HealthScoreCard health={health} sector={f.sector} />
-              </div>
             </>
           ) : (
             <>
@@ -202,7 +212,7 @@ export default function SymbolPage() {
                 </Card>
               </div>
               <div className="space-y-6">
-                <ConsumerConsensusCard consensus={consensus} />
+                <ConsumerConsensusCard consensus={consensus} currency={f.currency} />
               </div>
             </>
           )}
