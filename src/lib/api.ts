@@ -6,12 +6,14 @@ import type { PriceSeries } from "./valuation/types";
 export class ApiError extends Error {
   readonly status: number;
   readonly code?: string;
+  readonly replacement?: string;
 
-  constructor(status: number, path: string, code?: string) {
+  constructor(status: number, path: string, code?: string, replacement?: string) {
     super(code ? `${path} returned ${status}: ${code}` : `${path} returned ${status}`);
     this.name = "ApiError";
     this.status = status;
     this.code = code;
+    this.replacement = replacement;
   }
 }
 
@@ -19,13 +21,15 @@ async function get<T>(path: string): Promise<T> {
   const res = await fetch(path);
   if (!res.ok) {
     let code: string | undefined;
+    let replacement: string | undefined;
     try {
-      const body = (await res.json()) as { error?: unknown };
+      const body = (await res.json()) as { error?: unknown; replacement?: string };
       if (typeof body.error === "string") code = body.error;
+      if (typeof body.replacement === "string") replacement = body.replacement;
     } catch {
       // non-JSON error body
     }
-    throw new ApiError(res.status, path, code);
+    throw new ApiError(res.status, path, code, replacement);
   }
   return (await res.json()) as T;
 }

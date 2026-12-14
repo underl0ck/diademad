@@ -22,7 +22,7 @@ export default function SymbolPage() {
     queryKey: ["valuation", upper],
     queryFn: () => fetchValuation(upper),
     retry: (failureCount, error) =>
-      !(error instanceof ApiError && [400, 404, 422].includes(error.status)) && failureCount < 2,
+      !(error instanceof ApiError && [301, 400, 404, 422].includes(error.status)) && failureCount < 2,
   });
 
   const data = valuation.data;
@@ -44,21 +44,37 @@ export default function SymbolPage() {
   if (valuation.isError) {
     const status = valuation.error instanceof ApiError ? valuation.error.status : null;
     const code = valuation.error instanceof ApiError ? valuation.error.code : undefined;
+    const replacement = valuation.error instanceof ApiError ? valuation.error.replacement : undefined;
     const unsupportedMarket = status === 400 && code === "unsupported_market";
     const unavailable = status === 400 || status === 404 || status === 422;
+    const deprecated = status === 301 && code === "ticker_deprecated";
     return (
       <Centered>
         <div className="max-w-md space-y-3 text-center">
           <p className="text-lg font-medium text-gray-100">{upper || "Symbol"}</p>
-          <p className="text-sm text-gray-300">
-            {status === 422
-              ? "Insufficient comparable valuation data for this BDR."
-              : unsupportedMarket
-              ? "This market is not supported."
-              : unavailable ? "Data unavailable for this ticker." : `Failed to load ${upper}.`}
-          </p>
+          {deprecated && replacement ? (
+            <>
+              <p className="text-sm text-amber-400">{upper} was renamed to {replacement}.</p>
+              <Link
+                to={`/symbol/${replacement}`}
+                className="inline-block rounded border border-amber-500/50 bg-amber-950/20 px-3 py-1 text-xs text-amber-300 hover:bg-amber-900/30"
+              >
+                View {replacement}
+              </Link>
+            </>
+          ) : (
+            <p className="text-sm text-gray-300">
+              {status === 422
+                ? "Insufficient comparable valuation data for this BDR."
+                : unsupportedMarket
+                ? "This market is not supported."
+                : unavailable ? "Data unavailable for this ticker." : `Failed to load ${upper}.`}
+            </p>
+          )}
           <p className="text-xs text-gray-500">
-            {status === 422
+            {deprecated && replacement
+              ? `The old ticker ${upper} is no longer active.`
+              : status === 422
               ? "At least one valid P/E, P/B, or analyst target model is required."
               : unsupportedMarket
               ? "Live valuation currently supports B3 (Brazil) tickers only. US/global coverage is not wired."

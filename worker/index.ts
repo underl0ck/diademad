@@ -68,6 +68,10 @@ app.get("/api/csrf-token", (c) => {
 
 const TICKER_RE = /^(?:[A-Z0-9]{1,10}|[A-Z0-9]{1,6}\.SA)$/;
 
+const DEPRECATED_TICKERS: Record<string, { replacement: string; note: string }> = {
+  EMBR3: { replacement: "EMBJ3", note: "Embraer renamed EMBR3 to EMBJ3." },
+};
+
 app.get("/api/quote/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
@@ -80,6 +84,15 @@ app.get("/api/quote/:ticker", async (c) => {
 app.get("/api/fundamentals/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
+  if (DEPRECATED_TICKERS[ticker]) {
+    const dep = DEPRECATED_TICKERS[ticker];
+    return c.json({
+      error: "ticker_deprecated",
+      message: `${ticker} was renamed to ${dep.replacement}.`,
+      replacement: dep.replacement,
+      note: dep.note,
+    }, 301);
+  }
   if (!isB3Ticker(ticker)) return c.json({ error: "not supported" }, 404);
   const { data, hit } = await withCache(`v2:fundamentals:${ticker}`, c.executionCtx, 3600,
     async () => fetchFundamentalsBrapi(ticker, c.env));
@@ -93,6 +106,15 @@ app.get("/api/series/:ticker", async (c) => {
     return c.json({ error: "invalid ticker" }, 400);
   }
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
+  if (DEPRECATED_TICKERS[ticker]) {
+    const dep = DEPRECATED_TICKERS[ticker];
+    return c.json({
+      error: "ticker_deprecated",
+      message: `${ticker} was renamed to ${dep.replacement}.`,
+      replacement: dep.replacement,
+      note: dep.note,
+    }, 301);
+  }
   const series = await fetchPriceSeriesYahoo(c.env.DB, ticker);
   return series ? c.json(series) : c.json({ error: "not found" }, 404);
 });
@@ -103,6 +125,15 @@ app.get("/api/valuation/:ticker", async (c) => {
     return c.json({ error: "invalid ticker" }, 400);
   }
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
+  if (DEPRECATED_TICKERS[ticker]) {
+    const dep = DEPRECATED_TICKERS[ticker];
+    return c.json({
+      error: "ticker_deprecated",
+      message: `${ticker} was renamed to ${dep.replacement}.`,
+      replacement: dep.replacement,
+      note: dep.note,
+    }, 301);
+  }
   const isBdr = isBdrTicker(ticker);
   try {
     const { data, hit } = await withCache(`v15:valuation:${ticker}`, c.executionCtx, 3600, async () => {
