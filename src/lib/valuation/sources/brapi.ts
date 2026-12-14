@@ -3,7 +3,7 @@ import type { Fundamentals } from "../types";
 import { riskFreeRateForCurrency } from "../rates";
 import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
-import { normalizeSector } from "./sector";
+import { resolveSectorFromIndustry } from "./sector";
 import { reconcileShareCount } from "./shares";
 import { fetchYahooPeerMetrics } from "./yahoo";
 
@@ -135,19 +135,11 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
   const industry = typeof profile.industry === "string" ? profile.industry
     : typeof res.industry === "string" ? res.industry
     : "";
-  if (sector == null || sector === "Unknown" || sector === "Unknown Sector") {
-    if (/metals|mining|steel|minera|metal/i.test(industry)) sector = "Basic Materials";
-    else if (/oil|gas|gás|petr/i.test(industry)) sector = "Energy";
-    else if (/bank|financial|banc|financeir/i.test(industry)) sector = "Financials";
-    else sector = "Unknown";
-  }
-  // TODO: replace heuristic with a proper sector taxonomy.
-  const knownFinancials = new Set(["ITSA4", "ITSA3", "ITUB4", "ITUB3", "BBDC4", "BBDC3", "BBAS3", "SANB11", "BPAC11"]);
-  const nameLower = name.toLowerCase();
-  if (knownFinancials.has(ticker.toUpperCase()) || (sector === "Unknown" && (nameLower.includes("banco") || nameLower.includes("itaúsa") || nameLower.includes("itausa") || nameLower.includes("holding")))) {
-    sector = "Financials";
-  }
-  sector = normalizeSector(sector, name, industry);
+  sector = resolveSectorFromIndustry(sector, name, industry, ticker, {
+    extraBasicMaterials: "minera|metal",
+    extraEnergy: "gás|petr",
+    extraFinancials: "banc|financeir",
+  });
 
   const fundamentals: Fundamentals = {
     ticker, name, sector, currency: "BRL", fiscalYearEnd: "12-31", // TODO: map fiscalYearEnd

@@ -7,7 +7,7 @@ type YahooFinanceType = any;
 import { riskFreeRateForCurrency } from "../rates";
 import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
-import { normalizeSector } from "./sector";
+import { normalizeSector, resolveSectorFromIndustry } from "./sector";
 import { reconcileShareCount } from "./shares";
 import { getYahooCrumb, setYahooCrumb, clearYahooCrumb } from "../../../../worker/lib/yahoo-crumb";
 
@@ -483,19 +483,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     let sector = str(profile.sector) ?? str(price.sector);
     const name = str(price.longName) ?? str(price.shortName) ?? ticker;
     const industry = str(profile.industry) ?? "";
-    if (sector == null || sector === "Unknown" || sector === "Unknown Sector") {
-      if (/metals|mining|steel/i.test(industry)) sector = "Basic Materials";
-      else if (/oil|gas/i.test(industry)) sector = "Energy";
-      else if (/bank|financial/i.test(industry)) sector = "Financials";
-      else sector = "Unknown";
-    }
-    // TODO: replace heuristic with a proper sector taxonomy.
-    const knownFinancials = new Set(["ITSA4", "ITSA3", "ITUB4", "ITUB3", "BBDC4", "BBDC3", "BBAS3", "SANB11", "BPAC11"]);
-    const nameLower = name.toLowerCase();
-    if (knownFinancials.has(ticker.toUpperCase()) || (sector === "Unknown" && (nameLower.includes("banco") || nameLower.includes("itaúsa") || nameLower.includes("itausa") || nameLower.includes("holding")))) {
-      sector = "Financials";
-    }
-    sector = normalizeSector(sector, name, industry);
+    sector = resolveSectorFromIndustry(sector, name, industry, ticker);
 
     const payoutRatio = num(dks.payoutRatio) ?? (epsTTM > 0 ? Math.max(0, dividendPerShare / epsTTM) : 0);
 
