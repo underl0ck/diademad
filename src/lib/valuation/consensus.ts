@@ -154,7 +154,7 @@ export function buildConsensus(
     modelAgreement,
     valuationUncertainty,
     applicableCount: intrinsicOk.length,
-    totalCount: results.length,
+    totalCount: intrinsicOk.length + na.length,
     varianceVsPrice,
     includedModels,
     excluded,

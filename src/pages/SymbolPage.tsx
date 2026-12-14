@@ -7,7 +7,6 @@ import { PriceChart } from "../components/PriceChart";
 import { HealthScoreCard } from "../components/HealthScoreCard";
 import { ConsensusCard } from "../components/ConsensusCard";
 import { ModelTable } from "../components/ModelTable";
-import { TechnicalPanel } from "../components/TechnicalPanel";
 import { FamilyOverview } from "../components/FamilyOverview";
 import { ModeToggle } from "../components/ModeToggle";
 import { ConsumerConsensusCard } from "../components/ConsumerConsensusCard";
@@ -216,27 +215,12 @@ export default function SymbolPage() {
             </>
           )}
         </div>
-
-        {isPro && (
-          <details className="mt-6 rounded-lg border border-gray-800 bg-gray-900/50">
-            <summary className="cursor-pointer px-4 py-3 text-sm font-medium">
-              Technical indicators
-              <span className="ml-2 text-xs font-normal text-gray-500">
-                RSI · MACD · moving averages · Bollinger
-              </span>
-            </summary>
-            <div className="border-t border-gray-800 p-4">
-              <TechnicalPanel
-                t={computeTechnicals(series.points.map((point) => point.close).filter((close) => Number.isFinite(close) && close > 0))}
-                currency={f.currency}
-              />
-            </div>
-          </details>
-        )}
       </main>
     </div>
   );
 }
+
+function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
     <section className="rounded-lg border border-gray-800 bg-gray-900/50">
       <div className="flex items-baseline justify-between border-b border-gray-800 px-4 py-3">

@@ -21,7 +21,7 @@ describe("peer fallback mappings", () => {
     ["NVDA", ["AMD", "AVGO", "INTC"]],
     ["VALE", ["BHP", "RIO", "FCX"]],
     ["VALE.SA", ["BHP", "RIO", "FCX"]],
-    ["PETR4", ["PBR", "SHEL", "XOM"]],
+    ["PETR4", ["SHEL", "XOM"]], // PBR is PETR4's own US ADR and is stripped by stripAdrSelfPeer — self-referential peers are excluded.
     ["ITUB4", ["BBDC4", "BBAS3", "SANB11"]],
   ])("returns fallback symbols for %s", (ticker, expected) => {
     expect(fallbackPeerTickers(ticker)).toEqual(expected);
