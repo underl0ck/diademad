@@ -1,14 +1,4 @@
-import type { D1Like, D1LikeStatement as D1Stmt } from "./db";
-
-export interface ValuationHistoryRow {
-  ticker: string;
-  date: string;
-  intrinsic_fair_value: number;
-  raw_family_average: number | null;
-  currency: string;
-  created_at: number;
-  updated_at: number;
-}
+import type { D1Like } from "./db";
 
 export async function recordValuationHistory(
   db: D1Like,
