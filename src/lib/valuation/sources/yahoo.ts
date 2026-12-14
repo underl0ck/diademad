@@ -1,12 +1,67 @@
 import YahooFinance from "yahoo-finance2";
+import type { ExtendedCookieJar } from "yahoo-finance2/lib/options";
+import { ExtendedCookieJar as ExtendedCookieJarValue } from "yahoo-finance2/lib/cookieJar";
+import type { D1Like } from "../../../../worker/lib/yahoo-crumb";
 import type { Fundamentals, PeerMetrics, PricePoint, PriceSeries } from "../types";
+type YahooFinanceType = any;
 import { riskFreeRateForCurrency } from "../rates";
 import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
 import { normalizeSector } from "./sector";
 import { reconcileShareCount } from "./shares";
+import { getYahooCrumb, clearYahooCrumb } from "../../../../worker/lib/yahoo-crumb";
 
-const yf = new YahooFinance({ suppressNotices: ["yahooSurvey"] });
+export class YahooRateLimitedError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "YahooRateLimitedError";
+  }
+}
+
+function buildCookieJar(crumb?: string, cookie?: string): ExtendedCookieJar {
+  const jar = new ExtendedCookieJarValue();
+  if (crumb) {
+    void jar.setFromSetCookieHeaders(`crumb=${crumb}`, "http://config.yf2/");
+  }
+  if (cookie) {
+    void jar.setFromSetCookieHeaders(`cookie=${cookie}`, "https://finance.yahoo.com");
+  }
+  return jar;
+}
+
+let yf: YahooFinanceType | null = null;
+let yfDb: D1Like | null = null;
+
+async function getYf(db: D1Like): Promise<YahooFinanceType> {
+  if (yf && yfDb === db) return yf;
+  const stored = await getYahooCrumb(db);
+  const jar = buildCookieJar(stored?.crumb, stored?.cookie);
+  yf = new YahooFinance({ suppressNotices: ["yahooSurvey"], cookieJar: jar });
+  yfDb = db;
+  return yf;
+}
+
+async function withYahooRetry<T>(
+  db: D1Like,
+  op: (yf: YahooFinanceType) => Promise<T>,
+): Promise<T> {
+  const yfInstance = await getYf(db);
+  try {
+    return await op(yfInstance);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    const is429 = msg.includes("429") || msg.includes("rate limit");
+    if (is429) {
+      // Invalidate the cached crumb and retry once with a fresh jar.
+      await clearYahooCrumb(db);
+      yf = null;
+      yfDb = null;
+      const fresh = await getYf(db);
+      return await op(fresh);
+    }
+    throw err;
+  }
+}
 
 function isNum(v: unknown): v is number {
   return typeof v === "number" && Number.isFinite(v);
@@ -110,15 +165,17 @@ function toAnnualRows(series: AnyObj[]): AnnualRow[] {
   return rows;
 }
 
-async function fetchAnnualHistory(symbol: string): Promise<AnnualRow[] | null> {
+async function fetchAnnualHistory(db: D1Like, symbol: string): Promise<AnnualRow[] | null> {
   try {
     const period1 = new Date();
     period1.setFullYear(period1.getFullYear() - 7);
-    const series = await (yf as any).fundamentalsTimeSeries(symbol, {
-      period1: period1.toISOString().slice(0, 10),
-      type: "annual",
-      module: "all",
-    });
+    const series = await withYahooRetry(db, (yf) =>
+      yf.fundamentalsTimeSeries(symbol, {
+        period1: period1.toISOString().slice(0, 10),
+        type: "annual",
+        module: "all",
+      }),
+    );
     if (!Array.isArray(series) || series.length === 0) return null;
     return toAnnualRows(series as AnyObj[]);
   } catch (err) {
@@ -127,20 +184,22 @@ async function fetchAnnualHistory(symbol: string): Promise<AnnualRow[] | null> {
   }
 }
 
-export async function fetchFundamentalsYahoo(ticker: string): Promise<Fundamentals | null> {
+export async function fetchFundamentalsYahoo(db: D1Like, ticker: string): Promise<Fundamentals | null> {
   const symbol = toB3Symbol(ticker);
   const normTicker = ticker.toUpperCase().replace(/\.SA$/i, "");
   try {
     const [summary, annual] = await Promise.all([
-      yf.quoteSummary(symbol, {
-        modules: [
-          "defaultKeyStatistics",
-          "financialData",
-          "summaryProfile",
-          "price",
-        ],
-      } as any),
-      fetchAnnualHistory(symbol),
+      withYahooRetry(db, (yf) =>
+        yf.quoteSummary(symbol, {
+          modules: [
+            "defaultKeyStatistics",
+            "financialData",
+            "summaryProfile",
+            "price",
+          ],
+        } as any),
+      ),
+      fetchAnnualHistory(db, symbol),
     ]);
 
     if (!annual || annual.length < 3) {
@@ -149,8 +208,9 @@ export async function fetchFundamentalsYahoo(ticker: string): Promise<Fundamenta
     }
 
     const fundamentals = mapYahooToFundamentals(normTicker, summary as AnyObj, annual.slice(-5));
-    return fundamentals ? applyPeerFallback(fundamentals, fetchYahooPeerMetrics) : null;
+    return fundamentals ? applyPeerFallback(fundamentals, (tickers) => fetchYahooPeerMetrics(db, tickers)) : null;
   } catch (err) {
+    if (err instanceof YahooRateLimitedError) throw err;
     console.warn(`[yahoo] fetch failed for ${symbol}:`, err instanceof Error ? err.message : String(err));
     return null;
   }
@@ -189,13 +249,15 @@ export function mapYahooPeerMetrics(ticker: string, summary: AnyObj): PeerMetric
   };
 }
 
-export async function fetchYahooPeerMetrics(tickers: readonly string[]): Promise<PeerMetrics[]> {
+export async function fetchYahooPeerMetrics(db: D1Like, tickers: readonly string[]): Promise<PeerMetrics[]> {
   const peers = await Promise.all(tickers.map(async (ticker) => {
     const symbol = toB3Symbol(ticker);
     try {
-      const summary = await yf.quoteSummary(symbol, {
-        modules: ["defaultKeyStatistics", "summaryDetail", "summaryProfile"],
-      } as any);
+      const summary = await withYahooRetry(db, (yf) =>
+        yf.quoteSummary(symbol, {
+          modules: ["defaultKeyStatistics", "summaryDetail", "summaryProfile"],
+        } as any),
+      );
       const peer = mapYahooPeerMetrics(ticker, summary as AnyObj);
       if (!peer) console.warn(`[yahoo] no usable peer multiples for ${symbol}`);
       return peer;
@@ -207,12 +269,21 @@ export async function fetchYahooPeerMetrics(tickers: readonly string[]): Promise
   return peers.filter((peer): peer is PeerMetrics => peer !== null);
 }
 
-export async function fetchPriceSeriesYahoo(ticker: string): Promise<PriceSeries | null> {
+export async function fetchPriceSeriesYahoo(db: D1Like, ticker: string): Promise<PriceSeries | null> {
   const symbol = toB3Symbol(ticker);
   try {
     const fiveYearsAgo = Math.floor(Date.now() / 1000) - (5 * 365 * 24 * 60 * 60);
-    const result = await yf.chart(symbol, { period1: fiveYearsAgo, interval: "1wk" });
-    const points = sanitizeYahooPriceQuotes(result.quotes);
+    const result = await withYahooRetry<{ quotes: unknown[] }>(db, (yf) =>
+      yf.chart(symbol, { period1: fiveYearsAgo, interval: "1wk" }),
+    );
+    const points = sanitizeYahooPriceQuotes(result.quotes as Array<{
+      date?: unknown;
+      open?: unknown;
+      high?: unknown;
+      low?: unknown;
+      close?: unknown;
+      volume?: unknown;
+    }>);
 
     if (points.length === 0) return null;
 

@@ -3,7 +3,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { withCache } from "./lib/cache";
 import { fetchQuoteFmp } from "./lib/fmp";
 import { fetchFundamentalsBrapi, isB3Ticker } from "../src/lib/valuation/sources/brapi";
-import { fetchFundamentalsYahoo, fetchPriceSeriesYahoo } from "../src/lib/valuation/sources/yahoo";
+import { fetchFundamentalsYahoo, fetchPriceSeriesYahoo, YahooRateLimitedError } from "../src/lib/valuation/sources/yahoo";
 import { buildConsensus } from "../src/lib/valuation/consensus";
 import { buildValuationAssumptions } from "../src/lib/valuation/assumptions";
 import { isBdrTicker, runTickerModels } from "./lib/valuation";
@@ -81,7 +81,7 @@ app.get("/api/fundamentals/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
   if (!isB3Ticker(ticker)) return c.json({ error: "not supported" }, 404);
-  const { data, hit } = await withCache(`v1:fundamentals:${ticker}`, c.executionCtx, 3600,
+  const { data, hit } = await withCache(`v2:fundamentals:${ticker}`, c.executionCtx, 3600,
     async () => fetchFundamentalsBrapi(ticker, c.env));
   c.header("X-Cache", hit ? "HIT" : "MISS");
   return data ? c.json(data) : c.json({ error: "not found" }, 404);
@@ -93,7 +93,7 @@ app.get("/api/series/:ticker", async (c) => {
     return c.json({ error: "invalid ticker" }, 400);
   }
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
-  const series = await fetchPriceSeriesYahoo(ticker);
+  const series = await fetchPriceSeriesYahoo(c.env.DB, ticker);
   return series ? c.json(series) : c.json({ error: "not found" }, 404);
 });
 
@@ -104,42 +104,49 @@ app.get("/api/valuation/:ticker", async (c) => {
   }
   if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
   const isBdr = isBdrTicker(ticker);
-  const { data, hit } = await withCache(`v14:valuation:${ticker}`, c.executionCtx, 3600, async () => {
-    let fundamentals = isB3Ticker(ticker) ? await fetchFundamentalsBrapi(ticker, c.env) : null;
-    if (fundamentals) {
-      console.log(`[valuation] Source: brapi (${ticker})`);
-      if (fundamentals.analystTargetPrice == null) {
-        const yahoo = await fetchFundamentalsYahoo(ticker);
-        if (yahoo) {
-          fundamentals = {
-            ...fundamentals,
-            analystTargetPrice: yahoo.analystTargetPrice,
-            analystTargetLow: yahoo.analystTargetLow,
-            analystTargetHigh: yahoo.analystTargetHigh,
-          };
+  try {
+    const { data, hit } = await withCache(`v15:valuation:${ticker}`, c.executionCtx, 3600, async () => {
+      let fundamentals = isB3Ticker(ticker) ? await fetchFundamentalsBrapi(ticker, c.env) : null;
+      if (fundamentals) {
+        console.log(`[valuation] Source: brapi (${ticker})`);
+        if (fundamentals.analystTargetPrice == null) {
+          const yahoo = await fetchFundamentalsYahoo(c.env.DB, ticker);
+          if (yahoo) {
+            fundamentals = {
+              ...fundamentals,
+              analystTargetPrice: yahoo.analystTargetPrice,
+              analystTargetLow: yahoo.analystTargetLow,
+              analystTargetHigh: yahoo.analystTargetHigh,
+            };
+          }
         }
+      } else {
+        if (isB3Ticker(ticker)) console.log(`[valuation] brapi unavailable for ${ticker}, falling back to yahoo`);
+        fundamentals = await fetchFundamentalsYahoo(c.env.DB, ticker);
+        if (fundamentals) console.log(`[valuation] Source: yahoo (${isB3Ticker(ticker) ? "fallback" : "direct"}) (${ticker})`);
       }
-    } else {
-      if (isB3Ticker(ticker)) console.log(`[valuation] brapi unavailable for ${ticker}, falling back to yahoo`);
-      fundamentals = await fetchFundamentalsYahoo(ticker);
-      if (fundamentals) console.log(`[valuation] Source: yahoo (${isB3Ticker(ticker) ? "fallback" : "direct"}) (${ticker})`);
+      if (!fundamentals) return null;
+      fundamentals = {
+        ...fundamentals,
+        assumptions: buildValuationAssumptions(fundamentals),
+      };
+      const results = runTickerModels(ticker, fundamentals);
+      if (isBdr && !results.some((result) => result.status === "ok")) return null;
+      const consensus = buildConsensus(results, fundamentals.currentPrice, { sector: fundamentals.sector });
+      return { ticker, fundamentals, consensus, results };
+    });
+    c.header("X-Cache", hit ? "HIT" : "MISS");
+    return data
+      ? c.json(data)
+      : isBdr
+        ? c.json({ error: "insufficient valuation data for BDR" }, 422)
+        : c.json({ error: "not found" }, 404);
+  } catch (err) {
+    if (err instanceof YahooRateLimitedError) {
+      return c.json({ error: "yahoo_rate_limited", message: "Yahoo is rate-limiting requests. Try again in a few minutes." }, 503);
     }
-    if (!fundamentals) return null;
-    fundamentals = {
-      ...fundamentals,
-      assumptions: buildValuationAssumptions(fundamentals),
-    };
-    const results = runTickerModels(ticker, fundamentals);
-    if (isBdr && !results.some((result) => result.status === "ok")) return null;
-    const consensus = buildConsensus(results, fundamentals.currentPrice, { sector: fundamentals.sector });
-    return { ticker, fundamentals, consensus, results };
-  });
-  c.header("X-Cache", hit ? "HIT" : "MISS");
-  return data
-    ? c.json(data)
-    : isBdr
-      ? c.json({ error: "insufficient valuation data for BDR" }, 422)
-      : c.json({ error: "not found" }, 404);
+    throw err;
+  }
 });
 
 app.get("/api/watchlist", async (c) => {

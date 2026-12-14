@@ -1,3 +1,4 @@
+import type { D1Like } from "../../../../worker/lib/yahoo-crumb";
 import type { Fundamentals } from "../types";
 import { riskFreeRateForCurrency } from "../rates";
 import { applyPeerFallback } from "./peer-fallback";
@@ -39,24 +40,28 @@ async function getJson<T>(url: string, key: string): Promise<T> {
   try { return JSON.parse(text) as T; } catch { throw new Error(`brapi non-JSON: ${url} :: ${text.slice(0, 500)}`); }
 }
 
-export async function fetchBrapiFundamentals(ticker: string, key: string): Promise<Fundamentals> {
+export async function fetchBrapiFundamentals(
+  ticker: string,
+  key: string,
+  db: D1Like,
+): Promise<Fundamentals> {
   const sym = ticker.toUpperCase().replace(/\.SA$/i, "");
   const url = `${BASE}/${sym}?modules=balanceSheetHistory,incomeStatementHistory,cashflowHistory,defaultKeyStatistics,financialData,summaryProfile`;
   const data = await getJson<BrapiQuoteResponse>(url, key);
   const res = data?.results?.[0];
   if (!res || typeof res !== "object") throw new Error(`brapi: missing results[0] for ${ticker}: ${JSON.stringify(data)?.slice(0, 400)}`);
   const fundamentals = mapBrapiToFundamentals(sym, res);
-  return applyPeerFallback(fundamentals, fetchYahooPeerMetrics);
+  return applyPeerFallback(fundamentals, (tickers) => fetchYahooPeerMetrics(db, tickers));
 }
 
 export async function fetchFundamentalsBrapi(
   ticker: string,
-  env: { BRAPI_API_KEY?: string },
+  env: { BRAPI_API_KEY?: string; DB: D1Like },
 ): Promise<Fundamentals | null> {
   const key = env.BRAPI_API_KEY;
   if (!key) return null;
   try {
-    return await fetchBrapiFundamentals(ticker, key);
+    return await fetchBrapiFundamentals(ticker, key, env.DB);
   } catch {
     return null;
   }

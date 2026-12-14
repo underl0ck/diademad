@@ -15,7 +15,7 @@ const cacheStore = new Map<string, Response>();
 
 vi.mock("../../src/lib/valuation/sources/yahoo", () => ({
   fetchFundamentalsYahoo: vi.fn(async () => null),
-  fetchPriceSeriesYahoo: vi.fn(async (ticker: string) => ({
+  fetchPriceSeriesYahoo: vi.fn(async (_db: unknown, ticker: string) => ({
     ticker: ticker.toUpperCase().replace(/\.SA$/i, ""),
     points: [{ date: "2025-01-01", open: 1, high: 1, low: 1, close: 1, volume: 1 }],
     asOf: new Date().toISOString(),
