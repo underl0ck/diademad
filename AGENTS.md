@@ -56,6 +56,27 @@ a test pass.
 - The current key version is the highest `vN` in that grep. If a change would
   alter any valuation payload, bump N by 1.
 
+**When a code change makes a new decision based on fundamentals fields,
+bump the fundamentals cache layer too.**
+
+Bumping only `vN:valuation:${ticker}` is insufficient when the new
+decision is derived from fundamentals values. The `.fundamentals` and
+`.results` fields in a response can come from different snapshots — a
+stale `vN:valuation:${ticker}` entry computed against older fundamentals
+will not carry the new decision, even if the response's `.fundamentals`
+reflects fresh data.
+
+If the new decision depends on fundamentals values, bump both:
+  - `vN:valuation:${ticker}` (output shape changed)
+  - `vN:fundamentals:${ticker}` (or whichever fundamentals cache layer applies)
+
+**Case in point (FCF warning, e757c24):** bumped valuation key
+(v16→v17) but not fundamentals. USIM3's v17 valuation cache was written
+with stale fundamentals (ratio below threshold at write time), so
+cached results lacked the warning. Later reads served fresh fundamentals
+(ratio 2.69) alongside stale results (no warning). Fixed by bumping
+v17→v18.
+
 ## 7. Commit Discipline
 
 - **Verify the diff before writing the commit message.** If the message says

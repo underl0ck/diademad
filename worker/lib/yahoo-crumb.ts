@@ -1,4 +1,6 @@
 import type { D1Like, D1LikeStatement } from "./db";
+// Re-exported for src/ importers (yahoo.ts, brapi.ts). Kept as compat
+// shim after D1Like moved to ./db so those files don't churn.
 export type { D1Like, D1LikeStatement };
 
 export interface YahooCrumb {
