@@ -117,6 +117,7 @@ a test pass.
 
 ## 12. Workflow for New Tasks
 
+
 1. **Reconnaissance** — read the relevant files, list what you'll change
 2. **Plan** — output the plan before editing
 3. **Edit** — apply changes
