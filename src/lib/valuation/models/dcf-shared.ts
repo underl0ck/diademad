@@ -1,4 +1,4 @@
-import type { Fundamentals, ModelResult } from "../types";
+import type { Fundamentals, ModelAssumption, ModelResult } from "../types";
 import { median, waccFor } from "../math";
 import type { ModelMeta } from "../registry";
 import { isFinancialSector } from "../sectors";
@@ -27,6 +27,17 @@ export function runDcf(f: Fundamentals, meta: ModelMeta, config: DcfConfig): Mod
   let revenue = f.revenueTTM;
   let ebitda = f.ebitdaTTM;
   let pvExplicit = 0;
+
+  const assumptions: ModelAssumption[] = [];
+  const fcfHistory5Y = f.fcfHistory5Y;
+  if (fcfHistory5Y.length > 0) {
+    const fcf5YAvg =
+      fcfHistory5Y.reduce((a, b) => a + b, 0) / fcfHistory5Y.length;
+    if (fcf5YAvg > 0 && f.freeCashFlowTTM > 1.5 * fcf5YAvg) {
+      assumptions.push("fcf_above_5y_average");
+    }
+  }
+
   for (let t = 1; t <= config.years; t++) {
     fcf *= 1 + g1; revenue *= 1 + g1; ebitda *= 1 + g1;
     pvExplicit += fcf / Math.pow(1 + discount, t);
@@ -70,6 +81,16 @@ export function runDcf(f: Fundamentals, meta: ModelMeta, config: DcfConfig): Mod
   inputs.enterpriseValue = enterpriseValue;
   inputs.equityValue = equityValue;
 
+  let detail: string | undefined;
+  if (assumptions.includes("fcf_above_5y_average")) {
+    const fcf5YAvg =
+      f.fcfHistory5Y.reduce((a, b) => a + b, 0) / f.fcfHistory5Y.length;
+    const ratio = f.freeCashFlowTTM / fcf5YAvg;
+    detail = `FCF TTM is ${ratio.toFixed(1)}x the 5Y average — terminal growth may overstate intrinsic value.`;
+  }
+
   return { status: "ok", modelId: meta.id, modelName: meta.name, category: meta.category,
-    fairValue, confidence: meta.baseConfidence, inputs, asOf: f.asOf };
+    fairValue, confidence: meta.baseConfidence, inputs, asOf: f.asOf,
+    assumptions: assumptions.length > 0 ? assumptions : undefined,
+    detail };
 }

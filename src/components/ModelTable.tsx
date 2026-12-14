@@ -160,6 +160,11 @@ function Row({
               Payout exceeded 100%; the dividend input uses the lower of DPS and trailing EPS.
             </p>
           )}
+          {result.assumptions?.includes("fcf_above_5y_average") && result.detail && (
+            <p className="mt-2 text-xs text-amber-400/90">
+              {result.detail}
+            </p>
+          )}
           {result.sensitivity && (
             <SensitivityTable sensitivity={result.sensitivity} currency={currency} />
           )}

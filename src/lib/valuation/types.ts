@@ -25,7 +25,7 @@ export type NaReasonCategory =
   | "missing_peers"
   | "model_constraint";
 
-export type ModelAssumption = "dividend_normalized_for_sustainability" | "eps_forward_rejected";
+export type ModelAssumption = "dividend_normalized_for_sustainability" | "eps_forward_rejected" | "fcf_above_5y_average";
 export type GrowthSource = "historical" | "capped_historical" | "fallback";
 
 export interface ValuationAssumptions {
@@ -60,6 +60,7 @@ export type ModelResult =
       inputs: Record<string, number>;
       asOf: AsOf;
       assumptions?: ModelAssumption[];
+      detail?: string;
       sensitivity?: DcfSensitivity;
     }
   | {

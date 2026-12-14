@@ -1,4 +1,4 @@
-import type { DcfSensitivity, Fundamentals, ModelResult } from "../types";
+import type { DcfSensitivity, Fundamentals, ModelAssumption, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { isFinancialSector } from "../sectors";
 import { buildValuationAssumptions } from "../assumptions";
@@ -83,6 +83,16 @@ export function dcfModel(f: Fundamentals): ModelResult {
       detail: `WACC ${discount.toFixed(3)} <= terminal g ${f.longTermGrowthRate}` };
   }
 
+  const assumptions: ModelAssumption[] = [];
+  const fcfHistory5Y = f.fcfHistory5Y;
+  if (fcfHistory5Y.length > 0) {
+    const fcf5YAvg =
+      fcfHistory5Y.reduce((a, b) => a + b, 0) / fcfHistory5Y.length;
+    if (fcf5YAvg > 0 && f.freeCashFlowTTM > 1.5 * fcf5YAvg) {
+      assumptions.push("fcf_above_5y_average");
+    }
+  }
+
   const valuation = calculateDcf(
     f,
     discount,
@@ -96,10 +106,20 @@ export function dcfModel(f: Fundamentals): ModelResult {
     valuationAssumptions.initialGrowth,
   );
 
+  let detail: string | undefined;
+  if (assumptions.includes("fcf_above_5y_average")) {
+    const fcf5YAvg =
+      f.fcfHistory5Y.reduce((a, b) => a + b, 0) / f.fcfHistory5Y.length;
+    const ratio = f.freeCashFlowTTM / fcf5YAvg;
+    detail = `FCF TTM is ${ratio.toFixed(1)}x the 5Y average — terminal growth may overstate intrinsic value.`;
+  }
+
   return { status: "ok", modelId: "dcf", modelName: meta.name, category: meta.category,
     fairValue: valuation.fairValue, confidence: meta.baseConfidence, sensitivity,
     inputs: {
       fcfTTM: f.freeCashFlowTTM, wacc: discount, g1: valuation.g1, g2: f.longTermGrowthRate,
       pvExplicit: valuation.pvExplicit, pvTerminal: valuation.pvTerminal, equityValue: valuation.equityValue,
-    }, asOf: f.asOf };
+    }, asOf: f.asOf,
+    assumptions: assumptions.length > 0 ? assumptions : undefined,
+    detail };
 }
