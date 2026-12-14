@@ -10,6 +10,7 @@ import { ModelTable } from "../components/ModelTable";
 import { TechnicalPanel } from "../components/TechnicalPanel";
 import { FamilyOverview } from "../components/FamilyOverview";
 import { ModeToggle } from "../components/ModeToggle";
+import { ConsumerConsensusCard } from "../components/ConsumerConsensusCard";
 import { WatchStar } from "../components/WatchStar";
 import { useAppMode } from "../lib/app-mode";
 import { computeTechnicals } from "../lib/technical/indicators";
@@ -99,12 +100,14 @@ export default function SymbolPage() {
           <Link to="/" className="text-lg font-semibold tracking-tight hover:text-gray-300">
             diademad
           </Link>
-          <div className="flex items-center gap-3 text-xs">
+          <div className="flex items-center gap-2 text-xs">
             <WatchStar ticker={f.ticker} />
-            <span className="rounded bg-gray-800 px-2 py-1 uppercase tracking-wide text-gray-400">
+            <span className="hidden sm:inline rounded bg-gray-800 px-2 py-1 uppercase tracking-wide text-gray-400">
               {f.source}
             </span>
-            <span className="text-gray-500">{new Date(f.asOf).toLocaleString()}</span>
+            <span className="hidden sm:inline text-gray-500">
+              {new Date(f.asOf).toLocaleString()}
+            </span>
             <ModeToggle />
           </div>
         </div>
@@ -119,8 +122,8 @@ export default function SymbolPage() {
             <span className="text-gray-600">·</span>
             <span className="text-gray-500">{f.sector}</span>
           </div>
-          <h1 className="text-5xl font-semibold tracking-tight sm:text-6xl">
-            <span className="mr-2 text-2xl font-normal text-gray-400 sm:text-3xl">
+          <h1 className="font-semibold tracking-tight text-[clamp(1.5rem,5vw,3rem)]">
+            <span className="mr-2 text-[clamp(1rem,4vw,1.5rem)] font-normal text-gray-400">
               Intrinsic Fair Value:
             </span>
             {hasIntrinsic ? fmtCurrency(consensus.intrinsicFairValue, f.currency) : "N/A"}
@@ -199,7 +202,7 @@ export default function SymbolPage() {
                 </Card>
               </div>
               <div className="space-y-6">
-                <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} currency={f.currency} sector={f.sector} />
+                <ConsumerConsensusCard consensus={consensus} />
               </div>
             </>
           )}

@@ -34,7 +34,7 @@ export function FamilyOverview({
         <h2 className="text-sm font-medium">Valuation families</h2>
       </div>
       <div className="p-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {families.map((family) => {
             const value = consensus.familyMedians[family];
             return (
