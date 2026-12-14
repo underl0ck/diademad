@@ -127,3 +127,13 @@ a test pass.
 7. **Verify live** — curl the affected endpoint, confirm the fix is visible
 8. **Commit** — only after live verification
 9. **Report** — files changed, test counts, verification output, commit SHA
+
+
+## State-mutation verification
+
+When a fix involves writing to persistent state (D1, KV, cache, session):
+- "Request succeeded" is not proof. The only proof is querying the state directly.
+- Silent catches (`.catch(() => {})`) hide bugs for multiple deploy cycles.
+  If you need best-effort writes, log the error at `console.error` at minimum.
+- Before declaring complete: run a fresh request and `SELECT COUNT(*) FROM <state_table>`
+  showing ≥ 1 row. If the table is empty, the fix is not done.
