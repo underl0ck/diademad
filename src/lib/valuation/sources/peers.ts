@@ -20,6 +20,23 @@ const TECH_PEERS: Peer[] = [
   { ticker: "AVGO", sector: "Technology", pe: 37.68, evEbitda: 26.69, pb: 14.90, ps: 15.72, evRev: 16.00, evEbit: 30.93 },
 ];
 
+// Known B3 ticker → US ADR pairs. A peer set must never include the target's own ADR.
+const ADR_PAIRS: Record<string, string> = {
+  EMBJ3: "ERJ",
+  PETR3: "PBR",
+  PETR4: "PBR",
+  VALE3: "VALE",
+  ITUB4: "ITUB",
+  ABEV3: "ABEV",
+  GGBR4: "GGB",
+};
+
+function stripAdrSelfPeer(ticker: string, peers: Peer[]): Peer[] {
+  const twin = ADR_PAIRS[ticker.toUpperCase()];
+  if (!twin) return peers;
+  return peers.filter((p) => p.ticker.toUpperCase() !== twin);
+}
+
 const sets: Record<string, Peer[]> = {
   NVDA: TECH_PEERS,
   AMD: TECH_PEERS,
@@ -91,7 +108,8 @@ const sets: Record<string, Peer[]> = {
 };
 
 export function syntheticPeersFor(ticker: string): PeerMetrics[] {
-  return (sets[ticker.toUpperCase()] ?? []).map((peer) => ({
+  const peers = stripAdrSelfPeer(ticker, sets[ticker.toUpperCase()] ?? []);
+  return peers.map((peer) => ({
     ticker: peer.ticker,
     sector: peer.sector,
     peRatio: peer.pe,

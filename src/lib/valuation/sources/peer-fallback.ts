@@ -6,13 +6,30 @@ const FALLBACK_PEERS: Record<string, readonly string[]> = {
   NVDA: ["AMD", "AVGO", "INTC"],
   VALE: ["BHP", "RIO", "FCX"],
   VALE3: ["BHP", "RIO", "FCX"],
-  PETR4: ["PBR", "SHEL", "XOM"],
+  PETR4: ["SHEL", "XOM"],
   ITUB4: ["BBDC4", "BBAS3", "SANB11"],
 };
 
+// Known B3 ticker → US ADR pairs. A fallback peer set must never include the target's own ADR.
+const ADR_PAIRS: Record<string, string> = {
+  EMBJ3: "ERJ",
+  PETR3: "PBR",
+  PETR4: "PBR",
+  VALE3: "VALE",
+  ITUB4: "ITUB",
+  ABEV3: "ABEV",
+  GGBR4: "GGB",
+};
+
+function stripAdrSelfPeer(ticker: string, tickers: readonly string[]): readonly string[] {
+  const twin = ADR_PAIRS[ticker.toUpperCase()];
+  if (!twin) return tickers;
+  return tickers.filter((t) => t.toUpperCase() !== twin);
+}
+
 export function fallbackPeerTickers(ticker: string): readonly string[] {
   const normalizedTicker = ticker.toUpperCase().replace(/\.SA$/i, "");
-  return FALLBACK_PEERS[normalizedTicker] ?? [];
+  return stripAdrSelfPeer(normalizedTicker, FALLBACK_PEERS[normalizedTicker] ?? []);
 }
 
 export async function applyPeerFallback(

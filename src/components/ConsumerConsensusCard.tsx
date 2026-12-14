@@ -50,7 +50,7 @@ export function ConsumerConsensusCard({
         <h2 className="text-sm font-medium">Model confidence</h2>
       </div>
       <div className="space-y-4 p-4">
-        <dl className="grid grid-cols-3 gap-3 text-xs sm:flex sm:flex-col sm:gap-2">
+        <dl className="flex flex-col gap-2 sm:flex-row sm:gap-4 text-xs">
           <div className="flex items-baseline justify-between gap-2">
             <dt className="text-gray-500">Data Quality</dt>
             <dd className={`font-mono ${tone(consensus.dataQuality, true)}`}>

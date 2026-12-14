@@ -13,7 +13,6 @@ import { ModeToggle } from "../components/ModeToggle";
 import { ConsumerConsensusCard } from "../components/ConsumerConsensusCard";
 import { WatchStar } from "../components/WatchStar";
 import { useAppMode } from "../lib/app-mode";
-import { computeTechnicals } from "../lib/technical/indicators";
 import { fmtCurrency, fmtPct } from "../lib/format";
 
 export default function SymbolPage() {
@@ -189,7 +188,7 @@ export default function SymbolPage() {
                 </Card>
                 <Card
                   title="Valuation models"
-                  subtitle={`${consensus.applicableCount} of ${consensus.totalCount} applicable`}
+                  subtitle={`${consensus.applicableCount} of ${consensus.totalCount} intrinsic models${consensus.marketExpectations != null ? " · 1 analyst benchmark shown separately" : ""}`}
                 >
                   <ModelTable
                     results={results}
@@ -238,8 +237,6 @@ export default function SymbolPage() {
     </div>
   );
 }
-
-function Card({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
     <section className="rounded-lg border border-gray-800 bg-gray-900/50">
       <div className="flex items-baseline justify-between border-b border-gray-800 px-4 py-3">
