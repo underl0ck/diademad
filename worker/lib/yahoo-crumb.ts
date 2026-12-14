@@ -1,12 +1,5 @@
-export interface D1Like {
-  prepare(sql: string): D1LikeStatement;
-}
-
-export interface D1LikeStatement {
-  bind(...values: unknown[]): D1LikeStatement;
-  first<T = unknown>(opts?: { as?: string }): Promise<T | null>;
-  run(): Promise<unknown>;
-}
+import type { D1Like, D1LikeStatement } from "./db";
+export type { D1Like, D1LikeStatement };
 
 export interface YahooCrumb {
   crumb: string;

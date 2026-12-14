@@ -1,13 +1,4 @@
-interface D1Stmt {
-  bind(...values: unknown[]): D1Stmt;
-  first<T = unknown>(): Promise<T | null>;
-  run(): Promise<unknown>;
-  all<T = unknown>(): Promise<{ results?: T[] }>;
-}
-
-export interface D1Like {
-  prepare(sql: string): D1Stmt;
-}
+import type { D1Like, D1LikeStatement as D1Stmt } from "./db";
 
 export interface ValuationHistoryRow {
   ticker: string;
