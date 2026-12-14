@@ -718,27 +718,6 @@ describe("Ticker validation", () => {
     db = new D1Mock();
   });
 
-  it("GET /api/quote/aapl → normalized to uppercase, 404 when unavailable", async () => {
-    const { default: app } = await import("../index");
-    const env = makeEnv(db);
-
-    const res = await makeRequest(app, "http://localhost/api/quote/aapl", {}, env);
-    expect(res.status).toBe(404);
-  });
-
-  it("GET /api/quote/invalid$ticker → 400", async () => {
-    const { default: app } = await import("../index");
-    const env = makeEnv(db);
-
-    const res = await makeRequest(
-      app,
-      "http://localhost/api/quote/invalid$ticker",
-      {},
-      env,
-    );
-    expect(res.status).toBe(400);
-  });
-
   it.each([
     "GRND3AAAAAAAAAAAAAAAAAAAA",
     "RIOIGRJIRGJ",

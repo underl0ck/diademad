@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { withCache } from "./lib/cache";
-import { fetchQuoteFmp } from "./lib/fmp";
 import { fetchFundamentalsBrapi, isB3Ticker } from "../src/lib/valuation/sources/brapi";
 import { fetchFundamentalsYahoo, fetchPriceSeriesYahoo, YahooRateLimitedError } from "../src/lib/valuation/sources/yahoo";
 import { buildConsensus } from "../src/lib/valuation/consensus";
@@ -44,12 +43,11 @@ app.use("/api/series/:ticker", async (c, next) => {
 app.use("*", withSession);
 
 app.get("/api/health", (c) =>
-  c.json({ ok: true, app: "diademad", ts: new Date().toISOString(), fmpConfigured: !!c.env.FMP_API_KEY })
+  c.json({ ok: true, app: "diademad", ts: new Date().toISOString() })
 );
 
 app.route("/api/auth", authRoutes);
 
-app.use("/api/quote/*", rateLimit("API_LIMITER"));
 app.use("/api/fundamentals/*", rateLimit("API_LIMITER"));
 app.use("/api/series/*", rateLimit("API_LIMITER"));
 app.use("/api/valuation/*", rateLimit("API_LIMITER"));
@@ -72,15 +70,6 @@ const TICKER_RE = /^(?:[A-Z0-9]{1,10}|[A-Z0-9]{1,6}\.SA)$/;
 const DEPRECATED_TICKERS: Record<string, { replacement: string; note: string }> = {
   EMBR3: { replacement: "EMBJ3", note: "Embraer renamed EMBR3 to EMBJ3." },
 };
-
-app.get("/api/quote/:ticker", async (c) => {
-  const ticker = c.req.param("ticker").toUpperCase();
-  if (!TICKER_RE.test(ticker)) return c.json({ error: "invalid ticker" }, 400);
-  const { data, hit } = await withCache(`v1:quote:${ticker}`, c.executionCtx, 900,
-    async () => fetchQuoteFmp(ticker, c.env));
-  c.header("X-Cache", hit ? "HIT" : "MISS");
-  return data ? c.json(data) : c.json({ error: "not found" }, 404);
-});
 
 app.get("/api/fundamentals/:ticker", async (c) => {
   const ticker = c.req.param("ticker").toUpperCase();
