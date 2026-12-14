@@ -9,7 +9,7 @@ import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
 import { normalizeSector } from "./sector";
 import { reconcileShareCount } from "./shares";
-import { getYahooCrumb, clearYahooCrumb } from "../../../../worker/lib/yahoo-crumb";
+import { getYahooCrumb, setYahooCrumb, clearYahooCrumb } from "../../../../worker/lib/yahoo-crumb";
 
 export class YahooRateLimitedError extends Error {
   constructor(message: string) {
@@ -18,27 +18,49 @@ export class YahooRateLimitedError extends Error {
   }
 }
 
-function buildCookieJar(crumb?: string, cookie?: string): ExtendedCookieJar {
+async function buildCookieJar(crumb?: string, cookie?: string): Promise<ExtendedCookieJar> {
   const jar = new ExtendedCookieJarValue();
   if (crumb) {
-    void jar.setFromSetCookieHeaders(`crumb=${crumb}`, "http://config.yf2/");
+    await jar.setCookie(`crumb=${crumb}`, "http://config.yf2/");
   }
   if (cookie) {
-    void jar.setFromSetCookieHeaders(`cookie=${cookie}`, "https://finance.yahoo.com");
+    for (const part of cookie.split("; ")) {
+      const eq = part.indexOf("=");
+      if (eq > 0) {
+        const key = part.slice(0, eq);
+        const value = part.slice(eq + 1);
+        await jar.setCookie(`${key}=${value}`, "https://finance.yahoo.com");
+      }
+    }
   }
   return jar;
 }
 
 let yf: YahooFinanceType | null = null;
 let yfDb: D1Like | null = null;
+let yfJar: ExtendedCookieJar | null = null;
 
 async function getYf(db: D1Like): Promise<YahooFinanceType> {
   if (yf && yfDb === db) return yf;
   const stored = await getYahooCrumb(db);
-  const jar = buildCookieJar(stored?.crumb, stored?.cookie);
+  const jar = await buildCookieJar(stored?.crumb, stored?.cookie);
   yf = new YahooFinance({ suppressNotices: ["yahooSurvey"], cookieJar: jar });
   yfDb = db;
+  yfJar = jar;
   return yf;
+}
+
+function jarFromInstance(yfInstance: YahooFinanceType): ExtendedCookieJar | null {
+  return (yfInstance?._opts?.cookieJar as ExtendedCookieJar | undefined) ?? yfJar ?? null;
+}
+
+function isRetryableYahooError(msg: string): boolean {
+  return (
+    msg.includes("429") ||
+    msg.toLowerCase().includes("rate limit") ||
+    msg.toLowerCase().includes("invalid crumb") ||
+    msg.toLowerCase().includes("crumb")
+  );
 }
 
 async function withYahooRetry<T>(
@@ -47,19 +69,48 @@ async function withYahooRetry<T>(
 ): Promise<T> {
   const yfInstance = await getYf(db);
   try {
-    return await op(yfInstance);
+    const result = await op(yfInstance);
+    // Persist crumb + cookies after every successful Yahoo fetch so cold
+    // starts reuse the stored crumb instead of re-fetching (and risking 429).
+    await persistCrumb(db, jarFromInstance(yfInstance));
+    return result;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
-    const is429 = msg.includes("429") || msg.includes("rate limit");
-    if (is429) {
-      // Invalidate the cached crumb and retry once with a fresh jar.
+    if (isRetryableYahooError(msg)) {
+      // Stale/invalid crumb or rate limit — clear cached crumb and retry once with a fresh jar.
+      console.warn("[yahoo] retrying after error:", msg);
       await clearYahooCrumb(db);
       yf = null;
       yfDb = null;
+      yfJar = null;
       const fresh = await getYf(db);
-      return await op(fresh);
+      const result = await op(fresh);
+      await persistCrumb(db, jarFromInstance(fresh));
+      return result;
     }
     throw err;
+  }
+}
+
+async function persistCrumb(db: D1Like, jar: ExtendedCookieJar | null): Promise<void> {
+  console.log("[persistCrumb] entered jarNull=", jar == null);
+  if (!jar) return;
+  try {
+    const crumbCookies = await jar.getCookies("http://config.yf2/");
+    const crumb = crumbCookies.find((c) => c.key === "crumb")?.value;
+    console.log("[persistCrumb] crumbFound=", Boolean(crumb), "crumbCookies=", crumbCookies.length);
+    if (!crumb) return;
+
+    const sessionCookies = await jar.getCookies("https://finance.yahoo.com");
+    const cookie = sessionCookies
+      .map((c) => `${c.key}=${c.value}`)
+      .join("; ");
+    console.log("[persistCrumb] sessionCookies=", sessionCookies.length, "cookieLen=", cookie.length);
+
+    await setYahooCrumb(db, crumb, cookie);
+    console.log("[yahoo] persisted crumb to D1");
+  } catch (e) {
+    console.error("[yahoo] persistCrumb failed:", e);
   }
 }
 
