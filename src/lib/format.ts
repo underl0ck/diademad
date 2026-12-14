@@ -6,7 +6,14 @@ export const fmtCurrency = (v: number, currency = "USD") => {
   }).format(v);
 };
 
-export const fmtPct = (v: number, digits = 2) => `${(v * 100).toFixed(digits)}%`;
+export const fmtPct = (v: number, digits = 2, currency = "USD") => {
+  const code = currency.trim().toUpperCase();
+  return new Intl.NumberFormat(code === "BRL" ? "pt-BR" : "en-US", {
+    style: "percent",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(v);
+};
 
 export function fmtInput(v: number): string {
   if (!Number.isFinite(v)) return "—";

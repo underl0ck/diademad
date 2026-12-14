@@ -159,19 +159,21 @@ export default function SymbolPage() {
             </span>
             {hasIntrinsic && (
               <span className={upside ? "text-bull" : "text-bear"}>
-                {upside ? "Implied upside" : "Implied downside"} {fmtPct(Math.abs(consensus.varianceVsPrice), 2)}
+                {upside ? "Implied upside" : "Implied downside"} {fmtPct(Math.abs(consensus.varianceVsPrice), 2, f.currency)}
               </span>
             )}
-            <span className="text-gray-400">
-              Market expectations (analysts){" "}
-              <span className="font-mono text-gray-100">
-                {consensus.marketExpectations != null
-                  ? fmtCurrency(consensus.marketExpectations, f.currency)
-                  : "N/A"}
+            {!isPro && (
+              <span className="text-gray-400">
+                Market expectations (analysts){" "}
+                <span className="font-mono text-gray-100">
+                  {consensus.marketExpectations != null
+                    ? fmtCurrency(consensus.marketExpectations, f.currency)
+                    : "N/A"}
+                </span>
               </span>
-            </span>
+            )}
           </div>
-          {consensus.marketExpectations != null && (
+          {!isPro && consensus.marketExpectations != null && (
             <p className="mt-1 max-w-3xl text-xs text-gray-500">
               Market expectations reflect analyst consensus and may include future growth not yet in historical cash flows. This is excluded from intrinsic valuation.
             </p>
@@ -193,11 +195,11 @@ export default function SymbolPage() {
         <div className="grid gap-6 lg:grid-cols-3">
           {isPro ? (
             <>
-              <div className="space-y-6 lg:order-2">
+              <div className="min-w-0 space-y-6 lg:order-2">
                 <ConsensusCard consensus={consensus} currentPrice={f.currentPrice} currency={f.currency} sector={f.sector} />
                 <HealthScoreCard health={health} sector={f.sector} />
               </div>
-              <div className="space-y-6 lg:col-span-2 lg:order-1">
+              <div className="min-w-0 space-y-6 lg:col-span-2 lg:order-1">
                 <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
                   <PriceChart series={series} fairValue={consensus.intrinsicFairValue} fairValueHistory={series.fairValueHistory} />
                 </Card>
@@ -217,7 +219,7 @@ export default function SymbolPage() {
             </>
           ) : (
             <>
-              <div className="space-y-6 lg:col-span-2">
+              <div className="min-w-0 space-y-6 lg:col-span-2">
                 <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
                   <PriceChart series={series} fairValue={consensus.intrinsicFairValue} fairValueHistory={series.fairValueHistory} />
                 </Card>
@@ -225,7 +227,7 @@ export default function SymbolPage() {
                   <FamilyOverview consensus={consensus} currency={f.currency} />
                 </Card>
               </div>
-              <div className="space-y-6">
+              <div className="min-w-0 space-y-6">
                 <ConsumerConsensusCard consensus={consensus} currency={f.currency} />
               </div>
             </>

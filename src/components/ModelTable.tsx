@@ -106,12 +106,12 @@ function Row({
           {result.category === "cash_flow" && assumptions && (
             <dl className="mt-3 grid max-w-sm grid-cols-2 gap-x-4 gap-y-1 border-t border-gray-800 pt-2 text-[11px] text-gray-500 tabular-nums">
               <dt>WACC</dt>
-              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.wacc, 2)}</dd>
+              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.wacc, 2, currency)}</dd>
               <dt>Cost of equity</dt>
-              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.costOfEquity, 2)}</dd>
+              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.costOfEquity, 2, currency)}</dd>
               <dt>Initial growth</dt>
               <dd className="flex items-center justify-end gap-1.5 font-mono text-gray-300">
-                {fmtPct(assumptions.initialGrowth, 2)}
+                {fmtPct(assumptions.initialGrowth, 2, currency)}
                 {assumptions.growthSource === "capped_historical" && (
                   <span
                     className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[9px] text-gray-300"
@@ -130,7 +130,7 @@ function Row({
                 )}
               </dd>
               <dt>Terminal growth</dt>
-              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.terminalGrowth, 2)}</dd>
+              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.terminalGrowth, 2, currency)}</dd>
             </dl>
           )}
           {result.assumptions?.includes("dividend_normalized_for_sustainability") && (
@@ -144,7 +144,7 @@ function Row({
         </details>
       </td>
       <td className="px-2 py-2 text-right font-mono">{fmtCurrency(result.fairValue, currency)}</td>
-      <td className={`px-2 py-2 text-right font-mono ${tone}`}>{fmtPct(variance, 1)}</td>
+      <td className={`px-2 py-2 text-right font-mono ${tone}`}>{fmtPct(variance, 1, currency)}</td>
     </tr>
   );
 }

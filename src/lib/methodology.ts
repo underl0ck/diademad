@@ -1,4 +1,5 @@
 import type { Fundamentals, ModelResult, ConsensusFairValue } from "./valuation/types";
+import { fmtCurrency } from "./format";
 
 export type MethodologyTickerPayload = {
   ticker: string;
@@ -10,6 +11,6 @@ export type MethodologyTickerPayload = {
 export type MethodologyPayload = MethodologyTickerPayload[];
 
 export function fmtBrl(v: number): string {
-  return `R$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return fmtCurrency(v, "BRL");
 }
 
