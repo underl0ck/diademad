@@ -161,11 +161,18 @@ export interface PricePoint {
   volume: number | null;
 }
 
+export interface FairValueHistoryPoint {
+  date: string;
+  intrinsicFairValue: number;
+  rawFamilyAverage: number | null;
+}
+
 export interface PriceSeries {
   ticker: string;
   points: PricePoint[];
   asOf: AsOf;
   source: DataSource;
+  fairValueHistory?: FairValueHistoryPoint[];
 }
 
 export interface SubScore {

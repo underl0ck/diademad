@@ -7,6 +7,7 @@ import { fetchFundamentalsYahoo, fetchPriceSeriesYahoo, YahooRateLimitedError } 
 import { buildConsensus } from "../src/lib/valuation/consensus";
 import { buildValuationAssumptions } from "../src/lib/valuation/assumptions";
 import { isBdrTicker, runTickerModels } from "./lib/valuation";
+import { getValuationHistory, recordValuationHistory } from "./lib/valuation-history";
 import { rateLimit, maxBodySize, csrfProtection, generateCsrfToken } from "./middleware/security";
 import { withSession, requireAuth } from "./middleware/auth";
 import type { Bindings, AuthVariables } from "./lib/bindings";
@@ -116,7 +117,14 @@ app.get("/api/series/:ticker", async (c) => {
     }, 301);
   }
   const series = await fetchPriceSeriesYahoo(c.env.DB, ticker);
-  return series ? c.json(series) : c.json({ error: "not found" }, 404);
+  if (!series) return c.json({ error: "not found" }, 404);
+  let fairValueHistory: Array<{ date: string; intrinsicFairValue: number; rawFamilyAverage: number | null }> = [];
+  try {
+    fairValueHistory = await getValuationHistory(c.env.DB, ticker);
+  } catch (e) {
+    console.error("[valuation-history] read failed:", e);
+  }
+  return c.json({ ...series, fairValueHistory });
 });
 
 app.get("/api/valuation/:ticker", async (c) => {
@@ -164,6 +172,11 @@ app.get("/api/valuation/:ticker", async (c) => {
       const results = runTickerModels(ticker, fundamentals);
       if (isBdr && !results.some((result) => result.status === "ok")) return null;
       const consensus = buildConsensus(results, fundamentals.currentPrice, { sector: fundamentals.sector });
+      try {
+        await recordValuationHistory(c.env.DB, ticker, consensus, fundamentals);
+      } catch (e) {
+        console.error("[valuation-history] write failed:", e);
+      }
       return { ticker, fundamentals, consensus, results };
     });
     c.header("X-Cache", hit ? "HIT" : "MISS");

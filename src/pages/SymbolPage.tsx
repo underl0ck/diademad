@@ -199,7 +199,7 @@ export default function SymbolPage() {
               </div>
               <div className="space-y-6 lg:col-span-2 lg:order-1">
                 <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
-                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} />
+                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} fairValueHistory={series.fairValueHistory} />
                 </Card>
                 <Card
                   title="Valuation models"
@@ -219,7 +219,7 @@ export default function SymbolPage() {
             <>
               <div className="space-y-6 lg:col-span-2">
                 <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
-                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} />
+                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} fairValueHistory={series.fairValueHistory} />
                 </Card>
                 <Card title="Valuation families" subtitle="Equal-weighted family medians">
                   <FamilyOverview consensus={consensus} currency={f.currency} />
