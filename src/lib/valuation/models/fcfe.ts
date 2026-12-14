@@ -27,7 +27,7 @@ export function fcfeModel(f: Fundamentals): ModelResult {
       detail: `r ${r.toFixed(4)} <= g ${f.longTermGrowthRate}` };
   }
 
-  const g1 = Math.min(0.10, f.epsGrowth5Y);
+  const g1 = Math.min(0.10, f.revenueGrowth5Y);
   let pv = 0;
   let flow = fcfe;
   for (let t = 1; t <= 5; t++) {

@@ -105,32 +105,54 @@ function Row({
           </dl>
           {result.category === "cash_flow" && assumptions && (
             <dl className="mt-3 grid max-w-sm grid-cols-2 gap-x-4 gap-y-1 border-t border-gray-800 pt-2 text-[11px] text-gray-500 tabular-nums">
-              <dt>WACC</dt>
-              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.wacc, 2, currency)}</dd>
-              <dt>Cost of equity</dt>
-              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.costOfEquity, 2, currency)}</dd>
-              <dt>Initial growth</dt>
-              <dd className="flex items-center justify-end gap-1.5 font-mono text-gray-300">
-                {fmtPct(assumptions.initialGrowth, 2, currency)}
-                {assumptions.growthSource === "capped_historical" && (
-                  <span
-                    className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[9px] text-gray-300"
-                    title="Initial growth was capped from historical rates to a maximum of 10% for long-term sustainability."
-                  >
-                    capped
-                  </span>
-                )}
-                {assumptions.growthSource === "fallback" && (
-                  <span
-                    className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[9px] text-gray-300"
-                    title="Historical growth was unavailable; an estimated fallback growth assumption is used."
-                  >
-                    estimated
-                  </span>
-                )}
-              </dd>
-              <dt>Terminal growth</dt>
-              <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.terminalGrowth, 2, currency)}</dd>
+              {typeof result.inputs.wacc === "number" && (
+                <>
+                  <dt>WACC</dt>
+                  <dd className="text-right font-mono text-gray-300">{fmtPct(result.inputs.wacc, 2, currency)}</dd>
+                </>
+              )}
+              {typeof result.inputs.r === "number" && (
+                <>
+                  <dt>Cost of equity (r)</dt>
+                  <dd className="text-right font-mono text-gray-300">{fmtPct(result.inputs.r, 2, currency)}</dd>
+                </>
+              )}
+              {typeof result.inputs.wacc !== "number" && typeof result.inputs.r !== "number" && (
+                <>
+                  <dt>Cost of equity</dt>
+                  <dd className="text-right font-mono text-gray-300">{fmtPct(assumptions.costOfEquity, 2, currency)}</dd>
+                </>
+              )}
+              {typeof result.inputs.g1 === "number" && (
+                <>
+                  <dt>Initial growth (g1)</dt>
+                  <dd className="flex items-center justify-end gap-1.5 font-mono text-gray-300">
+                    {fmtPct(result.inputs.g1, 2, currency)}
+                    {assumptions.growthSource === "capped_historical" && (
+                      <span
+                        className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[9px] text-gray-300"
+                        title="Initial growth was capped from historical rates to a maximum of 10% for long-term sustainability."
+                      >
+                        capped
+                      </span>
+                    )}
+                    {assumptions.growthSource === "fallback" && (
+                      <span
+                        className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[9px] text-gray-300"
+                        title="Historical growth was unavailable; an estimated fallback growth assumption is used."
+                      >
+                        estimated
+                      </span>
+                    )}
+                  </dd>
+                </>
+              )}
+              {typeof result.inputs.g2 === "number" && (
+                <>
+                  <dt>Terminal growth (g2)</dt>
+                  <dd className="text-right font-mono text-gray-300">{fmtPct(result.inputs.g2, 2, currency)}</dd>
+                </>
+              )}
             </dl>
           )}
           {result.assumptions?.includes("dividend_normalized_for_sustainability") && (
