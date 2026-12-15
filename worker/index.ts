@@ -84,7 +84,7 @@ app.get("/api/fundamentals/:ticker", async (c) => {
     }, 301);
   }
   if (!isB3Ticker(ticker)) return c.json({ error: "not supported" }, 404);
-  const { data, hit } = await withCache(`v3:fundamentals:${ticker}`, c.executionCtx, 3600,
+  const { data, hit } = await withCache(`v4:fundamentals:${ticker}`, c.executionCtx, 3600,
     async () => fetchFundamentalsBrapi(ticker, c.env));
   c.header("X-Cache", hit ? "HIT" : "MISS");
   return data ? c.json(data) : c.json({ error: "not found" }, 404);
@@ -133,7 +133,7 @@ app.get("/api/valuation/:ticker", async (c) => {
   }
   const isBdr = isBdrTicker(ticker);
   try {
-    const { data, hit } = await withCache(`v20:valuation:${ticker}`, c.executionCtx, 3600, async () => {
+    const { data, hit } = await withCache(`v21:valuation:${ticker}`, c.executionCtx, 3600, async () => {
       let fundamentals = isB3Ticker(ticker) ? await fetchFundamentalsBrapi(ticker, c.env) : null;
       if (fundamentals) {
         console.log(`[valuation] Source: brapi (${ticker})`);

@@ -6,6 +6,19 @@ import { isFinancialSector } from "../sectors";
 export type TerminalMethod = "growth" | "revenue" | "ebitda";
 export interface DcfConfig { years: 5 | 10; terminalMethod: TerminalMethod; }
 
+export function hasSustainedFcfGrowth(history: number[]): boolean {
+  let streak = 0;
+  for (let i = 1; i < history.length; i++) {
+    if (history[i] > history[i - 1]) {
+      streak += 1;
+      if (streak >= 3) return true;
+    } else {
+      streak = 0;
+    }
+  }
+  return false;
+}
+
 export function runDcf(f: Fundamentals, meta: ModelMeta, config: DcfConfig): ModelResult {
   if (isFinancialSector(f.sector)) {
     return { status: "n/a", modelId: meta.id, modelName: meta.name, category: meta.category,
@@ -33,7 +46,7 @@ export function runDcf(f: Fundamentals, meta: ModelMeta, config: DcfConfig): Mod
   if (fcfHistory5Y.length > 0) {
     const fcf5YAvg =
       fcfHistory5Y.reduce((a, b) => a + b, 0) / fcfHistory5Y.length;
-    if (fcf5YAvg > 0 && f.freeCashFlowTTM > 1.5 * fcf5YAvg) {
+    if (fcf5YAvg > 0 && f.freeCashFlowTTM > 1.5 * fcf5YAvg && !hasSustainedFcfGrowth(fcfHistory5Y)) {
       assumptions.push("fcf_above_5y_average");
     }
   }

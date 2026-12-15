@@ -2,6 +2,7 @@ import type { DcfSensitivity, Fundamentals, ModelAssumption, ModelResult } from 
 import { MODELS } from "../registry";
 import { isFinancialSector } from "../sectors";
 import { buildValuationAssumptions } from "../assumptions";
+import { hasSustainedFcfGrowth } from "./dcf-shared";
 
 function calculateDcf(
   f: Fundamentals,
@@ -88,7 +89,7 @@ export function dcfModel(f: Fundamentals): ModelResult {
   if (fcfHistory5Y.length > 0) {
     const fcf5YAvg =
       fcfHistory5Y.reduce((a, b) => a + b, 0) / fcfHistory5Y.length;
-    if (fcf5YAvg > 0 && f.freeCashFlowTTM > 1.5 * fcf5YAvg) {
+    if (fcf5YAvg > 0 && f.freeCashFlowTTM > 1.5 * fcf5YAvg && !hasSustainedFcfGrowth(fcfHistory5Y)) {
       assumptions.push("fcf_above_5y_average");
     }
   }
