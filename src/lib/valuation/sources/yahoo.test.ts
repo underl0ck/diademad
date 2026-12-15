@@ -347,3 +347,21 @@ describe("mapYahooToFundamentals analyst target fallback", () => {
     expect(fundamentals?.analystTargetHigh).toBeNull();
   });
 });
+
+describe("mapYahooToFundamentals net income", () => {
+  it("uses trailing-twelve-month net income from defaultKeyStatistics when present", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "NVDA",
+      summary({ netIncomeToCommon: 300 }),
+      annual,
+    );
+
+    expect(fundamentals?.netIncomeTTM).toBe(300);
+  });
+
+  it("falls back to the latest annual net income when netIncomeToCommon is absent", () => {
+    const fundamentals = mapYahooToFundamentals("NVDA", summary({}), annual);
+
+    expect(fundamentals?.netIncomeTTM).toBe(100);
+  });
+});

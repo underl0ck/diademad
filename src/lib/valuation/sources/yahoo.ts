@@ -428,7 +428,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     const shareReconciliation = reconcileShareCount(currentPrice, reportedSharesOutstanding, marketCap);
     const sharesOutstanding = shareReconciliation.sharesOutstanding;
 
-    const netIncomeTTM = latest.netIncome;
+    const netIncomeTTM = num(dks.netIncomeToCommon) ?? latest.netIncome;
     const epsTTM = num(dks.trailingEps) ?? (sharesOutstanding > 0 ? netIncomeTTM / sharesOutstanding : null);
     if (epsTTM == null || !Number.isFinite(epsTTM)) return null;
 
