@@ -334,4 +334,16 @@ describe("mapYahooToFundamentals analyst target fallback", () => {
 
     expect(fundamentals?.analystTargetPrice).toBe(12);
   });
+
+  it("returns null when no live analyst target is available (no synthetic fallback)", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "GRND3",
+      summary({}, "Consumer Cyclical", { financialData: {} }),
+      annual,
+    );
+
+    expect(fundamentals?.analystTargetPrice).toBeNull();
+    expect(fundamentals?.analystTargetLow).toBeNull();
+    expect(fundamentals?.analystTargetHigh).toBeNull();
+  });
 });

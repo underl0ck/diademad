@@ -110,15 +110,12 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
     ? epsTTM * (1 + Math.max(0, epsGrowth5Y))
     : (rawEpsForward && rawEpsForward > 0 && rawEpsForward >= (epsTTM * 0.5)) ? rawEpsForward : epsTTM;
 
-  // TODO: replace synthetic targets with live consensus source.
-  const syntheticAnalystTargets: Record<string, number> = { ITSA4: 16.51, EMBJ3: 131.47, GRND3: 6.22 };
   const targetHigh = numOrNull(res.targetHighPrice ?? dks.targetHighPrice ?? fd.targetHighPrice);
   const targetLow = numOrNull(res.targetLowPrice ?? dks.targetLowPrice ?? fd.targetLowPrice);
   const analystTargetPrice =
     numOrNull(res.targetMeanPrice ?? dks.targetMeanPrice ?? fd.targetMeanPrice) ??
     numOrNull(res.targetMedianPrice ?? dks.targetMedianPrice ?? fd.targetMedianPrice) ??
     (targetHigh != null && targetLow != null ? (targetHigh + targetLow) / 2 : null) ??
-    syntheticAnalystTargets[ticker] ??
     null;
 
   let sector = typeof res.sector === "string" && res.sector.length > 0 ? res.sector

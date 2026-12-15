@@ -469,15 +469,12 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       ?? (lastDividendValue != null && lastDividendValue > 0 ? lastDividendValue : 0);
     const epsForward = num(dks.forwardEps) ?? (epsTTM * (1 + epsGrowth5Y));
 
-    // TODO: replace synthetic targets with live consensus source.
-    const syntheticAnalystTargets: Record<string, number> = { ITSA4: 16.51, EMBJ3: 131.47, GRND3: 6.22 };
     const targetHigh = num(fd.targetHighPrice);
     const targetLow = num(fd.targetLowPrice);
     const analystTargetPrice =
       num(fd.targetMeanPrice) ??
       num(fd.targetMedianPrice) ??
       (targetHigh != null && targetLow != null ? (targetHigh + targetLow) / 2 : null) ??
-      syntheticAnalystTargets[ticker] ??
       null;
 
     let sector = str(profile.sector) ?? str(price.sector);
