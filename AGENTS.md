@@ -62,7 +62,7 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
 - Consensus: 6 families medianed, equal-weighted across non-null families (not all-model average). Intrinsic value clamped to `[0.2×,5×]` of price.
 - Peer lists must resolve on Yahoo; verify each peer via `curl .../api/fundamentals/<PEER>` before committing peer-list changes (unresolvable peers distort family median).
 - BDR tickers (`isBdrTicker`) use a restricted model set in `worker/lib/valuation.ts` (PE/PB/analyst consensus only); B3 uses full model set.
-- D1 tables: `yahoo_crumb`, `valuation_history`, `users`, `sessions`, `watchlist` (migrations 0001-0006). State-mutation fixes: "request succeeded" is not proof—query state (`SELECT COUNT(*)...`) after a fresh request; never hide write failures in silent catches (log `console.error` at minimum).
+- D1 tables: `yahoo_crumb`, `yahoo_cooldown`, `valuation_history`, `users`, `sessions`, `watchlist` (migrations 0001-0007). State-mutation fixes: "request succeeded" is not proof—query state (`SELECT COUNT(*)...`) after a fresh request; never hide write failures in silent catches (log `console.error` at minimum).
 
 ## Parallel work / workflow
 - Do NOT run parallel agents on overlapping files; collision hotspots: `src/pages/SymbolPage.tsx`, `src/lib/valuation/consensus.ts`, `worker/index.ts`. If parallel, split by folder ownership (`src/components`, `src/lib`, `worker`) with no shared files; then `git diff --stat` and inspect.

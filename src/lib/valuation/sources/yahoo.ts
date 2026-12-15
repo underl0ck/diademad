@@ -9,7 +9,14 @@ import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
 import { normalizeSector, resolveSectorFromIndustry } from "./sector";
 import { reconcileShareCount } from "./shares";
-import { getYahooCrumb, setYahooCrumb, clearYahooCrumb } from "../../../../worker/lib/yahoo-crumb";
+import {
+  getYahooCrumb,
+  setYahooCrumb,
+  clearYahooCrumb,
+  getYahooCooldown,
+  setYahooCooldown,
+  clearYahooCooldown,
+} from "../../../../worker/lib/yahoo-crumb";
 
 export class YahooRateLimitedError extends Error {
   constructor(message: string) {
@@ -17,6 +24,8 @@ export class YahooRateLimitedError extends Error {
     this.name = "YahooRateLimitedError";
   }
 }
+
+export const YAHOO_COOLDOWN_MS = 60_000;
 
 async function buildCookieJar(crumb?: string, cookie?: string): Promise<ExtendedCookieJar> {
   const jar = new ExtendedCookieJarValue();
@@ -67,18 +76,33 @@ async function withYahooRetry<T>(
   db: D1Like,
   op: (yf: YahooFinanceType) => Promise<T>,
 ): Promise<T> {
-  const yfInstance = await getYf(db);
   try {
+    const cooldownUntil = await getYahooCooldown(db);
+    if (cooldownUntil != null && cooldownUntil > Date.now()) {
+      throw new YahooRateLimitedError(
+        `Yahoo is cooling down until ${new Date(cooldownUntil).toISOString()}`,
+      );
+    }
+  } catch (err) {
+    if (err instanceof YahooRateLimitedError) throw err;
+    console.warn("[yahoo] failed to read cooldown state:", err instanceof Error ? err.message : String(err));
+  }
+
+  let yfInstance: YahooFinanceType;
+  try {
+    yfInstance = await getYf(db);
     const result = await op(yfInstance);
     // Persist crumb + cookies after every successful Yahoo fetch so cold
     // starts reuse the stored crumb instead of re-fetching (and risking 429).
     await persistCrumb(db, jarFromInstance(yfInstance));
+    await clearCooldownBestEffort(db);
     return result;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     if (isRateLimitError(msg)) {
       // Rate-limited: retrying would only increase the request rate. Fail fast
       // so the route can return a 503 instead of hammering Yahoo again.
+      await enterCooldownBestEffort(db, msg);
       throw new YahooRateLimitedError(msg);
     }
     if (isRetryableYahooError(msg)) {
@@ -92,14 +116,38 @@ async function withYahooRetry<T>(
       try {
         const result = await op(fresh);
         await persistCrumb(db, jarFromInstance(fresh));
+        await clearCooldownBestEffort(db);
         return result;
       } catch (retryErr) {
         const retryMsg = retryErr instanceof Error ? retryErr.message : String(retryErr);
-        if (isRateLimitError(retryMsg)) throw new YahooRateLimitedError(retryMsg);
+        if (isRateLimitError(retryMsg)) {
+          await enterCooldownBestEffort(db, retryMsg);
+          throw new YahooRateLimitedError(retryMsg);
+        }
         throw retryErr;
       }
     }
     throw err;
+  }
+}
+
+async function enterCooldownBestEffort(db: D1Like, sourceError: string): Promise<void> {
+  const cooldownUntil = Date.now() + YAHOO_COOLDOWN_MS;
+  console.warn(
+    `[yahoo] crumb rate-limited - entering 60s cooldown until ${new Date(cooldownUntil).toISOString()}: ${sourceError}`,
+  );
+  try {
+    await setYahooCooldown(db, cooldownUntil);
+  } catch (err) {
+    console.error("[yahoo] failed to persist cooldown state:", err);
+  }
+}
+
+async function clearCooldownBestEffort(db: D1Like): Promise<void> {
+  try {
+    await clearYahooCooldown(db);
+  } catch (err) {
+    console.error("[yahoo] failed to clear cooldown state:", err);
   }
 }
 

@@ -33,3 +33,24 @@ export async function setYahooCrumb(db: D1Like, crumb: string, cookie: string): 
 export async function clearYahooCrumb(db: D1Like): Promise<void> {
   await db.prepare("DELETE FROM yahoo_crumb WHERE id = 1").run();
 }
+
+export async function getYahooCooldown(db: D1Like): Promise<number | null> {
+  const row = await db
+    .prepare("SELECT cooldown_until FROM yahoo_cooldown WHERE id = 1")
+    .first<{ cooldown_until: number }>();
+  return row ? row.cooldown_until : null;
+}
+
+export async function setYahooCooldown(db: D1Like, cooldownUntil: number): Promise<void> {
+  await db
+    .prepare(
+      "INSERT INTO yahoo_cooldown (id, cooldown_until) VALUES (1, ?) " +
+        "ON CONFLICT(id) DO UPDATE SET cooldown_until=excluded.cooldown_until"
+    )
+    .bind(cooldownUntil)
+    .run();
+}
+
+export async function clearYahooCooldown(db: D1Like): Promise<void> {
+  await db.prepare("DELETE FROM yahoo_cooldown WHERE id = 1").run();
+}
