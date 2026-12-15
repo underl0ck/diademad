@@ -3,6 +3,7 @@ import { NA_REASON_CATEGORY_LABELS } from "../lib/valuation/model-status";
 import { MODELS } from "../lib/valuation/registry";
 import { isBankSector, isHoldingCompanySector } from "../lib/valuation/sectors";
 import { fmtCurrency, fmtPct } from "../lib/format";
+import { dataQualityTooltip, modelAgreementTooltip } from "./consensusTooltips";
 
 const FAMILY_ORDER: ModelCategory[] = [
   "cash_flow",
@@ -121,11 +122,13 @@ export function ConsensusCard({
             label="Data Quality"
             value={consensus.dataQuality}
             valueClassName={tone(consensus.dataQuality, true)}
+            title={dataQualityTooltip(consensus.dataQuality)}
           />
           <Field
             label="Model Agreement"
             value={consensus.modelAgreement}
             valueClassName={tone(consensus.modelAgreement, true)}
+            title={modelAgreementTooltip(consensus.modelAgreement)}
           />
           <Field
             label="Valuation Uncertainty"

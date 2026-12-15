@@ -2,6 +2,7 @@ import type { ConsensusFairValue } from "../lib/valuation/types";
 import { NA_REASON_CATEGORY_LABELS } from "../lib/valuation/model-status";
 import { MODELS } from "../lib/valuation/registry";
 import { fmtCurrency } from "../lib/format";
+import { dataQualityTooltip, modelAgreementTooltip } from "./consensusTooltips";
 
 function tone(label: "High" | "Medium" | "Low", higherIsBetter: boolean): string {
   if (label === "Medium") return "text-gray-200";
@@ -56,13 +57,19 @@ export function ConsumerConsensusCard({
         <dl className="flex flex-col gap-2 sm:flex-row sm:gap-4 text-xs">
           <div className="flex items-baseline justify-between gap-2">
             <dt className="text-gray-500">Data Quality</dt>
-            <dd className={`font-mono ${tone(consensus.dataQuality, true)}`}>
+            <dd
+              className={`font-mono ${tone(consensus.dataQuality, true)}`}
+              title={dataQualityTooltip(consensus.dataQuality)}
+            >
               {consensus.dataQuality}
             </dd>
           </div>
           <div className="flex items-baseline justify-between gap-2">
             <dt className="text-gray-500">Model Agreement</dt>
-            <dd className={`font-mono ${tone(consensus.modelAgreement, true)}`}>
+            <dd
+              className={`font-mono ${tone(consensus.modelAgreement, true)}`}
+              title={modelAgreementTooltip(consensus.modelAgreement)}
+            >
               {consensus.modelAgreement}
             </dd>
           </div>
