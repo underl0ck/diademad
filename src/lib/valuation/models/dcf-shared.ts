@@ -6,6 +6,21 @@ import { isFinancialSector } from "../sectors";
 export type TerminalMethod = "growth" | "revenue" | "ebitda";
 export interface DcfConfig { years: 5 | 10; terminalMethod: TerminalMethod; }
 
+export function fcfGrowthStreak(history: number[]): number {
+  if (history.length === 0 || !history.every((v) => v > 0)) return 0;
+  let best = 0;
+  let current = 0;
+  for (let i = 1; i < history.length; i++) {
+    if (history[i] > history[i - 1]) {
+      current += 1;
+      if (current > best) best = current;
+    } else {
+      current = 0;
+    }
+  }
+  return best;
+}
+
 export function runDcf(f: Fundamentals, meta: ModelMeta, config: DcfConfig): ModelResult {
   if (isFinancialSector(f.sector)) {
     return { status: "n/a", modelId: meta.id, modelName: meta.name, category: meta.category,
@@ -34,7 +49,11 @@ export function runDcf(f: Fundamentals, meta: ModelMeta, config: DcfConfig): Mod
     const fcf5YAvg =
       fcfHistory5Y.reduce((a, b) => a + b, 0) / fcfHistory5Y.length;
     if (fcf5YAvg > 0 && f.freeCashFlowTTM > 1.5 * fcf5YAvg) {
-      assumptions.push("fcf_above_5y_average");
+      if (fcfGrowthStreak(fcfHistory5Y) >= 3) {
+        assumptions.push("fcf_growth_trend");
+      } else {
+        assumptions.push("fcf_above_5y_average");
+      }
     }
   }
 
@@ -82,7 +101,10 @@ export function runDcf(f: Fundamentals, meta: ModelMeta, config: DcfConfig): Mod
   inputs.equityValue = equityValue;
 
   let detail: string | undefined;
-  if (assumptions.includes("fcf_above_5y_average")) {
+  if (assumptions.includes("fcf_growth_trend")) {
+    const streak = fcfGrowthStreak(f.fcfHistory5Y);
+    detail = `FCF has grown ${streak} consecutive years — terminal growth may understate intrinsic value.`;
+  } else if (assumptions.includes("fcf_above_5y_average")) {
     const fcf5YAvg =
       f.fcfHistory5Y.reduce((a, b) => a + b, 0) / f.fcfHistory5Y.length;
     const ratio = f.freeCashFlowTTM / fcf5YAvg;

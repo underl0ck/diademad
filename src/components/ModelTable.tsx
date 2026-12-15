@@ -102,6 +102,14 @@ function Row({
                   FCF
                 </span>
               )}
+              {result.assumptions?.includes("fcf_growth_trend") && (
+                <span
+                  className="rounded bg-sky-950/40 px-1.5 py-0.5 font-sans text-[9px] text-sky-300"
+                  title="FCF has grown consistently for 3+ consecutive years — terminal growth may understate intrinsic value."
+                >
+                  FCF▲
+                </span>
+              )}
               {result.assumptions?.includes("dividend_normalized_for_sustainability") && (
                 <span
                   className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[9px] text-amber-400/90"
@@ -196,6 +204,11 @@ function Row({
           )}
           {result.assumptions?.includes("fcf_above_5y_average") && result.detail && (
             <p className="mt-2 text-xs text-amber-400/90">
+              {result.detail}
+            </p>
+          )}
+          {result.assumptions?.includes("fcf_growth_trend") && result.detail && (
+            <p className="mt-2 text-xs text-sky-300">
               {result.detail}
             </p>
           )}

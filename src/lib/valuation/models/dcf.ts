@@ -2,6 +2,7 @@ import type { DcfSensitivity, Fundamentals, ModelAssumption, ModelResult } from 
 import { MODELS } from "../registry";
 import { isFinancialSector } from "../sectors";
 import { buildValuationAssumptions } from "../assumptions";
+import { fcfGrowthStreak } from "./dcf-shared";
 
 function calculateDcf(
   f: Fundamentals,
@@ -89,7 +90,11 @@ export function dcfModel(f: Fundamentals): ModelResult {
     const fcf5YAvg =
       fcfHistory5Y.reduce((a, b) => a + b, 0) / fcfHistory5Y.length;
     if (fcf5YAvg > 0 && f.freeCashFlowTTM > 1.5 * fcf5YAvg) {
-      assumptions.push("fcf_above_5y_average");
+      if (fcfGrowthStreak(fcfHistory5Y) >= 3) {
+        assumptions.push("fcf_growth_trend");
+      } else {
+        assumptions.push("fcf_above_5y_average");
+      }
     }
   }
 
@@ -107,7 +112,10 @@ export function dcfModel(f: Fundamentals): ModelResult {
   );
 
   let detail: string | undefined;
-  if (assumptions.includes("fcf_above_5y_average")) {
+  if (assumptions.includes("fcf_growth_trend")) {
+    const streak = fcfGrowthStreak(f.fcfHistory5Y);
+    detail = `FCF has grown ${streak} consecutive years — terminal growth may understate intrinsic value.`;
+  } else if (assumptions.includes("fcf_above_5y_average")) {
     const fcf5YAvg =
       f.fcfHistory5Y.reduce((a, b) => a + b, 0) / f.fcfHistory5Y.length;
     const ratio = f.freeCashFlowTTM / fcf5YAvg;
