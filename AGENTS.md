@@ -7,6 +7,9 @@
 ## Commands (verified)
 - Install: `pnpm install`
 - Fresh local DB (required before local dev): `pnpm exec wrangler d1 migrations apply diademad-db --local`
+- Apply committed D1 migrations to production before or during an authorized ship: `pnpm exec wrangler d1 migrations apply diademad-db --remote`
+- When a change includes a migration, verify it exists in both environments. Locally use `pnpm exec wrangler d1 execute diademad-db --local --command="SELECT name FROM sqlite_master WHERE type='table' AND name='<table>';"`
+- After ship, verify the production table with `pnpm exec wrangler d1 execute diademad-db --remote --command="SELECT name FROM sqlite_master WHERE type='table' AND name='<table>';"`
 - Dev: `setsid pnpm dev --host 127.0.0.1 > /tmp/vite.log 2>&1 < /dev/null &` then read port: `grep -oE "Local:.*http://127\.0\.0\.1:[0-9]+" /tmp/vite.log | grep -oE "[0-9]+$"` (5173 may shift).
 - Build (includes typecheck): `pnpm build` (`tsc -b && vite build`)
 - Lint: `pnpm lint`
@@ -23,7 +26,7 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
 - External data adapters (single source of truth): `src/lib/valuation/sources/` (brapi/yahoo/peers/shares/sector). Do not duplicate fetch/mapping logic.
 - Worker/API: `worker/index.ts` (Hono routes, cache keys, rate limits, D1 wiring). Worker helpers: `worker/lib/*`. Auth/security: `worker/middleware/*`, `worker/auth.ts`.
 - `worker/lib/*` is intentionally imported by `src/lib/valuation/sources/*` (e.g. `D1Like`, Yahoo crumb helpers). Do not break cross-boundary imports; check with `grep -rn "from.*worker/lib" src/`.
-- D1 schema/migrations: `migrations/` (0001-0006). Wrangler config/bindings/rate limits: `wrangler.jsonc`. Env template: `.dev.vars.example` (never commit `.dev.vars`).
+- D1 schema/migrations: `migrations/` (0001-0007). Wrangler config/bindings/rate limits: `wrangler.jsonc`. Env template: `.dev.vars.example` (never commit `.dev.vars`).
 
 ## Core discipline
 - **No fake data / no silent failures.** Missing values -> `null` (never `0`/fabricated). `NaN`/undefined critical fields -> `null` or throw, never default `0`. Every model is `status:"ok"` with value or `status:"n/a"` with reason (never silently dropped). No fallback that fabricates external data; if unavailable return `null` (UI renders N/A). Hardcoded fallbacks only if explicitly labeled in UI.
@@ -58,11 +61,12 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
 ## Project-specific facts (do not re-discover)
 - B3 share classes (ITUB4/PETR4/VALE3 ON/PN): `marketCap/price` reconciliation triggers when diverged >5% (`dataWarnings: ["share_count_reconciled"]`).
 - ADR pairs never peers: PETR4↔PBR, VALE3↔VALE, ITUB4↔ITUB, EMBJ3↔ERJ, ABEV3↔ABEV, GGBR4↔GGB (self-referential peers stripped by `stripAdrSelfPeer`).
+- ADR tickers (BABA, TSM, and others) can have `epsTTM` vs. net-income-per-share divergence because Yahoo's `trailingEps` is USD per ADR while `netIncomeTTM`/`sharesOutstanding` may use the issuer's reporting currency and/or ordinary-share count. The `eps_ttm_divergent` warning is correct disclosure and must not be disabled to hide the mismatch. Until the upstream unit mismatch is fixed, `residual_income` and `fcfe` fair values for affected ADRs may not be USD-comparable to the rest of the model table. Backlog: investigate ADR unit normalization to trading currency or exclude affected tickers from currency-inconsistent models.
 - `intrinsicFairValue` excludes `market` (analyst) family; `marketExpectations` shown separately, never blended. DCF initial growth capped at 10% (`growthSource:"capped_historical"`).
 - Consensus: 6 families medianed, equal-weighted across non-null families (not all-model average). Intrinsic value clamped to `[0.2×,5×]` of price.
 - Peer lists must resolve on Yahoo; verify each peer via `curl .../api/fundamentals/<PEER>` before committing peer-list changes (unresolvable peers distort family median).
 - BDR tickers (`isBdrTicker`) use a restricted model set in `worker/lib/valuation.ts` (PE/PB/analyst consensus only); B3 uses full model set.
-- D1 tables: `yahoo_crumb`, `yahoo_cooldown`, `valuation_history`, `users`, `sessions`, `watchlist` (migrations 0001-0007). State-mutation fixes: "request succeeded" is not proof—query state (`SELECT COUNT(*)...`) after a fresh request; never hide write failures in silent catches (log `console.error` at minimum).
+- D1 tables: `yahoo_crumb`, `yahoo_cooldown`, `valuation_history`, `users`, `sessions`, `watchlist` (migrations 0001-0007). A committed migration is not applied automatically: apply it locally for development and remotely for production. For migration changes, verify the table in local D1 and again in remote D1 after ship; otherwise code using it may fail with `no such table`. State-mutation fixes: "request succeeded" is not proof—query state (`SELECT COUNT(*)...`) after a fresh request; never hide write failures in silent catches (log `console.error` at minimum).
 
 ## Parallel work / workflow
 - Do NOT run parallel agents on overlapping files; collision hotspots: `src/pages/SymbolPage.tsx`, `src/lib/valuation/consensus.ts`, `worker/index.ts`. If parallel, split by folder ownership (`src/components`, `src/lib`, `worker`) with no shared files; then `git diff --stat` and inspect.
