@@ -39,6 +39,22 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
 - After deploy, verify live payload (wrangler exit code is not proof). `curl -i` and read `X-Cache`: `HIT`+old = cache key not bumped; `MISS`+old = wrong code/key not deployed; `HIT`+correct = ok. Never claim deploy complete while verifying stale data.
 - Rate limits (wrangler bindings): `API_LIMITER` 60/60s, `HEAVY_LIMITER` 10/60s (watchlist). Avoid >60 req/min during verification (spurious 429s).
 
+## Dependency overrides (pnpm)
+- pnpm v12.18+ ignores `pnpm.overrides` in `package.json` (silently — the `pnpm` field is no longer read). The overrides block must live in `pnpm-workspace.yaml`:
+  ```yaml
+  overrides:
+    cross-spawn: "^7.1.1"
+    ws: "^8.23.0"
+    katex: "^0.19.1"
+  ```
+- When adding a dependency override:
+  1. Put the block in `pnpm-workspace.yaml` (NOT `package.json`).
+  2. Run `pnpm install` to regenerate the lockfile.
+  3. Verify with `pnpm why <pkg>` that the override took effect (a single resolved version).
+  4. Run `pnpm audit` before and after — expect findings to decrease.
+  5. If the override is a major bump relative to the current version, TEST the affected package before committing (e.g. katex 0.16 → 0.19 changed the render API — verify the methodology page still renders).
+  6. Defer overrides that would need more than major-bump testing — log them as backlog (minimatch 10→11 was deferred this way).
+
 ## Project-specific facts (do not re-discover)
 - B3 share classes (ITUB4/PETR4/VALE3 ON/PN): `marketCap/price` reconciliation triggers when diverged >5% (`dataWarnings: ["share_count_reconciled"]`).
 - ADR pairs never peers: PETR4↔PBR, VALE3↔VALE, ITUB4↔ITUB, EMBJ3↔ERJ, ABEV3↔ABEV, GGBR4↔GGB (self-referential peers stripped by `stripAdrSelfPeer`).
