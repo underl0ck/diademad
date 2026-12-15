@@ -11,8 +11,8 @@ export function ModeToggle() {
           onClick={() => setMode("consumer")}
           className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors ${
             mode === "consumer"
-              ? "bg-gray-800 text-gray-100"
-              : "text-gray-400 hover:text-gray-200"
+              ? "bg-gray-700 font-semibold text-white"
+              : "text-gray-500 hover:text-gray-300"
           }`}
         >
           {mode === "consumer" ? "Consumer" : "Consumer"}
@@ -21,8 +21,8 @@ export function ModeToggle() {
           onClick={() => setMode("pro")}
           className={`px-2 py-0.5 rounded-md text-[10px] font-medium transition-colors ${
             mode === "pro"
-              ? "bg-gray-800 text-gray-100"
-              : "text-gray-400 hover:text-gray-200"
+              ? "bg-gray-700 font-semibold text-white"
+              : "text-gray-500 hover:text-gray-300"
           }`}
         >
           {mode === "pro" ? "Pro" : "Professional"}

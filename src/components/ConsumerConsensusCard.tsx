@@ -43,6 +43,9 @@ export function ConsumerConsensusCard({
   currency: string;
 }) {
   const clamped = consensus.intrinsicFairValue > 0 && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
+  const spreadTitle = consensus.spread > 0
+    ? `Fair values span ${consensus.spread.toFixed(1)}× (max/min) across intrinsic models.${consensus.spread >= 3 ? " Models disagree widely." : ""}`
+    : undefined;
 
   return (
     <section className="rounded-lg border border-gray-800 bg-gray-900/50">
@@ -65,7 +68,7 @@ export function ConsumerConsensusCard({
           </div>
           <div className="flex items-baseline justify-between gap-2">
             <dt className="text-gray-500">Valuation Uncertainty</dt>
-            <dd className={`font-mono ${tone(consensus.valuationUncertainty, false)}`}>
+            <dd className={`font-mono ${tone(consensus.valuationUncertainty, false)}`} title={spreadTitle}>
               {consensus.valuationUncertainty}
             </dd>
           </div>
@@ -84,7 +87,7 @@ export function ConsumerConsensusCard({
         {consensus.excluded.length > 0 && (
           <details className="text-xs">
             <summary className="cursor-pointer text-gray-400 hover:text-gray-200">
-              Show excluded models ({consensus.excluded.length})
+              Why are {consensus.excluded.length} models excluded?
             </summary>
             <ul className="mt-2 space-y-1 text-gray-500">
               {consensus.excluded.map((e) => (

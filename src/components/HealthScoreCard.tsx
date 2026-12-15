@@ -51,7 +51,15 @@ export function HealthScoreCard({ health, sector }: { health: HealthScore; secto
             <li key={key}>
               <details>
                 <summary className="flex cursor-pointer items-baseline justify-between gap-2 hover:text-gray-200">
-                  <span>{LABELS[key]}</span>
+                  <span>
+                    {LABELS[key]}
+                    {key === "momentum" && typeof sub.inputs.ret12M === "number" && (
+                      <span className="ml-1.5 text-xs text-gray-500">
+                        ({sub.inputs.ret12M < 0 ? "underperformed" : "outperformed"}{" "}
+                        {Math.abs(sub.inputs.ret12M * 100).toFixed(0)}% over 12M)
+                      </span>
+                    )}
+                  </span>
                   <span className="font-mono">{sub.value.toFixed(0)}</span>
                 </summary>
                 <div className="mt-2 h-1 overflow-hidden rounded bg-gray-800">

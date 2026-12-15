@@ -69,6 +69,9 @@ export function ConsensusCard({
   const toneClass = undervalued ? "text-bull" : "text-bear";
   const label = undervalued ? "Undervalued" : "Overvalued";
   const clamped = hasIntrinsic && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
+  const spreadTitle = consensus.spread > 0
+    ? `Fair values span ${consensus.spread.toFixed(1)}× (max/min) across intrinsic models.${consensus.spread >= 3 ? " Models disagree widely." : ""}`
+    : undefined;
 
   const families = FAMILY_ORDER.filter(
     (family) => family !== "market" && consensus.familyMedians[family] !== null,
@@ -128,6 +131,7 @@ export function ConsensusCard({
             label="Valuation Uncertainty"
             value={consensus.valuationUncertainty}
             valueClassName={tone(consensus.valuationUncertainty, false)}
+            title={spreadTitle}
           />
         </dl>
 
@@ -159,7 +163,7 @@ export function ConsensusCard({
         {consensus.excluded.length > 0 && (
           <details className="text-xs">
             <summary className="cursor-pointer text-gray-400 hover:text-gray-200">
-              Show excluded models ({consensus.excluded.length})
+              Why are {consensus.excluded.length} models excluded?
             </summary>
             <ul className="mt-2 space-y-1 text-gray-500">
               {consensus.excluded.map((e) => (
@@ -179,14 +183,15 @@ export function ConsensusCard({
 }
 
 function Field({
-  label, value, valueClassName = "text-gray-200",
+  label, value, valueClassName = "text-gray-200", title,
 }: {
   label: string;
   value: string;
   valueClassName?: string;
+  title?: string;
 }) {
   return (
-    <div>
+    <div title={title}>
       <dt className="text-gray-500">{label}</dt>
       <dd className={`font-mono ${valueClassName}`}>{value}</dd>
     </div>

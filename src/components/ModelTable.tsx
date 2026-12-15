@@ -118,6 +118,14 @@ function Row({
                   EPS
                 </span>
               )}
+              {result.category === "market" && (
+                <span
+                  className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[9px] text-gray-400"
+                  title="Analyst consensus is an external benchmark and is excluded from the intrinsic fair value."
+                >
+                  excluded from intrinsic
+                </span>
+              )}
             </div>
             <div className="text-xs text-gray-500">{catLabel}</div>
           </summary>
