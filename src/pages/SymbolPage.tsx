@@ -12,7 +12,7 @@ import { ModeToggle } from "../components/ModeToggle";
 import { ConsumerConsensusCard } from "../components/ConsumerConsensusCard";
 import { WatchStar } from "../components/WatchStar";
 import { useAppMode } from "../lib/app-mode";
-import { fmtCurrency, fmtPct } from "../lib/format";
+import { fmtCurrency, fmtPct, fmtInput } from "../lib/format";
 
 export default function SymbolPage() {
   const { ticker = "" } = useParams();
@@ -182,11 +182,12 @@ export default function SymbolPage() {
             <div className="mt-3 rounded border border-amber-900/50 bg-amber-950/20 px-3 py-2 text-xs text-amber-300">
               Data warning:{" "}
               {f.dataWarnings
-                .map((warning) =>
-                  warning === "share_count_reconciled"
-                    ? "share count reconciled to market cap"
-                    : warning,
-                )
+                .map((warning) => {
+                  if (warning !== "share_count_reconciled") return warning;
+                  const rec = f.shareCountReconciliation;
+                  if (!rec) return "share count reconciled to market cap";
+                  return `share count reconciled from ${fmtInput(rec.original)} to ${fmtInput(rec.adjusted)} (${fmtPct(rec.percentChange / 100, 1, f.currency)}) to match market cap`;
+                })
                 .join(", ")}
             </div>
           )}

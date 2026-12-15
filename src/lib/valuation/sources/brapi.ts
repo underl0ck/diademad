@@ -164,6 +164,13 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
     source: "brapi",
     asOf: new Date().toISOString(),
     dataWarnings: shareReconciliation.warning ? [shareReconciliation.warning] : undefined,
+    shareCountReconciliation: shareReconciliation.reconciled
+      ? {
+          original: shareReconciliation.originalSharesOutstanding,
+          adjusted: shareReconciliation.sharesOutstanding,
+          percentChange: shareReconciliation.percentChange ?? 0,
+        }
+      : undefined,
   };
 
   if (fundamentals.sharesOutstanding <= 0) throw new Error("sharesOutstanding <= 0");

@@ -532,6 +532,13 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       source: "yahoo",
       asOf: new Date().toISOString(),
       dataWarnings: shareReconciliation.warning ? [shareReconciliation.warning] : undefined,
+      shareCountReconciliation: shareReconciliation.reconciled
+        ? {
+            original: shareReconciliation.originalSharesOutstanding,
+            adjusted: shareReconciliation.sharesOutstanding,
+            percentChange: shareReconciliation.percentChange ?? 0,
+          }
+        : undefined,
     };
 
     // Final sanity check for NaN/invalid criticals

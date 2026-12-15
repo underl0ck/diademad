@@ -42,4 +42,26 @@ describe("share count reconciliation", () => {
     expect(result.sharesOutstanding).toBe(100);
     expect(result.impliedShares).toBeNull();
   });
+
+  it("exposes original/adjusted share counts and percent change when reconciles", () => {
+    const price = 38.79;
+    const original = 1_000_000_000;
+    const marketCap = 35_000_000_000;
+
+    const result = reconcileShareCount(price, original, marketCap);
+
+    expect(result.originalSharesOutstanding).toBe(original);
+    expect(result.sharesOutstanding).toBeCloseTo(marketCap / price, 5);
+    expect(result.percentChange).toBeCloseTo(
+      ((marketCap / price - original) / original) * 100,
+      5,
+    );
+  });
+
+  it("reports null percent change when no reconciliation occurs", () => {
+    const result = reconcileShareCount(10, 100, 1000);
+
+    expect(result.originalSharesOutstanding).toBe(100);
+    expect(result.percentChange).toBeNull();
+  });
 });

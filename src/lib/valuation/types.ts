@@ -137,6 +137,11 @@ export interface Fundamentals {
   peers: PeerMetrics[];
   peerSource?: "yahoo_fallback" | "live";
   assumptions?: ValuationAssumptions;
+  shareCountReconciliation?: {
+    original: number;
+    adjusted: number;
+    percentChange: number;
+  };
 
   source: DataSource;
   asOf: AsOf;
