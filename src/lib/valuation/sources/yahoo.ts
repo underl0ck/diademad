@@ -54,13 +54,13 @@ function jarFromInstance(yfInstance: YahooFinanceType): ExtendedCookieJar | null
   return (yfInstance?._opts?.cookieJar as ExtendedCookieJar | undefined) ?? yfJar ?? null;
 }
 
+function isRateLimitError(msg: string): boolean {
+  return msg.includes("429") || msg.toLowerCase().includes("rate limit");
+}
+
 function isRetryableYahooError(msg: string): boolean {
-  return (
-    msg.includes("429") ||
-    msg.toLowerCase().includes("rate limit") ||
-    msg.toLowerCase().includes("invalid crumb") ||
-    msg.toLowerCase().includes("crumb")
-  );
+  const lower = msg.toLowerCase();
+  return lower.includes("invalid crumb") || lower.includes("crumb");
 }
 
 async function withYahooRetry<T>(
@@ -76,17 +76,28 @@ async function withYahooRetry<T>(
     return result;
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
+    if (isRateLimitError(msg)) {
+      // Rate-limited: retrying would only increase the request rate. Fail fast
+      // so the route can return a 503 instead of hammering Yahoo again.
+      throw new YahooRateLimitedError(msg);
+    }
     if (isRetryableYahooError(msg)) {
-      // Stale/invalid crumb or rate limit — clear cached crumb and retry once with a fresh jar.
+      // Stale/invalid crumb — clear it and retry once with a fresh jar.
       console.warn("[yahoo] retrying after error:", msg);
       await clearYahooCrumb(db);
       yf = null;
       yfDb = null;
       yfJar = null;
       const fresh = await getYf(db);
-      const result = await op(fresh);
-      await persistCrumb(db, jarFromInstance(fresh));
-      return result;
+      try {
+        const result = await op(fresh);
+        await persistCrumb(db, jarFromInstance(fresh));
+        return result;
+      } catch (retryErr) {
+        const retryMsg = retryErr instanceof Error ? retryErr.message : String(retryErr);
+        if (isRateLimitError(retryMsg)) throw new YahooRateLimitedError(retryMsg);
+        throw retryErr;
+      }
     }
     throw err;
   }
