@@ -13,15 +13,15 @@ function withFcf(history: number[]) {
 }
 
 describe("DCF FCF peak warning", () => {
-  it("does not fire for sustained FCF growth", () => {
+  it("fires for sustained FCF growth above 1.5x average", () => {
     const f = withFcf(GROWTH_FCF);
     const dcf = dcfModel(f);
     const shared = runDcf(f, MODELS.dcf_10y_growth, { years: 5, terminalMethod: "growth" });
 
     expect(dcf.status).toBe("ok");
     expect(shared.status).toBe("ok");
-    if (dcf.status === "ok") expect(dcf.assumptions).toBeUndefined();
-    if (shared.status === "ok") expect(shared.assumptions).toBeUndefined();
+    if (dcf.status === "ok") expect(dcf.assumptions).toContain("fcf_above_5y_average");
+    if (shared.status === "ok") expect(shared.assumptions).toContain("fcf_above_5y_average");
   });
 
   it("still fires for volatile FCF with no sustained growth", () => {
