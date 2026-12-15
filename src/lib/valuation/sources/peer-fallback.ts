@@ -8,7 +8,7 @@ const FALLBACK_PEERS: Record<string, readonly string[]> = {
   VALE3: ["BHP", "RIO", "FCX"],
   PETR4: ["SHEL", "XOM"],
   ITUB4: ["BBDC4", "BBAS3", "SANB11"],
-  SUZB3: ["KLBN11", "RFP", "UPM"],
+  SUZB3: ["KLBN11", "UPM.HE", "IP"],
 };
 
 // Known B3 ticker → US ADR pairs. A fallback peer set must never include the target's own ADR.
