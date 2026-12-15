@@ -142,6 +142,11 @@ export interface Fundamentals {
     adjusted: number;
     percentChange: number;
   };
+  epsDivergence?: {
+    epsTTM: number;
+    impliedEps: number;
+    ratio: number;
+  };
 
   source: DataSource;
   asOf: AsOf;

@@ -183,10 +183,16 @@ export default function SymbolPage() {
               Data warning:{" "}
               {f.dataWarnings
                 .map((warning) => {
-                  if (warning !== "share_count_reconciled") return warning;
-                  const rec = f.shareCountReconciliation;
-                  if (!rec) return "share count reconciled to market cap";
-                  return `share count reconciled from ${fmtInput(rec.original)} to ${fmtInput(rec.adjusted)} (${fmtPct(rec.percentChange / 100, 1, f.currency)}) to match market cap`;
+                  if (warning === "share_count_reconciled") {
+                    const rec = f.shareCountReconciliation;
+                    if (!rec) return "share count reconciled to market cap";
+                    return `share count reconciled from ${fmtInput(rec.original)} to ${fmtInput(rec.adjusted)} (${fmtPct(rec.percentChange / 100, 1, f.currency)}) to match market cap`;
+                  }
+                  if (warning === "eps_ttm_divergent" && f.epsDivergence) {
+                    const div = f.epsDivergence;
+                    return `EPS TTM ${div.epsTTM.toFixed(2)} vs NI/shares ${div.impliedEps.toFixed(2)} (${div.ratio.toFixed(2)}x)`;
+                  }
+                  return warning;
                 })
                 .join(", ")}
             </div>

@@ -9,6 +9,7 @@ import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
 import { normalizeSector, resolveSectorFromIndustry } from "./sector";
 import { reconcileShareCount } from "./shares";
+import { epsDivergenceCheck } from "./eps-divergence";
 import {
   getYahooCrumb,
   setYahooCrumb,
@@ -546,6 +547,11 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     const taxRate = (latest.pretaxIncome != null && latest.pretaxIncome > 0 && latest.taxProvision != null)
       ? Math.max(0, Math.min(0.5, latest.taxProvision / latest.pretaxIncome))
       : 0.34; // TODO: improve tax normalization
+    const epsDivergence = epsDivergenceCheck(epsTTM, netIncomeTTM, sharesOutstanding);
+    const dataWarnings = [
+      ...(shareReconciliation.warning ? [shareReconciliation.warning] : []),
+      ...(epsDivergence ? ["eps_ttm_divergent"] : []),
+    ];
 
     const fundamentals: Fundamentals = {
       ticker,
@@ -590,7 +596,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       peers: syntheticPeersFor(ticker), // TODO: replace with live peers
       source: "yahoo",
       asOf: new Date().toISOString(),
-      dataWarnings: shareReconciliation.warning ? [shareReconciliation.warning] : undefined,
+      dataWarnings: dataWarnings.length > 0 ? dataWarnings : undefined,
       shareCountReconciliation: shareReconciliation.reconciled
         ? {
             original: shareReconciliation.originalSharesOutstanding,
@@ -598,6 +604,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
             percentChange: shareReconciliation.percentChange ?? 0,
           }
         : undefined,
+      epsDivergence: epsDivergence ?? undefined,
     };
 
     // Final sanity check for NaN/invalid criticals

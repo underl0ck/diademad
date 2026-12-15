@@ -5,6 +5,7 @@ import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
 import { resolveSectorFromIndustry } from "./sector";
 import { reconcileShareCount } from "./shares";
+import { epsDivergenceCheck } from "./eps-divergence";
 import { fetchYahooPeerMetrics } from "./yahoo";
 
 const BASE = "https://brapi.dev/api/quote";
@@ -137,6 +138,11 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
     extraEnergy: "gás|petr",
     extraFinancials: "banc|financeir",
   });
+  const epsDivergence = epsDivergenceCheck(epsTTM, netIncomeTTM, sharesOutstanding);
+  const dataWarnings = [
+    ...(shareReconciliation.warning ? [shareReconciliation.warning] : []),
+    ...(epsDivergence ? ["eps_ttm_divergent"] : []),
+  ];
 
   const fundamentals: Fundamentals = {
     ticker, name, sector, currency: "BRL", fiscalYearEnd: "12-31", // TODO: map fiscalYearEnd
@@ -163,7 +169,7 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
     peers: syntheticPeersFor(ticker), // TODO: replace with live peers
     source: "brapi",
     asOf: new Date().toISOString(),
-    dataWarnings: shareReconciliation.warning ? [shareReconciliation.warning] : undefined,
+    dataWarnings: dataWarnings.length > 0 ? dataWarnings : undefined,
     shareCountReconciliation: shareReconciliation.reconciled
       ? {
           original: shareReconciliation.originalSharesOutstanding,
@@ -171,6 +177,7 @@ export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
           percentChange: shareReconciliation.percentChange ?? 0,
         }
       : undefined,
+    epsDivergence: epsDivergence ?? undefined,
   };
 
   if (fundamentals.sharesOutstanding <= 0) throw new Error("sharesOutstanding <= 0");
