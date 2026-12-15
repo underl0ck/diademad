@@ -92,7 +92,33 @@ function Row({
       <td className="px-2 py-2">
         <details>
           <summary className="cursor-pointer">
-            <div>{result.modelName}</div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span>{result.modelName}</span>
+              {result.assumptions?.includes("fcf_above_5y_average") && (
+                <span
+                  className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[9px] text-amber-400/90"
+                  title="FCF TTM is well above its 5Y average — terminal growth may overstate intrinsic value."
+                >
+                  FCF
+                </span>
+              )}
+              {result.assumptions?.includes("dividend_normalized_for_sustainability") && (
+                <span
+                  className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[9px] text-amber-400/90"
+                  title="Payout exceeded 100%; the dividend input uses the lower of DPS and trailing EPS."
+                >
+                  Div
+                </span>
+              )}
+              {result.assumptions?.includes("eps_forward_rejected") && (
+                <span
+                  className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[9px] text-amber-400/90"
+                  title="Forward EPS diverged too far from trailing EPS and was rejected; trailing EPS used instead."
+                >
+                  EPS
+                </span>
+              )}
+            </div>
             <div className="text-xs text-gray-500">{catLabel}</div>
           </summary>
           <dl className="mt-2 grid grid-cols-2 gap-1 text-xs text-gray-500">
