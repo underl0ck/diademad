@@ -31,15 +31,17 @@ function ok(
 }
 
 describe("buildConsensus", () => {
-  it("suppresses severe EPS divergence with Option A response state", () => {
+  it("surfaces fair value when severe mismatch has >=2 safe families", () => {
     const c = buildConsensus(
       [ok("dcf", "cash_flow", 900), ok("pe", "multiple", 300)],
       100,
       { epsDivergenceRatio: 0.19 },
     );
-    expect(c.intrinsicFairValue).toBeNull();
-    expect(c.fairValue).toBeNull();
     expect(c.currencyMismatchSevere).toBe(true);
+    expect(c.currencyMismatchSafeSubset).toBe(true);
+    expect(c.intrinsicFairValue).not.toBeNull();
+    expect(c.fairValue).not.toBeNull();
+    expect(c.fairValue).toBeCloseTo(500, 5); // mean 600 clamped to 5× price
   });
 
   it("keeps fair value for non-severe EPS divergence", () => {
@@ -233,5 +235,47 @@ describe("buildConsensus", () => {
     // Only cash_flow and multiple are non-null intrinsic families
     expect(c.intrinsicFairValue).toBeCloseTo((base + base * 1.2) / 2, 5);
     expect(c.applicableCount).toBe(2);
+  });
+
+  describe("currency mismatch safe subset", () => {
+    it("surfaces fair value when severe mismatch has >=2 safe families", () => {
+      const c = buildConsensus(
+        [
+          ok("cap_earnings", "earnings", 2.21),
+          ok("ddm", "dividend", 2.11),
+        ],
+        2.64,
+        { epsDivergenceRatio: 0.19 },
+      );
+      expect(c.currencyMismatchSevere).toBe(true);
+      expect(c.currencyMismatchSafeSubset).toBe(true);
+      expect(c.intrinsicFairValue).not.toBeNull();
+      expect(c.fairValue).not.toBeNull();
+      expect(c.fairValue).toBeCloseTo((2.21 + 2.11) / 2, 5);
+      expect(c.varianceVsPrice).toBeCloseTo(((2.21 + 2.11) / 2 - 2.64) / 2.64, 5);
+    });
+
+    it("keeps fair value null when severe mismatch has only 1 safe family", () => {
+      const c = buildConsensus(
+        [ok("cap_earnings", "earnings", 2.21)],
+        2.64,
+        { epsDivergenceRatio: 0.19 },
+      );
+      expect(c.currencyMismatchSevere).toBe(true);
+      expect(c.currencyMismatchSafeSubset).toBe(false);
+      expect(c.intrinsicFairValue).toBeNull();
+      expect(c.fairValue).toBeNull();
+      expect(c.varianceVsPrice).toBe(0);
+    });
+
+    it("is unaffected when no currency mismatch", () => {
+      const c = buildConsensus(
+        [ok("dcf", "cash_flow", 100), ok("pe", "multiple", 120)],
+        100,
+      );
+      expect(c.currencyMismatchSevere).toBe(false);
+      expect(c.currencyMismatchSafeSubset).toBe(false);
+      expect(c.intrinsicFairValue).toBe(110);
+    });
   });
 });

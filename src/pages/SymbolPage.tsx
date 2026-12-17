@@ -144,7 +144,7 @@ export default function SymbolPage() {
             <span className="mr-2 text-[clamp(1rem,4vw,1.5rem)] font-normal text-gray-400">
               Intrinsic Fair Value:
             </span>
-            {severeMismatch ? (
+            {severeMismatch && !hasIntrinsic ? (
               <span className="text-amber-300">Valuation unavailable</span>
             ) : hasIntrinsic ? (
               <>
@@ -157,9 +157,14 @@ export default function SymbolPage() {
               </>
             ) : "N/A"}
           </h1>
-          {severeMismatch && (
+          {severeMismatch && !hasIntrinsic && (
             <p className="mt-2 text-sm text-amber-300/90">
               Currency data mismatch detected — cannot compute reliably
+            </p>
+          )}
+          {severeMismatch && hasIntrinsic && (
+            <p className="mt-2 text-sm text-amber-300/90">
+              Based on {consensus.applicableCount} applicable models (currency mismatch excluded)
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">

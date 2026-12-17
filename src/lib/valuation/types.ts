@@ -209,6 +209,7 @@ export interface ConsensusFairValue {
   fairValue: number | null;
   intrinsicFairValue: number | null;
   currencyMismatchSevere: boolean;
+  currencyMismatchSafeSubset: boolean;
   marketExpectations: number | null;
   median: number;
   mean: number;

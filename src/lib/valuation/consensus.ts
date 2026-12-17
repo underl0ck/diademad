@@ -29,6 +29,10 @@ const INTRINSIC_FAMILIES: ModelCategory[] = [
 export const SEVERE_DIVERGENCE_LOW = 0.5;
 export const SEVERE_DIVERGENCE_HIGH = 2.0;
 
+// Minimum number of intrinsic families required to surface a fair value
+// when a currency mismatch is severe. A single family is not a consensus.
+export const MIN_FAMILIES_FOR_SAFE_CONSENSUS = 2;
+
 function medianOf(values: number[]): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
@@ -111,6 +115,7 @@ export function buildConsensus(
       fairValue: currencyMismatchSevere ? null : 0,
       intrinsicFairValue: currencyMismatchSevere ? null : 0,
       currencyMismatchSevere,
+      currencyMismatchSafeSubset: false,
       marketExpectations,
       median: 0,
       mean: 0,
@@ -148,22 +153,29 @@ export function buildConsensus(
   const intrinsicFairValue = Math.max(0.2 * currentPrice, Math.min(5 * currentPrice, mean));
   const varianceVsPrice = currentPrice > 0 ? (intrinsicFairValue - currentPrice) / currentPrice : 0;
 
+  // When a currency mismatch is severe, only surface a fair value if the
+  // safe subset spans enough families to be a meaningful consensus.
+  const safeSubset = currencyMismatchSevere
+    ? intrinsicFamilyValues.length >= MIN_FAMILIES_FOR_SAFE_CONSENSUS
+    : false;
+
   return {
-    fairValue: currencyMismatchSevere ? null : intrinsicFairValue,
-    intrinsicFairValue: currencyMismatchSevere ? null : intrinsicFairValue,
+    fairValue: currencyMismatchSevere && !safeSubset ? null : intrinsicFairValue,
+    intrinsicFairValue: currencyMismatchSevere && !safeSubset ? null : intrinsicFairValue,
     currencyMismatchSevere,
+    currencyMismatchSafeSubset: safeSubset,
     marketExpectations,
     median,
     mean,
     stdDev,
     spread,
     certainty,
-    dataQuality,
+    dataQuality: currencyMismatchSevere ? "Low" : dataQuality,
     modelAgreement,
     valuationUncertainty,
     applicableCount: intrinsicOk.length,
     totalCount: intrinsicOk.length + na.length,
-    varianceVsPrice: currencyMismatchSevere ? 0 : varianceVsPrice,
+    varianceVsPrice: currencyMismatchSevere && !safeSubset ? 0 : varianceVsPrice,
     includedModels,
     excluded,
     familyMedians,

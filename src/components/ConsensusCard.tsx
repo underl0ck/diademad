@@ -92,15 +92,19 @@ export function ConsensusCard({
       <div className="space-y-4 p-4">
         <div>
           <div className={`text-3xl font-semibold ${severeMismatch ? "text-amber-300" : ""}`}>
-            {severeMismatch
+            {severeMismatch && !hasIntrinsic
               ? "Valuation unavailable"
               : hasIntrinsic
                 ? fmtCurrency(consensus.intrinsicFairValue!, currency)
                 : "N/A"}
           </div>
-          {severeMismatch ? (
+          {severeMismatch && !hasIntrinsic ? (
             <div className="text-sm text-amber-300/90">
               Currency data mismatch detected — cannot compute reliably
+            </div>
+          ) : severeMismatch && hasIntrinsic ? (
+            <div className="text-sm text-amber-300/90">
+              Based on {intrinsicFamilyCount} families (currency mismatch excluded)
             </div>
           ) : hasIntrinsic ? (
             <div className={`text-sm ${toneClass}`}>

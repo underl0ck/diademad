@@ -133,7 +133,7 @@ app.get("/api/valuation/:ticker", async (c) => {
   }
   const isBdr = isBdrTicker(ticker);
   try {
-    const { data, hit } = await withCache(`v28:valuation:${ticker}`, c.executionCtx, 3600, async () => {
+    const { data, hit } = await withCache(`v29:valuation:${ticker}`, c.executionCtx, 3600, async () => {
       let fundamentals = isB3Ticker(ticker) ? await fetchFundamentalsBrapi(ticker, c.env) : null;
       if (fundamentals) {
         console.log(`[valuation] Source: brapi (${ticker})`);
