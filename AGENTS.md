@@ -71,3 +71,5 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
 ## Parallel work / workflow
 - Do NOT run parallel agents on overlapping files; collision hotspots: `src/pages/SymbolPage.tsx`, `src/lib/valuation/consensus.ts`, `worker/index.ts`. If parallel, split by folder ownership (`src/components`, `src/lib`, `worker`) with no shared files; then `git diff --stat` and inspect.
 - Default task flow: reconnaissance -> plan -> edit -> `git diff` confirm -> `pnpm build && pnpm test` -> commit -> (only if authorized) ship -> verify live -> report (files, test counts, verification, SHA). For state writes, include direct state proof.
+
+- Do NOT add `Co-authored-by:` trailers. Repo convention is author-only.
