@@ -230,6 +230,7 @@ export default function SymbolPage() {
                     currency={f.currency}
                     peerSource={f.peerSource}
                     assumptions={f.assumptions}
+                    familyMedians={consensus.familyMedians}
                   />
                 </Card>
               </div>

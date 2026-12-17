@@ -1,21 +1,60 @@
-import type { Fundamentals, ModelResult } from "../lib/valuation/types";
+import { Fragment, useState } from "react";
+import type { ConsensusFairValue, Fundamentals, ModelCategory, ModelResult } from "../lib/valuation/types";
 import { classifyNaReason, NA_REASON_CATEGORY_LABELS } from "../lib/valuation/model-status";
 import { fmtCurrency, fmtPct, fmtInput } from "../lib/format";
 import { SensitivityTable } from "./SensitivityTable";
 
+const FAMILY_ORDER: ModelCategory[] = [
+  "cash_flow",
+  "earnings",
+  "multiple",
+  "dividend",
+  "asset",
+  "market",
+];
+
+const FAMILY_LABELS: Record<ModelCategory, string> = {
+  cash_flow: "Cash Flow",
+  earnings: "Earnings",
+  multiple: "Multiple",
+  dividend: "Dividend",
+  asset: "Asset",
+  market: "Analyst target",
+};
+
 export function ModelTable({
-  results, currentPrice, currency, peerSource, assumptions,
+  results, currentPrice, currency, peerSource, assumptions, familyMedians,
 }: {
   results: ModelResult[];
   currentPrice: number;
   currency: string;
   peerSource?: Fundamentals["peerSource"];
   assumptions?: Fundamentals["assumptions"];
+  familyMedians: ConsensusFairValue["familyMedians"];
 }) {
   const sorted = [...results].sort((a, b) => {
     const cat = a.category.localeCompare(b.category);
     return cat !== 0 ? cat : a.modelName.localeCompare(b.modelName);
   });
+  const [expandedFamilies, setExpandedFamilies] = useState<Set<ModelCategory>>(() =>
+    typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches
+      ? new Set(FAMILY_ORDER)
+      : new Set(),
+  );
+  const groups = FAMILY_ORDER.map((category) => ({
+    category,
+    results: sorted.filter((result) => result.category === category),
+  })).filter((group) => group.results.length > 0);
+
+  function toggleFamily(category: ModelCategory) {
+    setExpandedFamilies((current) => {
+      const next = new Set(current);
+      if (next.has(category)) next.delete(category);
+      else next.add(category);
+      return next;
+    });
+  }
+
   const peerSourceLabel = peerSource === "yahoo_fallback"
     ? "Industry standard fallbacks"
     : peerSource === "live"
@@ -39,17 +78,50 @@ export function ModelTable({
             <th className="px-2 py-2 text-right">vs. price</th>
           </tr>
         </thead>
-        <tbody>
-          {sorted.map((r) => (
-            <Row
-              key={r.modelId}
-              result={r}
-              currentPrice={currentPrice}
-              currency={currency}
-              assumptions={assumptions}
-            />
-          ))}
-        </tbody>
+        {groups.map(({ category, results: familyResults }) => {
+          const applicableCount = familyResults.filter((result) => result.status === "ok").length;
+          const excludedCount = familyResults.length - applicableCount;
+          const expanded = expandedFamilies.has(category);
+          const familyId = `model-family-rows-${category}`;
+          const median = familyMedians[category];
+
+          return (
+            <Fragment key={category}>
+              <tbody>
+                <tr className="border-b border-gray-800">
+                  <td colSpan={3} className="px-2 py-2">
+                    <button
+                      type="button"
+                      aria-expanded={expanded}
+                      aria-controls={familyId}
+                      onClick={() => toggleFamily(category)}
+                      className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded border border-gray-800 bg-gray-950/40 px-3 py-2 text-left hover:bg-gray-800/50"
+                    >
+                      <span className="font-medium text-gray-200">
+                        {FAMILY_LABELS[category]} — {median != null ? fmtCurrency(median, currency) : "N/A"} — {applicableCount} of {familyResults.length} models
+                        {excludedCount > 0 && ` (${excludedCount} excluded)`}
+                      </span>
+                      <span aria-hidden="true" className="text-gray-500">
+                        {expanded ? "−" : "+"}
+                      </span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+              <tbody id={familyId} hidden={!expanded}>
+                {familyResults.map((result) => (
+                  <Row
+                    key={result.modelId}
+                    result={result}
+                    currentPrice={currentPrice}
+                    currency={currency}
+                    assumptions={assumptions}
+                  />
+                ))}
+              </tbody>
+            </Fragment>
+          );
+        })}
       </table>
     </div>
   );
