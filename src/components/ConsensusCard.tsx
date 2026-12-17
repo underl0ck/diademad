@@ -48,6 +48,8 @@ function reasonLabel(reason: NaReason, sector: string): string {
       return "Insufficient history";
     case "missing_inputs":
       return "Missing inputs";
+    case "currency_mismatch":
+      return "Currency mismatch";
   }
 }
 

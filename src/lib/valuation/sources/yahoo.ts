@@ -305,6 +305,7 @@ export async function fetchFundamentalsYahoo(db: D1Like, ticker: string): Promis
           modules: [
             "defaultKeyStatistics",
             "financialData",
+            "summaryDetail",
             "summaryProfile",
             "price",
           ],
@@ -449,6 +450,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
   try {
     const price = (r.price ?? {}) as AnyObj;
     const fd = (r.financialData ?? {}) as AnyObj;
+    const sd = (r.summaryDetail ?? {}) as AnyObj;
     const dks = (r.defaultKeyStatistics ?? {}) as AnyObj;
     const profile = (r.summaryProfile ?? {}) as AnyObj;
 
@@ -469,6 +471,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     if (marketCap == null || marketCap <= 0) return null;
 
     const currency = normalizeCurrency(price.currency) ?? normalizeCurrency(fd.currency);
+    const reportingCurrency = normalizeCurrency(fd.financialCurrency) ?? undefined;
     if (currency == null) {
       console.warn(`[yahoo] missing currency for ${ticker}`);
       return null;
@@ -516,6 +519,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     const beta = Math.max(0.8, Math.min(2.0, betaRaw ?? 1.0));
     const dividendYield = num(dks.dividendYield);
     const reportedDividendPerShare = [
+      num(sd.dividendRate),
       num(dks.trailingAnnualDividendRate),
       num(dks.dividendRate),
       dividendYield == null ? null : dividendYield * currentPrice,
@@ -558,6 +562,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       name,
       sector,
       currency,
+      reportingCurrency,
       fiscalYearEnd: "12-31", // TODO: map fiscalYearEnd
       currentPrice,
       sharesOutstanding,

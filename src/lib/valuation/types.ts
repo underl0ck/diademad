@@ -17,7 +17,8 @@ export type ModelId =
 export type NaReason =
   | "negative_earnings" | "no_dividend" | "no_dividends" | "low_dividend_yield" | "negative_fcf"
   | "growth_exceeds_discount_rate" | "insufficient_history"
-  | "missing_inputs" | "not_applicable_sector" | "not_asset_heavy" | "invalid_for_financials";
+  | "missing_inputs" | "not_applicable_sector" | "not_asset_heavy" | "invalid_for_financials"
+  | "currency_mismatch";
 
 export type NaReasonCategory =
   | "excluded_by_sector"
@@ -90,6 +91,7 @@ export interface Fundamentals {
   name: string;
   sector: string;
   currency: string;
+  reportingCurrency?: string;
   fiscalYearEnd: string;
 
   currentPrice: number;

@@ -36,9 +36,10 @@ const summary = (
   sector = "Industrials",
   extra: {
     industry?: string;
-    financialData?: Record<string, number>;
+    financialData?: Record<string, number | string>;
     longName?: string;
     currency?: string;
+    summaryDetail?: Record<string, number>;
   } = {},
 ) => ({
   price: {
@@ -51,6 +52,7 @@ const summary = (
   },
   defaultKeyStatistics: { trailingEps: 1, beta: 1, ...defaultKeyStatistics },
   financialData: extra.financialData ?? {},
+  summaryDetail: extra.summaryDetail ?? {},
   summaryProfile: { sector, industry: extra.industry },
 });
 
@@ -232,9 +234,50 @@ describe("mapYahooToFundamentals currency", () => {
     expect(fundamentals?.currency).toBe("BRL");
     expect(fundamentals?.riskFreeRate).toBeCloseTo(0.07, 5);
   });
+
+  it("maps financialData.financialCurrency to reportingCurrency", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "ABEV",
+      summary({}, "Consumer Defensive", { currency: "USD", financialData: { financialCurrency: "BRL" } }),
+      annual,
+    );
+
+    expect(fundamentals?.currency).toBe("USD");
+    expect(fundamentals?.reportingCurrency).toBe("BRL");
+  });
+
+  it("leaves reportingCurrency undefined when financialCurrency is absent", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "NVDA",
+      summary({}, "Technology", { currency: "USD" }),
+      annual,
+    );
+
+    expect(fundamentals?.currency).toBe("USD");
+    expect(fundamentals?.reportingCurrency).toBeUndefined();
+  });
 });
 
 describe("mapYahooToFundamentals dividends", () => {
+  it("prefers summaryDetail.dividendRate for ADR dividend per share", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "ABEV",
+      summary({
+        trailingAnnualDividendRate: 0,
+        dividendRate: 0,
+        dividendYield: 0,
+        lastDividendValue: 0,
+      }, "Consumer Defensive", {
+        currency: "USD",
+        financialData: { financialCurrency: "BRL" },
+        summaryDetail: { dividendRate: 0.14 },
+      }),
+      annual,
+    );
+
+    expect(fundamentals?.dividendPerShare).toBeCloseTo(0.14, 5);
+  });
+
   it("uses annual cash dividends per share when reported dividend fields are zero", () => {
     const fundamentals = mapYahooToFundamentals("WEGE3", summary({
       trailingAnnualDividendRate: 0,

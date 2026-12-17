@@ -18,6 +18,7 @@ export function classifyNaReason(reason: NaReason, detail: string): NaReasonCate
     case "negative_earnings":
     case "negative_fcf":
     case "insufficient_history":
+    case "currency_mismatch":
       return "missing_data";
     default:
       return "model_constraint";
