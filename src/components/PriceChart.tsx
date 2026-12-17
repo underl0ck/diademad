@@ -7,7 +7,7 @@ import type { FairValueHistoryPoint, PriceSeries } from "../lib/valuation/types"
 
 interface Props {
   series: PriceSeries;
-  fairValue: number;
+  fairValue: number | null;
   fairValueHistory?: FairValueHistoryPoint[];
 }
 
@@ -57,7 +57,9 @@ export function PriceChart({ series, fairValue, fairValueHistory = [] }: Props) 
     const validHistory = fairValueHistory.filter(
       (p) => Number.isFinite(p.intrinsicFairValue) && p.intrinsicFairValue > 0,
     );
-    if (validHistory.length >= 2) {
+    if (fairValue === null) {
+      fair.setData([]);
+    } else if (validHistory.length >= 2) {
       fair.setData(validHistory.map((p) => ({ time: p.date as Time, value: p.intrinsicFairValue })));
     } else {
       const first = points[0].date as Time;

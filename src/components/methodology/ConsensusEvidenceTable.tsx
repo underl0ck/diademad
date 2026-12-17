@@ -35,7 +35,9 @@ export function ConsensusEvidenceTable({ data }: { data: MethodologyPayload }) {
                     <div className="text-[11px] text-gray-500">{row.fundamentals.name}</div>
                   </td>
                   <td className="py-2 pr-3 text-right font-mono">{fmtBrl(row.fundamentals.currentPrice)}</td>
-                  <td className="py-2 pr-3 text-right font-mono text-gray-100">{fmtBrl(row.consensus.fairValue)}</td>
+                  <td className="py-2 pr-3 text-right font-mono text-gray-100">
+                    {row.consensus.fairValue == null ? "N/A" : fmtBrl(row.consensus.fairValue)}
+                  </td>
                   <td className="py-2 pr-3 text-right font-mono text-gray-400">{fmtBrl(row.consensus.mean)}</td>
                   <td className="py-2 pr-3 text-right font-mono text-gray-400">{fmtBrl(row.consensus.median)}</td>
                   <td className="py-2 pr-3 text-right font-mono text-gray-400">{min == null ? "N/A" : fmtBrl(min)}</td>

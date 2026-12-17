@@ -65,11 +65,14 @@ export function ConsensusCard({
   currency: string;
   sector: string;
 }) {
-  const hasIntrinsic = consensus.intrinsicFairValue > 0;
+  const hasIntrinsic = consensus.intrinsicFairValue !== null && consensus.intrinsicFairValue > 0;
+  const severeMismatch = consensus.currencyMismatchSevere;
   const undervalued = consensus.varianceVsPrice > 0;
   const toneClass = undervalued ? "text-bull" : "text-bear";
   const label = undervalued ? "Undervalued" : "Overvalued";
-  const clamped = hasIntrinsic && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
+  const clamped = consensus.intrinsicFairValue !== null
+    && consensus.intrinsicFairValue > 0
+    && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
   const spreadTitle = consensus.spread > 0
     ? `Fair values span ${consensus.spread.toFixed(1)}× (max/min) across intrinsic models.${consensus.spread >= 3 ? " Models disagree widely." : ""}`
     : undefined;
@@ -86,10 +89,18 @@ export function ConsensusCard({
       </div>
       <div className="space-y-4 p-4">
         <div>
-          <div className="text-3xl font-semibold">
-            {hasIntrinsic ? fmtCurrency(consensus.intrinsicFairValue, currency) : "N/A"}
+          <div className={`text-3xl font-semibold ${severeMismatch ? "text-amber-300" : ""}`}>
+            {severeMismatch
+              ? "Valuation unavailable"
+              : hasIntrinsic
+                ? fmtCurrency(consensus.intrinsicFairValue!, currency)
+                : "N/A"}
           </div>
-          {hasIntrinsic ? (
+          {severeMismatch ? (
+            <div className="text-sm text-amber-300/90">
+              Currency data mismatch detected — cannot compute reliably
+            </div>
+          ) : hasIntrinsic ? (
             <div className={`text-sm ${toneClass}`}>
               {label} · {fmtPct(consensus.varianceVsPrice, 2, currency)} vs. {fmtCurrency(currentPrice, currency)}
             </div>

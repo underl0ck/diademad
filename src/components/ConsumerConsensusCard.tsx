@@ -43,7 +43,9 @@ export function ConsumerConsensusCard({
   consensus: ConsensusFairValue;
   currency: string;
 }) {
-  const clamped = consensus.intrinsicFairValue > 0 && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
+  const clamped = consensus.intrinsicFairValue !== null
+    && consensus.intrinsicFairValue > 0
+    && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
   const spreadTitle = consensus.spread > 0
     ? `Fair values span ${consensus.spread.toFixed(1)}× (max/min) across intrinsic models.${consensus.spread >= 3 ? " Models disagree widely." : ""}`
     : undefined;

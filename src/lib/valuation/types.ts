@@ -204,8 +204,9 @@ export interface HealthScore {
 export type ConsensusLabel = "High" | "Medium" | "Low";
 
 export interface ConsensusFairValue {
-  fairValue: number;
-  intrinsicFairValue: number;
+  fairValue: number | null;
+  intrinsicFairValue: number | null;
+  currencyMismatchSevere: boolean;
   marketExpectations: number | null;
   median: number;
   mean: number;

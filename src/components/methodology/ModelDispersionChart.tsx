@@ -143,7 +143,9 @@ export default function ModelDispersionChart({ ticker, data }: Props) {
             />
             <Tooltip content={<ChartTooltip />} cursor={{ strokeDasharray: "3 3", stroke: "#374151" }} />
             <ReferenceLine x={price} stroke="#9ca3af" strokeWidth={1.5} label={{ value: `Price R$${price.toFixed(2)}`, fill: "#9ca3af", fontSize: 10, position: "top" }} />
-            <ReferenceLine x={consensus} stroke="#22d3ee" strokeWidth={1.5} label={{ value: `Consensus R$${consensus.toFixed(2)}`, fill: "#22d3ee", fontSize: 10, position: "insideTopRight" }} />
+            {consensus !== null && (
+              <ReferenceLine x={consensus} stroke="#22d3ee" strokeWidth={1.5} label={{ value: `Consensus R$${consensus.toFixed(2)}`, fill: "#22d3ee", fontSize: 10, position: "insideTopRight" }} />
+            )}
             <ReferenceLine x={minFv} stroke="#6b7280" strokeDasharray="4 4" label={{ value: "Min", fill: "#6b7280", fontSize: 10, position: "bottom" }} />
             <ReferenceLine x={maxFv} stroke="#6b7280" strokeDasharray="4 4" label={{ value: "Max", fill: "#6b7280", fontSize: 10, position: "bottom" }} />
             {refTarget != null && (

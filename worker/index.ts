@@ -133,7 +133,7 @@ app.get("/api/valuation/:ticker", async (c) => {
   }
   const isBdr = isBdrTicker(ticker);
   try {
-    const { data, hit } = await withCache(`v26:valuation:${ticker}`, c.executionCtx, 3600, async () => {
+    const { data, hit } = await withCache(`v27:valuation:${ticker}`, c.executionCtx, 3600, async () => {
       let fundamentals = isB3Ticker(ticker) ? await fetchFundamentalsBrapi(ticker, c.env) : null;
       if (fundamentals) {
         console.log(`[valuation] Source: brapi (${ticker})`);
@@ -160,7 +160,10 @@ app.get("/api/valuation/:ticker", async (c) => {
       };
       const results = runTickerModels(ticker, fundamentals);
       if (isBdr && !results.some((result) => result.status === "ok")) return null;
-      const consensus = buildConsensus(results, fundamentals.currentPrice, { sector: fundamentals.sector });
+      const consensus = buildConsensus(results, fundamentals.currentPrice, {
+        sector: fundamentals.sector,
+        epsDivergenceRatio: fundamentals.epsDivergence?.ratio,
+      });
       try {
         await recordValuationHistory(c.env.DB, ticker, consensus, fundamentals);
       } catch (e) {

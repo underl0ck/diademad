@@ -26,6 +26,9 @@ const INTRINSIC_FAMILIES: ModelCategory[] = [
   "asset",
 ];
 
+export const SEVERE_DIVERGENCE_LOW = 0.5;
+export const SEVERE_DIVERGENCE_HIGH = 2.0;
+
 function medianOf(values: number[]): number | null {
   if (values.length === 0) return null;
   const sorted = [...values].sort((a, b) => a - b);
@@ -74,10 +77,13 @@ function inverse(label: ConsensusLabel): ConsensusLabel {
 export function buildConsensus(
   results: ModelResult[],
   currentPrice: number,
-  _opts?: { sector?: string },
+  opts?: { sector?: string; epsDivergenceRatio?: number },
 ): ConsensusFairValue {
   const ok = results.filter((r): r is Ok => r.status === "ok");
   const na = results.filter((r): r is Extract<ModelResult, { status: "n/a" }> => r.status === "n/a");
+  const epsRatio = opts?.epsDivergenceRatio;
+  const currencyMismatchSevere = epsRatio !== undefined
+    && (epsRatio < SEVERE_DIVERGENCE_LOW || epsRatio > SEVERE_DIVERGENCE_HIGH);
 
   const excluded = na.map((r) => ({
     id: r.modelId,
@@ -102,15 +108,16 @@ export function buildConsensus(
 
   if (intrinsicFamilyValues.length === 0) {
     return {
-      fairValue: 0,
-      intrinsicFairValue: 0,
+      fairValue: currencyMismatchSevere ? null : 0,
+      intrinsicFairValue: currencyMismatchSevere ? null : 0,
+      currencyMismatchSevere,
       marketExpectations,
       median: 0,
       mean: 0,
       stdDev: 0,
       spread: 0,
       certainty: "low",
-      dataQuality,
+      dataQuality: currencyMismatchSevere ? "Low" : dataQuality,
       modelAgreement: "Low",
       valuationUncertainty: "High",
       applicableCount: intrinsicOk.length,
@@ -142,8 +149,9 @@ export function buildConsensus(
   const varianceVsPrice = currentPrice > 0 ? (intrinsicFairValue - currentPrice) / currentPrice : 0;
 
   return {
-    fairValue: intrinsicFairValue,
-    intrinsicFairValue,
+    fairValue: currencyMismatchSevere ? null : intrinsicFairValue,
+    intrinsicFairValue: currencyMismatchSevere ? null : intrinsicFairValue,
+    currencyMismatchSevere,
     marketExpectations,
     median,
     mean,
@@ -155,7 +163,7 @@ export function buildConsensus(
     valuationUncertainty,
     applicableCount: intrinsicOk.length,
     totalCount: intrinsicOk.length + na.length,
-    varianceVsPrice,
+    varianceVsPrice: currencyMismatchSevere ? 0 : varianceVsPrice,
     includedModels,
     excluded,
     familyMedians,

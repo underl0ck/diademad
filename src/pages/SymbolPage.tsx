@@ -105,8 +105,11 @@ export default function SymbolPage() {
   const f = data.fundamentals;
   const { consensus, results } = data;
   const upside = consensus.varianceVsPrice >= 0;
-  const hasIntrinsic = consensus.intrinsicFairValue > 0;
-  const clamped = hasIntrinsic && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
+  const hasIntrinsic = consensus.intrinsicFairValue !== null && consensus.intrinsicFairValue > 0;
+  const severeMismatch = consensus.currencyMismatchSevere;
+  const clamped = consensus.intrinsicFairValue !== null
+    && consensus.intrinsicFairValue > 0
+    && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
 
   return (
     <div className="min-h-screen">
@@ -141,9 +144,11 @@ export default function SymbolPage() {
             <span className="mr-2 text-[clamp(1rem,4vw,1.5rem)] font-normal text-gray-400">
               Intrinsic Fair Value:
             </span>
-            {hasIntrinsic ? (
+            {severeMismatch ? (
+              <span className="text-amber-300">Valuation unavailable</span>
+            ) : hasIntrinsic ? (
               <>
-                {fmtCurrency(consensus.intrinsicFairValue, f.currency)}
+                {fmtCurrency(consensus.intrinsicFairValue!, f.currency)}
                 {clamped && (
                   <span className="ml-1 text-[10px] text-amber-400/90" title="Capped at 20%–500% of price due to model disagreement">
                     *
@@ -152,6 +157,11 @@ export default function SymbolPage() {
               </>
             ) : "N/A"}
           </h1>
+          {severeMismatch && (
+            <p className="mt-2 text-sm text-amber-300/90">
+              Currency data mismatch detected — cannot compute reliably
+            </p>
+          )}
           <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
             <span className="text-gray-400">
               Current market price{" "}

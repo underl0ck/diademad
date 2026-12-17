@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { buildConsensus } from "../consensus";
+import {
+  buildConsensus,
+  SEVERE_DIVERGENCE_HIGH,
+  SEVERE_DIVERGENCE_LOW,
+} from "../consensus";
 import type { ModelCategory, ModelId, ModelResult } from "../types";
 import { peModel } from "../models/pe";
 import { ddmModel } from "../models/ddm";
@@ -27,6 +31,53 @@ function ok(
 }
 
 describe("buildConsensus", () => {
+  it("suppresses severe EPS divergence with Option A response state", () => {
+    const c = buildConsensus(
+      [ok("dcf", "cash_flow", 900), ok("pe", "multiple", 300)],
+      100,
+      { epsDivergenceRatio: 0.19 },
+    );
+    expect(c.intrinsicFairValue).toBeNull();
+    expect(c.fairValue).toBeNull();
+    expect(c.currencyMismatchSevere).toBe(true);
+  });
+
+  it("keeps fair value for non-severe EPS divergence", () => {
+    const c = buildConsensus(
+      [ok("dcf", "cash_flow", 80), ok("pe", "multiple", 120)],
+      100,
+      { epsDivergenceRatio: 0.85 },
+    );
+    expect(c.intrinsicFairValue).toBe(100);
+    expect(c.currencyMismatchSevere).toBe(false);
+  });
+
+  it("keeps fair value when EPS divergence is absent", () => {
+    const c = buildConsensus([ok("dcf", "cash_flow", 100)], 100);
+    expect(c.intrinsicFairValue).toBe(100);
+    expect(c.currencyMismatchSevere).toBe(false);
+  });
+
+  it("uses named severe-divergence boundaries", () => {
+    const lowSevere = buildConsensus(
+      [ok("dcf", "cash_flow", 100)],
+      100,
+      { epsDivergenceRatio: SEVERE_DIVERGENCE_LOW - 0.01 },
+    );
+    const lowNormal = buildConsensus(
+      [ok("dcf", "cash_flow", 100)],
+      100,
+      { epsDivergenceRatio: SEVERE_DIVERGENCE_LOW + 0.01 },
+    );
+    const highSevere = buildConsensus(
+      [ok("dcf", "cash_flow", 100)],
+      100,
+      { epsDivergenceRatio: SEVERE_DIVERGENCE_HIGH + 0.01 },
+    );
+    expect(lowSevere.currencyMismatchSevere).toBe(true);
+    expect(lowNormal.currencyMismatchSevere).toBe(false);
+    expect(highSevere.currencyMismatchSevere).toBe(true);
+  });
   it("includes applicable models for ITUB (DCF excluded for financials)", () => {
     const c = buildConsensus(models(ITUB_MOCK), ITUB_MOCK.currentPrice);
     expect(c.applicableCount).toBe(2);
