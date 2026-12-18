@@ -97,4 +97,29 @@ describe("ADR currency mismatch exclusion", () => {
     );
     expect(currencyMismatch).toHaveLength(0);
   });
+
+  it("prioritizes currency_mismatch over downstream constraints but keeps sector exclusions", () => {
+    const tmLike = {
+      ...adrFundamentals,
+      ticker: "TM",
+      sector: "Consumer Cyclical",
+      reportingCurrency: "JPY",
+      riskFreeRate: 0,
+      beta: 0,
+      longTermGrowthRate: 0.08,
+    };
+    const tmResults = runTickerModels("TM", tmLike);
+    expect(tmResults.find((r) => r.modelId === "dcf")?.reason).toBe("currency_mismatch");
+    expect(tmResults.find((r) => r.modelId === "fcff")?.reason).toBe("currency_mismatch");
+
+    const babaLike = {
+      ...adrFundamentals,
+      ticker: "BABA",
+      sector: "Holding Companies",
+      reportingCurrency: "CNY",
+    };
+    const babaResults = runTickerModels("BABA", babaLike);
+    expect(babaResults.find((r) => r.modelId === "dcf")?.reason).toBe("invalid_for_financials");
+    expect(babaResults.find((r) => r.modelId === "adjusted_net_assets")?.reason).toBe("currency_mismatch");
+  });
 });

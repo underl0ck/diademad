@@ -20,6 +20,16 @@ const CURRENCY_MISMATCH_SAFE_MODELS: Set<ModelId> = new Set([
   "dividend_multistage",
 ]);
 
+// Exclusion priority for currency-mismatched ADRs: a structural sector
+// exclusion is intrinsic to the model and stays visible; otherwise a
+// reporting-currency model is excluded for currency_mismatch even if it
+// already failed for a downstream constraint (e.g. WACC <= g artifacts).
+const SECTOR_EXCLUSION_REASONS = new Set([
+  "invalid_for_financials",
+  "not_applicable_sector",
+  "not_asset_heavy",
+]);
+
 function applyCurrencyMismatchExclusion(
   results: ModelResult[],
   fundamentals: Fundamentals,
@@ -29,18 +39,19 @@ function applyCurrencyMismatchExclusion(
   if (!mismatch) return results;
 
   return results.map((result) => {
-    if (result.status === "ok" && !CURRENCY_MISMATCH_SAFE_MODELS.has(result.modelId)) {
-      return {
-        status: "n/a",
-        modelId: result.modelId,
-        modelName: result.modelName,
-        category: result.category,
-        reason: "currency_mismatch",
-        detail: `Currency mismatch — reporting in ${reportingCurrency}, trading in ${currency}; model uses reporting-currency inputs`,
-        reasonCategory: "missing_data",
-      };
+    if (CURRENCY_MISMATCH_SAFE_MODELS.has(result.modelId)) return result;
+    if (result.status === "n/a" && SECTOR_EXCLUSION_REASONS.has(result.reason)) {
+      return result;
     }
-    return result;
+    return {
+      status: "n/a",
+      modelId: result.modelId,
+      modelName: result.modelName,
+      category: result.category,
+      reason: "currency_mismatch",
+      detail: `Currency mismatch — reporting in ${reportingCurrency}, trading in ${currency}; model uses reporting-currency inputs`,
+      reasonCategory: "missing_data",
+    };
   });
 }
 
