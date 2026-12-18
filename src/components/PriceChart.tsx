@@ -90,20 +90,31 @@ export function PriceChart({ series, fairValue, fairValueHistory = [] }: Props) 
     return () => { chart.remove(); chartRef.current = null; };
   }, [series, fairValue, fairValueHistory]);
 
+  const sparseHistory = fairValueHistory.length > 0 && fairValueHistory.length < 7
+    ? fairValueHistory
+    : null;
+
   return (
-    <div className="relative h-72 w-full">
-      <div ref={ref} className="h-72 w-full" />
-      {tip && (
-        <div
-          className="pointer-events-none absolute z-10 rounded border border-gray-700 bg-gray-900/95 px-2 py-1 text-[10px] text-gray-200"
-          style={{ left: Math.min(tip.x + 8, 260), top: Math.max(tip.y - 40, 0) }}
-        >
-          <div className="text-gray-400">{tip.date}</div>
-          <div>Intrinsic fair value: {tip.value.toFixed(2)}</div>
-          {tip.raw != null && Math.abs(tip.raw - tip.value) > 0.01 && (
-            <div className="text-amber-300">Raw: {tip.raw.toFixed(2)} (capped)</div>
-          )}
-        </div>
+    <div>
+      <div className="relative h-72 w-full">
+        <div ref={ref} className="h-72 w-full" />
+        {tip && (
+          <div
+            className="pointer-events-none absolute z-10 rounded border border-gray-700 bg-gray-900/95 px-2 py-1 text-[10px] text-gray-200"
+            style={{ left: Math.min(tip.x + 8, 260), top: Math.max(tip.y - 40, 0) }}
+          >
+            <div className="text-gray-400">{tip.date}</div>
+            <div>Intrinsic fair value: {tip.value.toFixed(2)}</div>
+            {tip.raw != null && Math.abs(tip.raw - tip.value) > 0.01 && (
+              <div className="text-amber-300">Raw: {tip.raw.toFixed(2)} (capped)</div>
+            )}
+          </div>
+        )}
+      </div>
+      {sparseHistory && (
+        <p className="mt-2 text-xs text-gray-500">
+          Fair value history: {sparseHistory.length} data {sparseHistory.length === 1 ? "point" : "points"} since {sparseHistory[0].date}
+        </p>
       )}
     </div>
   );

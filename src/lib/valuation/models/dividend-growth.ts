@@ -11,7 +11,7 @@ export function dividendGrowthModel(f: Fundamentals): ModelResult {
   const dividendYield = f.currentPrice > 0 ? dividendPerShare / f.currentPrice : 0;
   if (dividendYield < 0.02) {
     return { status: "n/a", modelId: "dividend_growth", modelName: meta.name, category: meta.category,
-      reason: "low_dividend_yield", detail: `Dividend yield ${(dividendYield * 100).toFixed(2)}% < 2%` };
+      reason: "low_dividend_yield", detail: `Dividend yield ${(dividendYield * 100).toFixed(2)}% is below the 2% model threshold` };
   }
   if (dividendPerShare <= 0.1 || f.payoutRatio <= 0) {
     return { status: "n/a", modelId: "dividend_growth", modelName: meta.name, category: meta.category,

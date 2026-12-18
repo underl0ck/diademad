@@ -17,7 +17,7 @@ export function HealthScoreCard({ health, sector }: { health: HealthScore; secto
 
   if (isHoldingCompanySector(sector) || isBankSector(sector)) {
     const message = isHoldingCompanySector(sector)
-      ? "Health Score unavailable for holding companies. Valuation based on NAV and SOTP."
+      ? "Health Score unavailable for holding companies. Valuation uses only asset-based models (NAV = Net Asset Value; SOTP = Sum of Parts)."
       : "Health Score unavailable for banks. Valuation based on book value and earnings.";
     return (
       <section className="rounded-lg border border-gray-800 bg-gray-900/50">

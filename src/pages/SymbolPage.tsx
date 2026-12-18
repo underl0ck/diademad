@@ -145,6 +145,8 @@ export default function SymbolPage() {
             <span className="font-mono text-gray-300">{f.ticker}</span>
             <span className="text-gray-600">·</span>
             <span className="text-gray-500">{f.sector}</span>
+            <span className="text-gray-600">·</span>
+            <span className="font-mono text-gray-500" title="Trading currency">{f.currency}</span>
           </div>
           <h1 className="font-semibold tracking-tight text-[clamp(1.75rem,5.5vw,3.5rem)]">
             <span className="mr-2 text-[clamp(1rem,4vw,1.5rem)] font-normal text-gray-400">
@@ -238,7 +240,7 @@ export default function SymbolPage() {
                 </Card>
                 <Card
                   title="Valuation models"
-                  subtitle={`${consensus.applicableCount} of ${consensus.totalCount} intrinsic models${consensus.marketExpectations != null ? " · 1 analyst benchmark shown separately" : ""}`}
+                  subtitle={`${consensus.applicableCount} of ${consensus.totalCount} intrinsic models${consensus.marketExpectations != null ? " · 1 analyst benchmark excluded from intrinsic value" : ""}`}
                 >
                   <ModelTable
                     results={results}
