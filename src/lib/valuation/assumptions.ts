@@ -1,4 +1,4 @@
-import { costOfEquity, waccFor } from "./math";
+import { costOfDebt, costOfEquity, waccFor } from "./math";
 import type { Fundamentals, ValuationAssumptions } from "./types";
 
 export const DCF_INITIAL_GROWTH_CAP = 0.1;
@@ -12,6 +12,7 @@ export function buildValuationAssumptions(f: Fundamentals): ValuationAssumptions
     : !hasHistoricalGrowth || f.revenueGrowthSource === "fallback"
       ? "fallback"
       : "historical";
+  const debt = costOfDebt(f);
 
   return {
     riskFreeRate: f.riskFreeRate,
@@ -19,6 +20,9 @@ export function buildValuationAssumptions(f: Fundamentals): ValuationAssumptions
     beta: f.beta,
     costOfEquity: costOfEquity(f),
     wacc: waccFor(f),
+    costOfDebt: debt.value,
+    costOfDebtRaw: debt.raw,
+    costOfDebtClamped: debt.clamped,
     terminalGrowth: f.longTermGrowthRate,
     initialGrowth,
     growthSource,

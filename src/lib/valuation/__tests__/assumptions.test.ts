@@ -37,4 +37,35 @@ describe("buildValuationAssumptions", () => {
       revenueGrowthSource: "fallback",
     }).growthSource).toBe("fallback");
   });
+
+  it("clamps BRL after-tax cost of debt into [3%, 15%] and discloses it", () => {
+    const missingInterest = {
+      ...PBR_MOCK,
+      currency: "BRL",
+      interestExpenseTTM: 0,
+    };
+    const missingAssumptions = buildValuationAssumptions(missingInterest);
+    expect(missingAssumptions.costOfDebt).toBeCloseTo(0.03, 6);
+    expect(missingAssumptions.costOfDebtRaw).toBe(0);
+    expect(missingAssumptions.costOfDebtClamped).toBe(true);
+    expect(missingAssumptions.wacc).toBeCloseTo(waccFor(missingInterest), 10);
+
+    const highInterest = {
+      ...PBR_MOCK,
+      currency: "BRL",
+      interestExpenseTTM: 50_000_000_000,
+    };
+    const highAssumptions = buildValuationAssumptions(highInterest);
+    expect(highAssumptions.costOfDebt).toBeCloseTo(0.15, 6);
+    expect(highAssumptions.costOfDebtRaw).toBeGreaterThan(0.15);
+    expect(highAssumptions.costOfDebtClamped).toBe(true);
+
+    const usdAssumptions = buildValuationAssumptions({
+      ...PBR_MOCK,
+      currency: "USD",
+      interestExpenseTTM: 0,
+    });
+    expect(usdAssumptions.costOfDebt).toBe(0);
+    expect(usdAssumptions.costOfDebtClamped).toBe(false);
+  });
 });

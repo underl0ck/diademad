@@ -13,7 +13,28 @@ export function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
+// Sanity bounds for Brazilian-real after-tax cost of debt. BRL interest
+// expense is frequently missing (mapped to 0) or distorted for financials
+// (funding costs on deposits), which otherwise produces extreme WACC values.
+export const BRL_COST_OF_DEBT_FLOOR = 0.03;
+export const BRL_COST_OF_DEBT_CEILING = 0.15;
+
+export function costOfDebt(f: {
+  currency?: string;
+  interestExpenseTTM: number;
+  totalDebt: number;
+  effectiveTaxRate: number;
+}): { value: number; raw: number; clamped: boolean } {
+  const raw = (f.interestExpenseTTM / Math.max(f.totalDebt, 1)) * (1 - f.effectiveTaxRate);
+  if (f.currency?.trim().toUpperCase() === "BRL") {
+    const value = clamp(raw, BRL_COST_OF_DEBT_FLOOR, BRL_COST_OF_DEBT_CEILING);
+    return { value, raw, clamped: value !== raw };
+  }
+  return { value: raw, raw, clamped: false };
+}
+
 export function waccFor(f: {
+  currency?: string;
   marketCap: number;
   totalDebt: number;
   interestExpenseTTM: number;
@@ -25,6 +46,6 @@ export function waccFor(f: {
   const E = f.marketCap;
   const D = f.totalDebt;
   const re = f.riskFreeRate + f.beta * f.equityRiskPremium;
-  const rd = (f.interestExpenseTTM / Math.max(D, 1)) * (1 - f.effectiveTaxRate);
+  const rd = costOfDebt(f).value;
   return (E / (E + D)) * re + (D / (E + D)) * rd;
 }

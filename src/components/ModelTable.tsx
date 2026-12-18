@@ -225,6 +225,22 @@ function Row({
                   <dd className="text-right font-mono text-gray-300">{fmtPct(result.inputs.wacc, 2, currency)}</dd>
                 </>
               )}
+              {typeof assumptions.costOfDebt === "number" && (
+                <>
+                  <dt>Cost of debt (after-tax)</dt>
+                  <dd className="flex items-center justify-end gap-1.5 font-mono text-gray-300">
+                    {fmtPct(assumptions.costOfDebt, 2, currency)}
+                    {assumptions.costOfDebtClamped && (
+                      <span
+                        className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[9px] text-amber-300"
+                        title={`BRL after-tax cost of debt clamped to 3%–15%; data-derived rate was ${fmtPct(assumptions.costOfDebtRaw, 2, currency)}.`}
+                      >
+                        clamped
+                      </span>
+                    )}
+                  </dd>
+                </>
+              )}
               {typeof result.inputs.r === "number" && (
                 <>
                   <dt>Cost of equity (r)</dt>

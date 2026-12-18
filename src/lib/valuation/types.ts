@@ -35,6 +35,9 @@ export interface ValuationAssumptions {
   beta: number;
   costOfEquity: number;
   wacc: number;
+  costOfDebt: number;
+  costOfDebtRaw: number;
+  costOfDebtClamped: boolean;
   terminalGrowth: number;
   initialGrowth: number;
   growthSource: GrowthSource;
