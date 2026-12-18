@@ -56,7 +56,6 @@ export function FamilyOverview({
         })}
       </div>
       <p className="mt-3 text-xs text-gray-500">
-        Diademad evaluates this company using independent valuation families, then equal-weights them.
         Market expectations (analysts) are shown separately.
       </p>
     </div>

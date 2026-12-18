@@ -60,7 +60,7 @@ export default function Landing() {
         <div className="space-y-6">
           <h1 className="text-4xl font-semibold tracking-tight">diademad</h1>
           <p className="text-sm text-gray-400">
-            A transparent 0–100 health score and consensus fair value. Every input, every formula, visible.
+            Consensus fair value from independent valuation models and a 0–100 health score.
           </p>
           <form onSubmit={(e) => { e.preventDefault(); go(input); }} className="flex gap-2">
             <input
@@ -87,7 +87,7 @@ export default function Landing() {
         {me && <WatchlistStrip />}
 
         <p className="text-xs text-gray-600">
-          Live B3 and US market data. No fabricated numbers.{" "}
+          Live B3 and US market data.{" "}
           <Link to="/methodology" className="underline hover:text-gray-400">Methodology</Link>
         </p>
       </div>

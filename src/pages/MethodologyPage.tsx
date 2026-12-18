@@ -67,7 +67,7 @@ export default function MethodologyPage() {
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-gray-100">What Fair Value Means</h2>
             <p className="max-w-3xl text-sm leading-relaxed text-gray-400">
-              Fair value is what a company is worth based on its own cash flows, earnings, and assets — not what analysts or the market happen to be paying today. Diademad builds this number from the ground up using independent valuation models, then shows analyst expectations separately so you can compare intrinsic value against market sentiment.
+              Fair value is computed from a company&apos;s cash flows, earnings, and assets using independent valuation models. Analyst expectations are excluded and shown separately for comparison.
             </p>
           </section>
         )}
@@ -101,7 +101,7 @@ export default function MethodologyPage() {
               <div>
                 <h2 className="text-lg font-semibold text-gray-100">What We Exclude and Why</h2>
                 <p className="mt-1 text-sm text-gray-400">
-                  Excluded models stay visible in the results with a reason; they are not silently counted.
+                  Excluded models stay visible in the results with a reason.
                 </p>
               </div>
               <div className="overflow-x-auto">
@@ -136,7 +136,7 @@ export default function MethodologyPage() {
             </section>
 
             <section className="space-y-3">
-              <h2 className="text-lg font-semibold text-gray-100">Assumption Transparency</h2>
+              <h2 className="text-lg font-semibold text-gray-100">Model Inputs and Assumptions</h2>
               <p className="max-w-3xl text-sm leading-relaxed text-gray-400">
                 Model inputs and data timestamps are available in the results. DCF assumptions include WACC, cost of equity, initial and terminal growth, and the growth source. The sensitivity grid shows how DCF value changes across nearby discount rates and terminal growth rates.
               </p>
@@ -149,7 +149,6 @@ export default function MethodologyPage() {
           <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-400">
             <li>We don&apos;t blend analyst targets into intrinsic value.</li>
             <li>We don&apos;t fabricate missing inputs to force a model result; unsupported models are marked N/A.</li>
-            <li>We don&apos;t hide model exclusions or their reasons.</li>
           </ul>
         </section>
       </main>
