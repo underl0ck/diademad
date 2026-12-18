@@ -3,6 +3,7 @@ import { NA_REASON_CATEGORY_LABELS } from "../lib/valuation/model-status";
 import { MODELS } from "../lib/valuation/registry";
 import { fmtCurrency } from "../lib/format";
 import { dataQualityTooltip, modelAgreementTooltip } from "./consensusTooltips";
+import { DiagnosticBadge } from "./DiagnosticBadge";
 
 function tone(label: "High" | "Medium" | "Low", higherIsBetter: boolean): string {
   if (label === "Medium") return "text-gray-200";
@@ -56,30 +57,30 @@ export function ConsumerConsensusCard({
         <h2 className="text-sm font-medium">Model confidence</h2>
       </div>
       <div className="space-y-4 p-4">
-        <dl className="flex flex-col gap-2 sm:flex-row sm:gap-4 text-xs">
-          <div className="flex items-baseline justify-between gap-2">
-            <dt className="text-gray-500">Data Quality</dt>
-            <dd
-              className={`font-mono ${tone(consensus.dataQuality, true)}`}
+        <dl className="flex flex-col gap-2 text-xs sm:flex-row sm:gap-4">
+          <div className="sm:flex-1">
+            <DiagnosticBadge
+              label="Data Quality"
+              value={consensus.dataQuality}
+              toneClassName={tone(consensus.dataQuality, true)}
               title={dataQualityTooltip(consensus.dataQuality)}
-            >
-              {consensus.dataQuality}
-            </dd>
+            />
           </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <dt className="text-gray-500">Model Agreement</dt>
-            <dd
-              className={`font-mono ${tone(consensus.modelAgreement, true)}`}
+          <div className="sm:flex-1">
+            <DiagnosticBadge
+              label="Model Agreement"
+              value={consensus.modelAgreement}
+              toneClassName={tone(consensus.modelAgreement, true)}
               title={modelAgreementTooltip(consensus.modelAgreement)}
-            >
-              {consensus.modelAgreement}
-            </dd>
+            />
           </div>
-          <div className="flex items-baseline justify-between gap-2">
-            <dt className="text-gray-500">Valuation Uncertainty</dt>
-            <dd className={`font-mono ${tone(consensus.valuationUncertainty, false)}`} title={spreadTitle}>
-              {consensus.valuationUncertainty}
-            </dd>
+          <div className="sm:flex-1">
+            <DiagnosticBadge
+              label="Valuation Uncertainty"
+              value={consensus.valuationUncertainty}
+              toneClassName={tone(consensus.valuationUncertainty, false)}
+              title={spreadTitle}
+            />
           </div>
         </dl>
 

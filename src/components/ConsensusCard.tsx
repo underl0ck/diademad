@@ -4,6 +4,7 @@ import { MODELS } from "../lib/valuation/registry";
 import { isBankSector, isHoldingCompanySector } from "../lib/valuation/sectors";
 import { fmtCurrency, fmtPct } from "../lib/format";
 import { dataQualityTooltip, modelAgreementTooltip } from "./consensusTooltips";
+import { DiagnosticBadge } from "./DiagnosticBadge";
 
 const FAMILY_ORDER: ModelCategory[] = [
   "cash_flow",
@@ -91,7 +92,7 @@ export function ConsensusCard({
       </div>
       <div className="space-y-4 p-4">
         <div>
-          <div className={`text-3xl font-semibold ${severeMismatch ? "text-amber-300" : ""}`}>
+          <div className={`text-4xl font-semibold ${severeMismatch ? "text-amber-300" : ""}`}>
             {severeMismatch && !hasIntrinsic
               ? "Valuation unavailable"
               : hasIntrinsic
@@ -120,7 +121,7 @@ export function ConsensusCard({
           )}
         </div>
 
-        <div className="rounded border border-gray-800 bg-gray-950/40 p-3">
+        <div className="rounded bg-gray-950/40 p-3">
           <div className="text-xs uppercase tracking-wider text-gray-500">
             Market expectations (analysts)
           </div>
@@ -135,22 +136,22 @@ export function ConsensusCard({
         </div>
 
         <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
-          <Field
+          <DiagnosticBadge
             label="Data Quality"
             value={consensus.dataQuality}
-            valueClassName={tone(consensus.dataQuality, true)}
+            toneClassName={tone(consensus.dataQuality, true)}
             title={dataQualityTooltip(consensus.dataQuality)}
           />
-          <Field
+          <DiagnosticBadge
             label="Model Agreement"
             value={consensus.modelAgreement}
-            valueClassName={tone(consensus.modelAgreement, true)}
+            toneClassName={tone(consensus.modelAgreement, true)}
             title={modelAgreementTooltip(consensus.modelAgreement)}
           />
-          <Field
+          <DiagnosticBadge
             label="Valuation Uncertainty"
             value={consensus.valuationUncertainty}
-            valueClassName={tone(consensus.valuationUncertainty, false)}
+            toneClassName={tone(consensus.valuationUncertainty, false)}
             title={spreadTitle}
           />
         </dl>
@@ -160,13 +161,16 @@ export function ConsensusCard({
             Family medians · Stage 1
           </div>
           {families.length > 0 ? (
-            <dl className="grid grid-cols-1 gap-2 text-xs sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
               {families.map((family) => (
-                <Field
-                  key={family}
-                  label={FAMILY_LABELS[family]}
-                  value={fmtCurrency(consensus.familyMedians[family]!, currency)}
-                />
+                <div key={family}>
+                  <dt className="text-[10px] uppercase tracking-wide text-gray-500">
+                    {FAMILY_LABELS[family]}
+                  </dt>
+                  <dd className="mt-1 font-mono text-lg text-gray-100">
+                    {fmtCurrency(consensus.familyMedians[family]!, currency)}
+                  </dd>
+                </div>
               ))}
             </dl>
           ) : (
@@ -202,18 +206,3 @@ export function ConsensusCard({
   );
 }
 
-function Field({
-  label, value, valueClassName = "text-gray-200", title,
-}: {
-  label: string;
-  value: string;
-  valueClassName?: string;
-  title?: string;
-}) {
-  return (
-    <div title={title}>
-      <dt className="text-gray-500">{label}</dt>
-      <dd className={`font-mono ${valueClassName}`}>{value}</dd>
-    </div>
-  );
-}
