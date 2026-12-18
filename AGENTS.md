@@ -39,6 +39,7 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
   - `grep -n "valuation:\${ticker}" worker/index.ts`
   - `grep -n "fundamentals:\${ticker}" worker/index.ts`
 - Bump valuation key for payload-shape/semantics changes. If a new decision is derived from fundamentals values, bump BOTH keys (stale valuation cache can be served with fresh fundamentals). `?cb=$(date +%s)` does NOT bypass server cache.
+- Historical v17 anomaly (commit `5b9835c`): after v17 shipped with the FCF warning flag, USIM3's cached valuation had been computed against stale fundamentals (ratio below threshold at write time) while the response returned fresh fundamentals; MGLU3 fired correctly. The fix was a v17→v18 bump to force recomputation. Treat a cached valuation as a snapshot of the inputs at write time, not of the response's current `fundamentals`.
 - After deploy, verify live payload (wrangler exit code is not proof). `curl -i` and read `X-Cache`: `HIT`+old = cache key not bumped; `MISS`+old = wrong code/key not deployed; `HIT`+correct = ok. Never claim deploy complete while verifying stale data.
 - Rate limits (wrangler bindings): `API_LIMITER` 60/60s, `HEAVY_LIMITER` 10/60s (watchlist). Avoid >60 req/min during verification (spurious 429s).
 
@@ -49,6 +50,7 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
     cross-spawn: "^7.1.1"
     ws: "^8.23.0"
     katex: "^0.19.1"
+    minimatch: "^11.0.8"
   ```
 - When adding a dependency override:
   1. Put the block in `pnpm-workspace.yaml` (NOT `package.json`).
@@ -56,7 +58,7 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
   3. Verify with `pnpm why <pkg>` that the override took effect (a single resolved version).
   4. Run `pnpm audit` before and after — expect findings to decrease.
   5. If the override is a major bump relative to the current version, TEST the affected package before committing (e.g. katex 0.16 → 0.19 changed the render API — verify the methodology page still renders).
-  6. Defer overrides that would need more than major-bump testing — log them as backlog (minimatch 10→11 was deferred this way).
+  6. Defer overrides that would need more than major-bump testing — log them as backlog. (minimatch 10→11 was deferred this way, then adopted as `^11.0.8` after `pnpm audit` and lint/build/test verification.)
 
 ## Project-specific facts (do not re-discover)
 - B3 share classes (ITUB4/PETR4/VALE3 ON/PN): `marketCap/price` reconciliation triggers when diverged >5% (`dataWarnings: ["share_count_reconciled"]`).
@@ -65,6 +67,8 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
 - `intrinsicFairValue` excludes `market` (analyst) family; `marketExpectations` shown separately, never blended. DCF initial growth capped at 10% (`growthSource:"capped_historical"`).
 - **Fair Value / Market Expectations / Market Price separation (never confuse):** `intrinsicFairValue` (src/lib/valuation/consensus.ts) excludes the `market` (analyst) family. `marketExpectations` is shown separately and never blended into intrinsic value. The `analyst_consensus` model row in ModelTable carries an "excluded from intrinsic" tag with tooltip "Analyst consensus is an external benchmark and is excluded from the intrinsic fair value." PriceChart plots price (blue solid) and fair value (green dashed) as distinct series; tooltip labeled "Intrinsic fair value:". ConsensusCard market-expectations box carries copy "Market expectations reflect analyst consensus and may include future growth not yet in historical cash flows. This is excluded from intrinsic valuation." Do NOT blend these three concepts in future changes.
 - **DCF implementations are intentionally separate (do not deduplicate as-is):** `src/lib/valuation/models/dcf.ts` (`calculateDcf`, used by the `dcf` model) is a fixed 5-year FCF projection that uses `buildValuationAssumptions` (initial-growth fallback/source metadata), exposes a WACC/terminal-growth sensitivity grid, and returns `inputs` such as `g1`/`g2`/`pvExplicit`/`pvTerminal`/`equityValue`. `src/lib/valuation/models/dcf-shared.ts` (`runDcf`, used by the 5Y/10Y growth/revenue/EBITDA variants) supports configurable 5/10-year horizons and terminal methods (`growth`, `revenue`, `ebitda`), derives `g1 = Math.min(0.10, f.revenueGrowth5Y)` directly without fallback metadata, has no sensitivity grid, and exposes different `inputs` keys (`years`, `terminalValue`, `enterpriseValue`, etc.). Their n/a detail text also differs (`WACC ... <= terminal g` vs `WACC ... <= g`). Unify only with an explicit output/contract migration.
+- **Exclusion-reason priority (ADR currency mismatch):** `worker/lib/valuation.ts` applies `currency_mismatch` after sector checks: structural sector exclusions (`invalid_for_financials`, `not_applicable_sector`, `not_asset_heavy`) stay visible, otherwise any non-safe reporting-currency model gets `currency_mismatch` even if it already failed a downstream constraint (e.g. TM DCF/FCFF `growth_exceeds_discount_rate`, BABA EVA `negative_earnings`). Safe trading-currency models (`pe`, `cap_earnings`, `ddm`, `dividend_growth`, `dividend_multistage`) are unchanged. Changing this priority changes the reason payload and requires a valuation cache bump.
+- **BRL after-tax cost of debt clamp:** `costOfDebt()` in `src/lib/valuation/math.ts` clamps BRL after-tax Rd (interest expense / debt × (1 − tax)) to `[3%, 15%]`; `ValuationAssumptions` exposes `costOfDebt`, `costOfDebtRaw`, and `costOfDebtClamped`, and `ModelTable` shows a `clamped` badge with the raw rate in its tooltip. This fixes missing-interest `Rd = 0%` cases (PETR4/VALE3/MGLU3) and extreme BRL outliers (ABEV3, banks such as BBAS3 whose EPV/EVA become WACC-sensitive); changing the bounds or removing the clamp requires a valuation cache bump.
 - Consensus: 6 families medianed, equal-weighted across non-null families (not all-model average). Intrinsic value clamped to `[0.2×,5×]` of price.
 - Peer lists must resolve on Yahoo; verify each peer via `curl .../api/fundamentals/<PEER>` before committing peer-list changes (unresolvable peers distort family median).
 - BDR tickers (`isBdrTicker`) use a restricted model set in `worker/lib/valuation.ts` (PE/PB/analyst consensus only); B3 uses full model set.
