@@ -29,8 +29,8 @@ export function PriceChart({ series, fairValue, fairValueHistory = [] }: Props) 
         textColor: "#9ca3af",
       },
       grid: {
-        vertLines: { color: "#1f2937" },
-        horzLines: { color: "#1f2937" },
+        vertLines: { visible: false },
+        horzLines: { visible: false },
       },
       rightPriceScale: { borderColor: "#374151" },
       timeScale: { borderColor: "#374151" },

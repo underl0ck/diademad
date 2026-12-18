@@ -95,7 +95,7 @@ export function ModelTable({
                       aria-expanded={expanded}
                       aria-controls={familyId}
                       onClick={() => toggleFamily(category)}
-                      className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded border border-gray-800 bg-gray-950/40 px-3 py-2 text-left hover:bg-gray-800/50"
+                      className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded bg-gray-950/40 px-3 py-2 text-left hover:bg-gray-800/50"
                     >
                       <span className="font-medium text-gray-200">
                         {FAMILY_LABELS[category]} — {median != null ? fmtCurrency(median, currency) : "N/A"} — {applicableCount} of {familyResults.length} models

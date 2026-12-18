@@ -140,7 +140,7 @@ export default function SymbolPage() {
             <span className="text-gray-600">·</span>
             <span className="text-gray-500">{f.sector}</span>
           </div>
-          <h1 className="font-semibold tracking-tight text-[clamp(1.5rem,5vw,3rem)]">
+          <h1 className="font-semibold tracking-tight text-[clamp(1.75rem,5.5vw,3.5rem)]">
             <span className="mr-2 text-[clamp(1rem,4vw,1.5rem)] font-normal text-gray-400">
               Intrinsic Fair Value:
             </span>
@@ -168,9 +168,9 @@ export default function SymbolPage() {
             </p>
           )}
           <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
-            <span className="text-gray-400">
+            <span className="text-xs text-gray-500">
               Current market price{" "}
-              <span className="font-mono text-gray-100">{fmtCurrency(f.currentPrice, f.currency)}</span>
+              <span className="font-mono text-gray-300">{fmtCurrency(f.currentPrice, f.currency)}</span>
             </span>
             {hasIntrinsic && (
               <span className={upside ? "text-bull" : "text-bear"}>
@@ -247,7 +247,7 @@ export default function SymbolPage() {
                   <PriceChart series={series} fairValue={consensus.intrinsicFairValue} fairValueHistory={series.fairValueHistory} />
                 </Card>
                 <Card title="Valuation families" subtitle="Equal-weighted family medians">
-                  <FamilyOverview consensus={consensus} currency={f.currency} />
+                  <FamilyOverview consensus={consensus} currency={f.currency} results={results} />
                 </Card>
               </div>
               <div className="min-w-0 space-y-6">
