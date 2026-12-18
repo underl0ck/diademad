@@ -50,6 +50,12 @@ export function ConsumerConsensusCard({
   const spreadTitle = consensus.spread > 0
     ? `Fair values span ${consensus.spread.toFixed(1)}× (max/min) across intrinsic models.${consensus.spread >= 3 ? " Models disagree widely." : ""}`
     : undefined;
+  const intrinsicFamilyValues = Object.entries(consensus.familyMedians)
+    .filter(([k, v]) => k !== "market" && typeof v === "number" && v > 0)
+    .map(([, v]) => v as number);
+  const familyRange = intrinsicFamilyValues.length >= 2
+    ? { min: Math.min(...intrinsicFamilyValues), max: Math.max(...intrinsicFamilyValues) }
+    : null;
 
   return (
     <section className="rounded-lg border border-gray-800 bg-gray-900/50">
@@ -83,6 +89,11 @@ export function ConsumerConsensusCard({
             />
           </div>
         </dl>
+        {familyRange && consensus.modelAgreement !== "High" ? (
+          <p className="text-xs text-gray-500">
+            (range {fmtCurrency(familyRange.min, currency)} – {fmtCurrency(familyRange.max, currency)})
+          </p>
+        ) : null}
 
         <p className="text-[11px] leading-relaxed text-gray-400">
           {uncertaintyCopy(consensus).join(" ")}

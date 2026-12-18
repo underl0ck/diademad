@@ -84,6 +84,12 @@ export function ConsensusCard({
     (family) => family !== "market" && consensus.familyMedians[family] !== null,
   );
   const intrinsicFamilyCount = families.length;
+  const intrinsicFamilyValues = Object.entries(consensus.familyMedians)
+    .filter(([k, v]) => k !== "market" && typeof v === "number" && v > 0)
+    .map(([, v]) => v as number);
+  const familyRange = intrinsicFamilyValues.length >= 2
+    ? { min: Math.min(...intrinsicFamilyValues), max: Math.max(...intrinsicFamilyValues) }
+    : null;
 
   return (
     <section className="min-w-0 max-w-full rounded-lg border border-gray-800 bg-gray-900/50">
@@ -99,6 +105,11 @@ export function ConsensusCard({
                 ? fmtCurrency(consensus.intrinsicFairValue!, currency)
                 : "N/A"}
           </div>
+          {familyRange && consensus.modelAgreement !== "High" ? (
+            <div className="text-xs text-gray-500">
+              (range {fmtCurrency(familyRange.min, currency)} – {fmtCurrency(familyRange.max, currency)})
+            </div>
+          ) : null}
           {severeMismatch && !hasIntrinsic ? (
             <div className="text-sm text-amber-300/90">
               Currency data mismatch detected — cannot compute reliably

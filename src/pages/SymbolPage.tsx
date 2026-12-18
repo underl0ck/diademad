@@ -110,6 +110,12 @@ export default function SymbolPage() {
   const clamped = consensus.intrinsicFairValue !== null
     && consensus.intrinsicFairValue > 0
     && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
+  const intrinsicFamilyValues = Object.entries(consensus.familyMedians)
+    .filter(([k, v]) => k !== "market" && typeof v === "number" && v > 0)
+    .map(([, v]) => v as number);
+  const familyRange = intrinsicFamilyValues.length >= 2
+    ? { min: Math.min(...intrinsicFamilyValues), max: Math.max(...intrinsicFamilyValues) }
+    : null;
 
   return (
     <div className="min-h-screen">
@@ -167,6 +173,11 @@ export default function SymbolPage() {
               Based on {consensus.applicableCount} applicable models (currency mismatch excluded)
             </p>
           )}
+          {familyRange && consensus.modelAgreement !== "High" ? (
+            <p className="mt-2 text-xs text-gray-500">
+              (range {fmtCurrency(familyRange.min, f.currency)} – {fmtCurrency(familyRange.max, f.currency)})
+            </p>
+          ) : null}
           <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-sm">
             <span className="text-xs text-gray-500">
               Current market price{" "}
