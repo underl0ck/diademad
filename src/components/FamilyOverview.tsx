@@ -32,23 +32,23 @@ export function FamilyOverview({
 
   return (
     <div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {families.map((family) => {
           const value = consensus.familyMedians[family];
           const modelCount = results.filter(
             (result) => result.category === family && result.status === "ok",
           ).length;
           return (
-            <div key={family} className="rounded p-3">
+            <div key={family} className="min-w-0 rounded px-2 py-1.5">
               <div className="text-[10px] font-medium uppercase tracking-wider text-gray-500">
                 {FAMILY_LABELS[family]}
               </div>
               {value != null ? (
-                <div className="mt-1 text-xl font-mono text-gray-100">{fmtCurrency(value, currency)}</div>
+                <div className="mt-0.5 break-words font-mono text-xs text-gray-100 sm:text-sm">{fmtCurrency(value, currency)}</div>
               ) : (
-                <div className="mt-1 text-xl font-mono text-gray-500">N/A</div>
+                <div className="mt-0.5 text-xs text-gray-500 sm:text-sm">N/A</div>
               )}
-              <div className="mt-1 text-[10px] text-gray-500">
+              <div className="mt-0.5 text-[10px] text-gray-500">
                 {modelCount} {modelCount === 1 ? "model" : "models"}
               </div>
             </div>

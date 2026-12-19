@@ -132,34 +132,19 @@ export function ConsensusCard({
           )}
         </div>
 
-        <div
-          className={
-            consensus.marketExpectations != null
-              ? "rounded bg-gray-950/40 p-3"
-              : "flex items-baseline justify-between gap-3 rounded bg-gray-950/40 px-3 py-2"
-          }
-        >
-          <div className="text-xs uppercase tracking-wider text-gray-500">
-            Market expectations (analysts)
-          </div>
-          {consensus.marketExpectations != null ? (
-            <>
-              <div className="font-mono text-lg text-gray-100">
-                {fmtCurrency(consensus.marketExpectations, currency)}
-              </div>
-              <div className="break-words text-xs text-gray-500">
-                Market expectations reflect analyst consensus and may include future growth not yet in historical cash flows. This is excluded from intrinsic valuation.
-              </div>
-            </>
-          ) : (
-            <div
-              className="font-mono text-xs text-gray-500"
-              title="Market expectations reflect analyst consensus and may include future growth not yet in historical cash flows. This is excluded from intrinsic valuation."
-            >
-              N/A
+        {consensus.marketExpectations != null && (
+          <div className="rounded bg-gray-950/40 p-3">
+            <div className="text-xs uppercase tracking-wider text-gray-500">
+              Market expectations (analysts)
             </div>
-          )}
-        </div>
+            <div className="font-mono text-lg text-gray-100">
+              {fmtCurrency(consensus.marketExpectations, currency)}
+            </div>
+            <div className="break-words text-xs text-gray-500">
+              Market expectations reflect analyst consensus and may include future growth not yet in historical cash flows. This is excluded from intrinsic valuation.
+            </div>
+          </div>
+        )}
 
         <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
           <DiagnosticBadge
@@ -187,13 +172,13 @@ export function ConsensusCard({
             Family medians · Stage 1
           </div>
           {families.length > 0 ? (
-            <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-2">
+            <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-xs sm:grid-cols-4">
               {families.map((family) => (
-                <div key={family}>
+                <div key={family} className="min-w-0">
                   <dt className="text-[10px] uppercase tracking-wide text-gray-500">
                     {FAMILY_LABELS[family]}
                   </dt>
-                  <dd className="mt-1 font-mono text-lg text-gray-100">
+                  <dd className="mt-0.5 break-words font-mono text-xs text-gray-100 sm:text-sm">
                     {fmtCurrency(consensus.familyMedians[family]!, currency)}
                   </dd>
                 </div>

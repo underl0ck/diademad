@@ -102,12 +102,10 @@ export function PriceChart({ series, fairValue, fairValueHistory = [], currency 
     return () => { chart.remove(); chartRef.current = null; };
   }, [series, fairValue, fairValueHistory, currency]);
 
-  const sparseHistory = fairValueHistory.length > 0 && fairValueHistory.length < 7
-    ? fairValueHistory
-    : null;
+  const history = fairValueHistory.length >= 7 ? fairValueHistory : null;
   const locale = currency.trim().toUpperCase() === "BRL" ? "pt-BR" : "en-US";
-  const sinceDate = sparseHistory
-    ? formatHistoryDate(sparseHistory[0].date, locale)
+  const sinceDate = history
+    ? formatHistoryDate(history[0].date, locale)
     : null;
 
   return (
@@ -130,9 +128,9 @@ export function PriceChart({ series, fairValue, fairValueHistory = [], currency 
           </div>
         )}
       </div>
-      {sparseHistory && (
+      {history && (
         <p className="mt-2 text-xs text-gray-500">
-          Fair value history: {sparseHistory.length} data {sparseHistory.length === 1 ? "point" : "points"} since {sinceDate}
+          Fair value history: {history.length} data points since {sinceDate}
         </p>
       )}
     </div>

@@ -14,15 +14,8 @@ function tone(label: "High" | "Medium" | "Low", higherIsBetter: boolean): string
 function uncertaintyCopy(consensus: ConsensusFairValue): string[] {
   const copy: string[] = [];
 
-  if (consensus.modelAgreement === "Low") {
-    copy.push(
-      "Models disagree widely. The fair value is sensitive to assumptions about growth and margins.",
-    );
-  }
-  if (consensus.valuationUncertainty === "High") {
-    copy.push(
-      "The plausible range of fair values is wide. Treat the headline number as a midpoint, not a target.",
-    );
+  if (consensus.modelAgreement === "Low" || consensus.valuationUncertainty === "High") {
+    copy.push("Low confidence: models disagree. Treat as a midpoint, not a target.");
   }
   if (consensus.dataQuality === "Medium" || consensus.dataQuality === "Low") {
     copy.push(
