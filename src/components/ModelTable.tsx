@@ -22,6 +22,13 @@ const FAMILY_LABELS: Record<ModelCategory, string> = {
   market: "Analyst target",
 };
 
+const WARNING_ASSUMPTIONS: ReadonlySet<string> = new Set([
+  "fcf_above_5y_average",
+  "fcf_growth_trend",
+  "eps_forward_rejected",
+  "dividend_normalized_for_sustainability",
+]);
+
 export function ModelTable({
   results, currentPrice, currency, peerSource, assumptions, familyMedians,
 }: {
@@ -81,6 +88,9 @@ export function ModelTable({
         {groups.map(({ category, results: familyResults }) => {
           const applicableCount = familyResults.filter((result) => result.status === "ok").length;
           const excludedCount = familyResults.length - applicableCount;
+          const warningCount = familyResults.filter((result) =>
+            result.assumptions?.some((assumption) => WARNING_ASSUMPTIONS.has(assumption)),
+          ).length;
           const expanded = expandedFamilies.has(category);
           const familyId = `model-family-rows-${category}`;
           const median = familyMedians[category];
@@ -100,6 +110,14 @@ export function ModelTable({
                       <span className="font-medium text-gray-200">
                         {FAMILY_LABELS[category]} — {median != null ? fmtCurrency(median, currency) : "N/A"} — {applicableCount} of {familyResults.length} models
                         {excludedCount > 0 && ` (${excludedCount} excluded)`}
+                        {warningCount > 0 && (
+                          <span
+                            className="ml-1.5 inline-block text-amber-300"
+                            title={`${warningCount} ${warningCount === 1 ? "model" : "models"} with assumptions`}
+                          >
+                            ⚠
+                          </span>
+                        )}
                       </span>
                       <span aria-hidden="true" className="text-gray-500">
                         {expanded ? "−" : "+"}
@@ -168,7 +186,7 @@ function Row({
               <span>{result.modelName}</span>
               {result.assumptions?.includes("fcf_above_5y_average") && (
                 <span
-                  className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[9px] text-amber-400/90"
+                  className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[10px] text-amber-300"
                   title="FCF TTM is well above its 5Y average — terminal growth may overstate intrinsic value."
                 >
                   FCF
@@ -176,7 +194,7 @@ function Row({
               )}
               {result.assumptions?.includes("fcf_growth_trend") && (
                 <span
-                  className="rounded bg-sky-950/40 px-1.5 py-0.5 font-sans text-[9px] text-sky-300"
+                  className="rounded bg-sky-950/40 px-1.5 py-0.5 font-sans text-[10px] text-sky-200"
                   title="FCF has grown consistently for 3+ consecutive years — terminal growth may understate intrinsic value."
                 >
                   FCF▲
@@ -184,7 +202,7 @@ function Row({
               )}
               {result.assumptions?.includes("dividend_normalized_for_sustainability") && (
                 <span
-                  className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[9px] text-amber-400/90"
+                  className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[10px] text-amber-300"
                   title="Payout exceeded 100%; the dividend input uses the lower of DPS and trailing EPS."
                 >
                   Div
@@ -192,7 +210,7 @@ function Row({
               )}
               {result.assumptions?.includes("eps_forward_rejected") && (
                 <span
-                  className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[9px] text-amber-400/90"
+                  className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[10px] text-amber-300"
                   title="Forward EPS diverged too far from trailing EPS and was rejected; trailing EPS used instead."
                 >
                   EPS
@@ -200,7 +218,7 @@ function Row({
               )}
               {result.category === "market" && (
                 <span
-                  className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[9px] text-gray-400"
+                  className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[10px] text-gray-400"
                   title="Analyst consensus is an external benchmark and is excluded from the intrinsic fair value."
                 >
                   excluded from intrinsic
@@ -232,7 +250,7 @@ function Row({
                     {fmtPct(assumptions.costOfDebt, 2, currency)}
                     {assumptions.costOfDebtClamped && (
                       <span
-                        className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[9px] text-amber-300"
+                        className="rounded bg-amber-950/40 px-1.5 py-0.5 font-sans text-[10px] text-amber-300"
                         title={`BRL after-tax cost of debt clamped to 3%–15%; data-derived rate was ${fmtPct(assumptions.costOfDebtRaw, 2, currency)}.`}
                       >
                         clamped
@@ -260,7 +278,7 @@ function Row({
                     {fmtPct(result.inputs.g1, 2, currency)}
                     {assumptions.growthSource === "capped_historical" && (
                       <span
-                        className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[9px] text-gray-300"
+                        className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[10px] text-gray-300"
                         title="Initial growth was capped from historical rates to a maximum of 10% for long-term sustainability."
                       >
                         capped
@@ -268,7 +286,7 @@ function Row({
                     )}
                     {assumptions.growthSource === "fallback" && (
                       <span
-                        className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[9px] text-gray-300"
+                        className="rounded bg-gray-800 px-1.5 py-0.5 font-sans text-[10px] text-gray-300"
                         title="Historical growth was unavailable; an estimated fallback growth assumption is used."
                       >
                         estimated
