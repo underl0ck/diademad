@@ -79,3 +79,10 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
 - Default task flow: reconnaissance -> plan -> edit -> `git diff` confirm -> `pnpm build && pnpm test` -> commit -> (only if authorized) ship -> verify live -> report (files, test counts, verification, SHA). For state writes, include direct state proof.
 
 - Do NOT add `Co-authored-by:` trailers. Repo convention is author-only.
+
+- **BRL cost-of-debt clamp (2026-12-18):** Rd clamped to [3%, 15%] after-tax
+  for BRL tickers, disclosed via assumptions + a clamped badge. BBAS3's
+  fair value shifted 14.25 → 39.96 because bank EPV/EVA is WACC-sensitive.
+  Accepted as-is (2026-12-19) — the clamp is honest, the disclosure is
+  present, and 133% raw Rd was nonsensical. If bank model methodology is
+  revisited later, consider sector-specific Rd handling.
