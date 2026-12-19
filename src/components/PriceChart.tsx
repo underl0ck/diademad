@@ -4,20 +4,22 @@ import {
   type IChartApi, type Time,
 } from "lightweight-charts";
 import type { FairValueHistoryPoint, PriceSeries } from "../lib/valuation/types";
+import { fmtCurrency } from "../lib/format";
 
 interface Props {
   series: PriceSeries;
   fairValue: number | null;
   fairValueHistory?: FairValueHistoryPoint[];
+  currency: string;
 }
 
 const UP = "#60a5fa";
 const FAIR = "#00A65A";
 
-export function PriceChart({ series, fairValue, fairValueHistory = [] }: Props) {
+export function PriceChart({ series, fairValue, fairValueHistory = [], currency }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
-  const [tip, setTip] = useState<{ x: number; y: number; date: string; value: number; raw?: number | null } | null>(null);
+  const [tip, setTip] = useState<{ left: number; y: number; date: string; value: number; raw?: number | null } | null>(null);
 
   useEffect(() => {
     const points = series.points.filter((point) => Number.isFinite(point.close) && point.close > 0);
@@ -82,7 +84,9 @@ export function PriceChart({ series, fairValue, fairValueHistory = [] }: Props) 
       }
       const date = String(param.time);
       const raw = byDate.get(date)?.rawFamilyAverage;
-      setTip({ x: param.point.x, y: param.point.y, date, value: d.value, raw });
+      const maxLeft = Math.max(0, (ref.current?.clientWidth ?? 0) - 190);
+      const left = Math.max(0, Math.min(param.point.x + 8, maxLeft));
+      setTip({ left, y: param.point.y, date, value: d.value, raw });
     });
 
     chart.timeScale().fitContent();
@@ -101,12 +105,15 @@ export function PriceChart({ series, fairValue, fairValueHistory = [] }: Props) 
         {tip && (
           <div
             className="pointer-events-none absolute z-10 rounded border border-gray-700 bg-gray-900/95 px-2 py-1 text-[10px] text-gray-200"
-            style={{ left: Math.min(tip.x + 8, 260), top: Math.max(tip.y - 40, 0) }}
+            style={{
+              left: tip.left,
+              top: Math.max(tip.y - 40, 0),
+            }}
           >
             <div className="text-gray-400">{tip.date}</div>
-            <div>Intrinsic fair value: {tip.value.toFixed(2)}</div>
+            <div>Intrinsic fair value: {fmtCurrency(tip.value, currency)}</div>
             {tip.raw != null && Math.abs(tip.raw - tip.value) > 0.01 && (
-              <div className="text-amber-300">Raw: {tip.raw.toFixed(2)} (capped)</div>
+              <div className="text-amber-300">Raw: {fmtCurrency(tip.raw, currency)} (capped)</div>
             )}
           </div>
         )}

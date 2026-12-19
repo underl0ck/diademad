@@ -20,9 +20,9 @@ export default function Landing() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-6">
+    <div className="flex min-h-screen flex-col items-center justify-center px-4 sm:px-6">
       <div className="w-full max-w-md space-y-8 text-center">
-        <div className="flex items-center justify-center gap-3 text-xs text-gray-500">
+        <div className="flex flex-wrap items-center justify-center gap-3 text-xs text-gray-500">
           {isLoading ? null : me ? (
             <>
               <span>Signed in as <span className="text-gray-200">@{me.github_login}</span></span>
@@ -58,9 +58,11 @@ export default function Landing() {
         )}
 
         <div className="space-y-6">
-          <h1 className="text-4xl font-semibold tracking-tight">diademad</h1>
+          <h1 className="text-4xl font-semibold tracking-tight">
+            <Link to="/" className="hover:text-gray-300">diademad</Link>
+          </h1>
           <p className="text-sm text-gray-400">
-            Consensus fair value from independent valuation models and a 0–100 health score.
+            Consensus fair value from independent valuation models.
           </p>
           <form onSubmit={(e) => { e.preventDefault(); go(input); }} className="flex gap-2">
             <input
@@ -68,13 +70,13 @@ export default function Landing() {
               value={input}
               onChange={(e) => setInput(e.target.value.toUpperCase())}
               placeholder="Ticker (e.g. ITUB)"
-              className="flex-1 rounded border border-gray-700 bg-gray-800 px-3 py-2 text-sm uppercase outline-none focus:border-gray-500"
+              className="min-w-0 flex-1 rounded border border-gray-700 bg-gray-800 px-3 py-2 text-sm uppercase outline-none focus:border-gray-500"
             />
             <button type="submit" className="rounded bg-bull px-4 py-2 text-sm font-medium text-white hover:opacity-90">
               Analyze
             </button>
           </form>
-          <div className="flex items-center justify-center gap-2 text-xs text-gray-500">
+          <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-gray-500">
             <span>Quick picks:</span>
             {QUICK.map((t) => (
               <button key={t} onClick={() => go(t)} className="rounded border border-gray-700 px-2 py-1 hover:border-gray-500">

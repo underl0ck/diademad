@@ -30,7 +30,7 @@ export function WatchlistStrip() {
             </Link>
             <button
               onClick={() => remove.mutate(e.ticker)}
-              className="ml-1 rounded px-1 text-xs text-gray-500 opacity-0 transition group-hover:opacity-100 hover:text-bear"
+              className="ml-1 rounded px-1 text-xs text-gray-500 hover:text-bear"
               title="Remove"
             >
               ×

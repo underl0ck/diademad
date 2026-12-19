@@ -120,7 +120,7 @@ export default function SymbolPage() {
   return (
     <div className="min-h-screen">
       <header className="border-b border-gray-800">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
           <Link to="/" className="text-lg font-semibold tracking-tight hover:text-gray-300">
             diademad
           </Link>
@@ -137,7 +137,7 @@ export default function SymbolPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <div className="mb-8">
           <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
             <span className="text-gray-400">{f.name}</span>
@@ -165,6 +165,9 @@ export default function SymbolPage() {
               </>
             ) : "N/A"}
           </h1>
+          <Link to="/methodology" className="mt-1 inline-block text-xs text-gray-500 hover:text-gray-300">
+            How we calculate this →
+          </Link>
           {severeMismatch && !hasIntrinsic && (
             <p className="mt-2 text-sm text-amber-300/90">
               Currency data mismatch detected — cannot compute reliably
@@ -218,7 +221,7 @@ export default function SymbolPage() {
                   }
                   if (warning === "eps_ttm_divergent" && f.epsDivergence) {
                     const div = f.epsDivergence;
-                    return `EPS TTM ${div.epsTTM.toFixed(2)} vs NI/shares ${div.impliedEps.toFixed(2)} (${div.ratio.toFixed(2)}x)`;
+                    return `EPS TTM ${fmtCurrency(div.epsTTM, f.currency)} vs NI/shares ${fmtCurrency(div.impliedEps, f.currency)} (${div.ratio.toFixed(2)}x)`;
                   }
                   return warning;
                 })
@@ -236,7 +239,7 @@ export default function SymbolPage() {
               </div>
               <div className="min-w-0 space-y-6 lg:col-span-2 lg:order-1">
                 <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
-                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} fairValueHistory={series.fairValueHistory} />
+                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} fairValueHistory={series.fairValueHistory} currency={f.currency} />
                 </Card>
                 <Card
                   title="Valuation models"
@@ -257,7 +260,7 @@ export default function SymbolPage() {
             <>
               <div className="min-w-0 space-y-6 lg:col-span-2">
                 <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
-                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} fairValueHistory={series.fairValueHistory} />
+                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} fairValueHistory={series.fairValueHistory} currency={f.currency} />
                 </Card>
                 <Card title="Valuation families" subtitle="Equal-weighted family medians">
                   <FamilyOverview consensus={consensus} currency={f.currency} results={results} />
