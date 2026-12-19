@@ -25,6 +25,11 @@ export function PriceChart({ series, fairValue, fairValueHistory = [], currency 
     const points = series.points.filter((point) => Number.isFinite(point.close) && point.close > 0);
     if (!ref.current || points.length === 0) return;
 
+    const code = currency.trim().toUpperCase();
+    const priceFormatter = new Intl.NumberFormat(code === "BRL" ? "pt-BR" : "en-US", {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
     const chart = createChart(ref.current, {
       layout: {
         background: { type: ColorType.Solid, color: "transparent" },
@@ -33,6 +38,9 @@ export function PriceChart({ series, fairValue, fairValueHistory = [], currency 
       grid: {
         vertLines: { visible: false },
         horzLines: { visible: false },
+      },
+      localization: {
+        priceFormatter: (value: number) => priceFormatter.format(value),
       },
       rightPriceScale: { borderColor: "#374151" },
       timeScale: { borderColor: "#374151" },
@@ -92,7 +100,7 @@ export function PriceChart({ series, fairValue, fairValueHistory = [], currency 
     chart.timeScale().fitContent();
 
     return () => { chart.remove(); chartRef.current = null; };
-  }, [series, fairValue, fairValueHistory]);
+  }, [series, fairValue, fairValueHistory, currency]);
 
   const sparseHistory = fairValueHistory.length > 0 && fairValueHistory.length < 7
     ? fairValueHistory

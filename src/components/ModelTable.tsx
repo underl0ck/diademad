@@ -239,7 +239,7 @@ function Row({
             </div>
             <div className="text-xs text-gray-500">{catLabel}</div>
           </summary>
-          <dl className="mt-2 grid grid-cols-2 gap-1 text-xs text-gray-500">
+          <dl className="mt-2 grid grid-cols-1 gap-1 text-xs text-gray-500">
             {Object.entries(result.inputs).map(([k, v]) => (
               <div key={k} className="flex justify-between gap-2">
                 <dt>{k}</dt>

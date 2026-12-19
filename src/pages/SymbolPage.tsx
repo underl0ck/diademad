@@ -104,6 +104,8 @@ export default function SymbolPage() {
 
   const f = data.fundamentals;
   const { consensus, results } = data;
+  const intrinsicTotal = results.filter((result) => result.category !== "market").length;
+  const hasAnalystBenchmark = results.some((result) => result.category === "market");
   const upside = consensus.varianceVsPrice >= 0;
   const hasIntrinsic = consensus.intrinsicFairValue !== null && consensus.intrinsicFairValue > 0;
   const severeMismatch = consensus.currencyMismatchSevere;
@@ -243,7 +245,7 @@ export default function SymbolPage() {
                 </Card>
                 <Card
                   title="Valuation models"
-                  subtitle={`${consensus.applicableCount} of ${consensus.totalCount} intrinsic models${consensus.marketExpectations != null ? " · 1 analyst benchmark excluded from intrinsic value" : ""}`}
+                  subtitle={`${consensus.applicableCount} of ${intrinsicTotal} intrinsic models${hasAnalystBenchmark ? " · 1 analyst benchmark excluded from intrinsic value" : ""}`}
                 >
                   <ModelTable
                     results={results}

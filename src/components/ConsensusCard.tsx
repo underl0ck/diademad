@@ -132,18 +132,33 @@ export function ConsensusCard({
           )}
         </div>
 
-        <div className="rounded bg-gray-950/40 p-3">
+        <div
+          className={
+            consensus.marketExpectations != null
+              ? "rounded bg-gray-950/40 p-3"
+              : "flex items-baseline justify-between gap-3 rounded bg-gray-950/40 px-3 py-2"
+          }
+        >
           <div className="text-xs uppercase tracking-wider text-gray-500">
             Market expectations (analysts)
           </div>
-          <div className="font-mono text-lg text-gray-100">
-            {consensus.marketExpectations != null
-              ? fmtCurrency(consensus.marketExpectations, currency)
-              : "N/A"}
-          </div>
-          <div className="break-words text-xs text-gray-500">
-            Market expectations reflect analyst consensus and may include future growth not yet in historical cash flows. This is excluded from intrinsic valuation.
-          </div>
+          {consensus.marketExpectations != null ? (
+            <>
+              <div className="font-mono text-lg text-gray-100">
+                {fmtCurrency(consensus.marketExpectations, currency)}
+              </div>
+              <div className="break-words text-xs text-gray-500">
+                Market expectations reflect analyst consensus and may include future growth not yet in historical cash flows. This is excluded from intrinsic valuation.
+              </div>
+            </>
+          ) : (
+            <div
+              className="font-mono text-xs text-gray-500"
+              title="Market expectations reflect analyst consensus and may include future growth not yet in historical cash flows. This is excluded from intrinsic valuation."
+            >
+              N/A
+            </div>
+          )}
         </div>
 
         <dl className="grid grid-cols-1 gap-3 text-xs sm:grid-cols-3">
