@@ -11,7 +11,7 @@ const STATE_TTL = 600;
 
 const auth = new Hono<AuthEnv>();
 
-// Rate limit only the OAuth initiation/callback endpoints, not /me or /logout.
+// Rate limit OAuth initiation/callback endpoints and /me; logout is not rate limited.
 auth.get("/login", rateLimit("HEAVY_LIMITER"), (c) => {
   const state = crypto.randomUUID();
   const origin = new URL(c.req.url).origin;
@@ -320,8 +320,9 @@ auth.post("/logout", async (c) => {
   return c.json({ ok: true });
 });
 
-auth.get("/me", (c) => {
+auth.get("/me", rateLimit("API_LIMITER"), (c) => {
   const user = c.get("user");
+  c.header("Cache-Control", "no-store");
   return c.json({ user });
 });
 

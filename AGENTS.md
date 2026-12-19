@@ -86,3 +86,16 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
   Accepted as-is (2026-12-19) — the clamp is honest, the disclosure is
   present, and 133% raw Rd was nonsensical. If bank model methodology is
   revisited later, consider sector-specific Rd handling.
+
+- **SPA fallback shadows arbitrary paths:** the worker serves
+  index.html for any unmatched path — /admin, /debug, /metrics all
+  return 200 (the SPA shell). Not a leak (no admin routes exist),
+  but any future admin/internal route must be registered BEFORE the
+  SPA fallback or it will be shadowed. Currently no admin routes exist.
+- **Rate limiting status (2026-12):** API_LIMITER / HEAVY_LIMITER
+  bindings are configured in wrangler.jsonc + Cloudflare dashboard
+  but do NOT enforce on workers.dev (Cloudflare Free tier limitation
+  — 65+ requests return 200 not 429). Middleware + config are correct
+  and will enforce automatically on Workers Paid plan or via WAF Rate
+  Limiting Rules on a custom domain. Defense-in-depth: keep the
+  worker-level middleware in place; add WAF rules post-domain-migration.

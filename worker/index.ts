@@ -42,6 +42,8 @@ app.use("/api/series/:ticker", async (c, next) => {
 
 app.use("*", withSession);
 
+app.use("/api/health", rateLimit("API_LIMITER"));
+
 app.get("/api/health", (c) =>
   c.json({ ok: true, app: "diademad", ts: new Date().toISOString() })
 );
