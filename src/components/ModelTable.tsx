@@ -43,15 +43,12 @@ export function ModelTable({
     const cat = a.category.localeCompare(b.category);
     return cat !== 0 ? cat : a.modelName.localeCompare(b.modelName);
   });
-  const [expandedFamilies, setExpandedFamilies] = useState<Set<ModelCategory>>(() =>
-    typeof window !== "undefined" && window.matchMedia("(min-width: 768px)").matches
-      ? new Set(FAMILY_ORDER)
-      : new Set(),
-  );
+  const [expandedFamilies, setExpandedFamilies] = useState<Set<ModelCategory>>(() => new Set());
   const groups = FAMILY_ORDER.map((category) => ({
     category,
     results: sorted.filter((result) => result.category === category),
   })).filter((group) => group.results.length > 0);
+  const allExpanded = groups.length > 0 && groups.every(({ category }) => expandedFamilies.has(category));
 
   function toggleFamily(category: ModelCategory) {
     setExpandedFamilies((current) => {
@@ -62,6 +59,10 @@ export function ModelTable({
     });
   }
 
+  function toggleAllFamilies() {
+    setExpandedFamilies(allExpanded ? new Set() : new Set(groups.map(({ category }) => category)));
+  }
+
   const peerSourceLabel = peerSource === "yahoo_fallback"
     ? "Industry standard fallbacks"
     : peerSource === "live"
@@ -69,8 +70,18 @@ export function ModelTable({
       : null;
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full text-sm">
+    <div>
+      <div className="mb-2 flex justify-end">
+        <button
+          type="button"
+          onClick={toggleAllFamilies}
+          className="rounded border border-gray-700 px-2 py-1 text-xs text-gray-400 hover:border-gray-500 hover:text-gray-200"
+        >
+          {allExpanded ? "Collapse all" : "Expand all"}
+        </button>
+      </div>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
         <thead className="text-xs uppercase tracking-wide text-gray-500">
           <tr className="border-b border-gray-800">
             <th className="px-2 py-2 text-left">
@@ -140,7 +151,8 @@ export function ModelTable({
             </Fragment>
           );
         })}
-      </table>
+        </table>
+      </div>
     </div>
   );
 }

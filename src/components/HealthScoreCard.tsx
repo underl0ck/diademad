@@ -40,11 +40,11 @@ export function HealthScoreCard({ health, sector }: { health: HealthScore; secto
       </div>
       <div className="space-y-4 p-4">
         <div className="flex items-baseline gap-2">
-          <div className="text-4xl font-semibold">{health.composite.toFixed(0)}</div>
+          <div className="text-2xl font-medium">{health.composite.toFixed(0)}</div>
           <div className="text-sm text-gray-500">/ 100</div>
         </div>
-        <div className="h-2 overflow-hidden rounded bg-gray-800">
-          <div className="h-full bg-bull" style={{ width: `${health.composite}%` }} />
+        <div className="h-1 overflow-hidden rounded bg-gray-800">
+          <div className="h-full bg-gray-500" style={{ width: `${health.composite}%` }} />
         </div>
         <ul className="space-y-3 text-sm">
           {subs.map(([key, sub]) => (
@@ -55,8 +55,8 @@ export function HealthScoreCard({ health, sector }: { health: HealthScore; secto
                     {LABELS[key]}
                     {key === "momentum" && typeof sub.inputs.ret12M === "number" && (
                       <span className="ml-1.5 text-xs text-gray-500">
-                        ({sub.inputs.ret12M < 0 ? "underperformed" : "outperformed"}{" "}
-                        {Math.abs(sub.inputs.ret12M * 100).toFixed(0)}% over 12M)
+                        (12M relative return: {sub.inputs.ret12M < 0 ? "−" : "+"}
+                        {Math.abs(sub.inputs.ret12M * 100).toFixed(0)}%)
                       </span>
                     )}
                   </span>
