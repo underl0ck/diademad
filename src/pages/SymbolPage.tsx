@@ -164,6 +164,11 @@ export default function SymbolPage() {
                     *
                   </span>
                 )}
+                {consensus.modelAgreement !== "High" && (
+                  <span className="ml-2 align-baseline text-sm font-normal text-gray-500">
+                    · {consensus.modelAgreement} agreement
+                  </span>
+                )}
               </>
             ) : "N/A"}
           </h1>

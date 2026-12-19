@@ -10,6 +10,12 @@ const LABELS: Record<Exclude<keyof HealthScore, "composite">, string> = {
   relativeValue: "Relative value",
 };
 
+function subScoreTone(value: number): { text: string; bar: string } {
+  if (value < 40) return { text: "text-red-400", bar: "bg-red-500" };
+  if (value <= 70) return { text: "text-amber-400", bar: "bg-amber-500" };
+  return { text: "text-emerald-400", bar: "bg-emerald-500" };
+}
+
 export function HealthScoreCard({ health, sector }: { health: HealthScore; sector: string }) {
   const subs = (Object.keys(LABELS) as Array<keyof typeof LABELS>).map(
     (k) => [k, health[k]] as [keyof typeof LABELS, SubScore],
@@ -60,10 +66,10 @@ export function HealthScoreCard({ health, sector }: { health: HealthScore; secto
                       </span>
                     )}
                   </span>
-                  <span className="font-mono">{sub.value.toFixed(0)}</span>
+                  <span className={`font-mono ${subScoreTone(sub.value).text}`}>{sub.value.toFixed(0)}</span>
                 </summary>
                 <div className="mt-2 h-1 overflow-hidden rounded bg-gray-800">
-                  <div className="h-full bg-gray-500" style={{ width: `${sub.value}%` }} />
+                  <div className={`h-full ${subScoreTone(sub.value).bar}`} style={{ width: `${sub.value}%` }} />
                 </div>
                 <dl className="mt-2 grid grid-cols-2 gap-1 text-xs text-gray-500">
                   {Object.entries(sub.inputs).map(([k, v]) => (

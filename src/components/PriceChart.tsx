@@ -105,6 +105,10 @@ export function PriceChart({ series, fairValue, fairValueHistory = [], currency 
   const sparseHistory = fairValueHistory.length > 0 && fairValueHistory.length < 7
     ? fairValueHistory
     : null;
+  const locale = currency.trim().toUpperCase() === "BRL" ? "pt-BR" : "en-US";
+  const sinceDate = sparseHistory
+    ? formatHistoryDate(sparseHistory[0].date, locale)
+    : null;
 
   return (
     <div>
@@ -128,9 +132,20 @@ export function PriceChart({ series, fairValue, fairValueHistory = [], currency 
       </div>
       {sparseHistory && (
         <p className="mt-2 text-xs text-gray-500">
-          Fair value history: {sparseHistory.length} data {sparseHistory.length === 1 ? "point" : "points"} since {sparseHistory[0].date}
+          Fair value history: {sparseHistory.length} data {sparseHistory.length === 1 ? "point" : "points"} since {sinceDate}
         </p>
       )}
     </div>
+  );
+}
+
+function formatHistoryDate(date: string, locale: string): string {
+  const parsed = new Date(`${date}T00:00:00`);
+  if (Number.isNaN(parsed.getTime())) return date;
+  return parsed.toLocaleDateString(
+    locale,
+    locale === "pt-BR"
+      ? { day: "2-digit", month: "2-digit" }
+      : { month: "short", day: "numeric" },
   );
 }
