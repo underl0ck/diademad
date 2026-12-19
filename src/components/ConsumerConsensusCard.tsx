@@ -100,7 +100,7 @@ export function ConsumerConsensusCard({
 
         {consensus.excluded.length > 0 && (
           <details className="text-xs">
-            <summary className="cursor-pointer text-gray-400 hover:text-gray-200">
+            <summary className="cursor-pointer text-gray-400 transition-colors duration-150 hover:text-gray-200">
               Why are {consensus.excluded.length} models excluded?
             </summary>
             <ul className="mt-2 space-y-1 text-gray-500">

@@ -56,7 +56,7 @@ export function HealthScoreCard({ health, sector }: { health: HealthScore; secto
           {subs.map(([key, sub]) => (
             <li key={key}>
               <details>
-                <summary className="flex cursor-pointer items-baseline justify-between gap-2 hover:text-gray-200">
+                <summary className="flex cursor-pointer items-baseline justify-between gap-2 transition-colors duration-150 hover:text-gray-200">
                   <span>
                     {LABELS[key]}
                     {key === "momentum" && typeof sub.inputs.ret12M === "number" && (

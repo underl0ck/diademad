@@ -23,14 +23,14 @@ export function WatchlistStrip() {
         {entries.map((e) => (
           <span
             key={e.ticker}
-            className="group flex items-center gap-1 rounded border border-gray-700 bg-gray-800/50 pl-2 pr-1 py-1 text-sm hover:border-gray-500"
+            className="group flex items-center gap-1 rounded border border-gray-700 bg-gray-800/50 pl-2 pr-1 py-1 text-sm transition-colors duration-150 hover:border-gray-500"
           >
-            <Link to={`/symbol/${e.ticker}`} className="hover:text-white">
+            <Link to={`/symbol/${e.ticker}`} className="transition-colors duration-150 hover:text-white">
               {e.ticker}
             </Link>
             <button
               onClick={() => remove.mutate(e.ticker)}
-              className="ml-1 rounded px-1 text-xs text-gray-500 hover:text-bear"
+              className="ml-1 rounded px-1 text-xs text-gray-500 transition-colors duration-150 hover:text-bear"
               title="Remove"
             >
               ×

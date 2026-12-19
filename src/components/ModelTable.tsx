@@ -75,7 +75,7 @@ export function ModelTable({
         <button
           type="button"
           onClick={toggleAllFamilies}
-          className="rounded border border-gray-700 px-2 py-1 text-xs text-gray-400 hover:border-gray-500 hover:text-gray-200"
+          className="rounded border border-gray-700 px-2 py-1 text-xs text-gray-400 transition-colors duration-150 hover:border-gray-500 hover:text-gray-200"
         >
           {allExpanded ? "Collapse all" : "Expand all"}
         </button>
@@ -116,7 +116,7 @@ export function ModelTable({
                       aria-expanded={expanded}
                       aria-controls={familyId}
                       onClick={() => toggleFamily(category)}
-                      className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded bg-gray-950/40 px-3 py-2 text-left hover:bg-gray-800/50"
+                      className="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded bg-gray-950/40 px-3 py-2 text-left transition-colors duration-150 hover:bg-gray-800/50"
                     >
                       <span className="font-medium text-gray-200">
                         {FAMILY_LABELS[category]} — {median != null ? fmtCurrency(median, currency) : "N/A"} — {applicableCount} of {familyResults.length} models
@@ -137,7 +137,10 @@ export function ModelTable({
                   </td>
                 </tr>
               </tbody>
-              <tbody id={familyId} hidden={!expanded}>
+              <tbody
+                id={familyId}
+                className={`family-rows${expanded ? " is-open" : ""}`}
+              >
                 {familyResults.map((result) => (
                   <Row
                     key={result.modelId}
@@ -190,7 +193,7 @@ function Row({
   const tone = variance > 0 ? "text-bull" : "text-bear";
 
   return (
-    <tr className="border-b border-gray-800/50 hover:bg-gray-800/30">
+    <tr className="border-b border-gray-800/50 transition-colors duration-150 hover:bg-gray-800/30">
       <td className="px-2 py-2">
         <details>
           <summary className="cursor-pointer">

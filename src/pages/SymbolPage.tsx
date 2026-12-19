@@ -57,7 +57,7 @@ export default function SymbolPage() {
               <p className="text-sm text-amber-400">{upper} was renamed to {replacement}.</p>
               <Link
                 to={`/symbol/${replacement}`}
-                className="inline-block rounded border border-amber-500/50 bg-amber-950/20 px-3 py-1 text-xs text-amber-300 hover:bg-amber-900/30"
+                className="inline-block rounded border border-amber-500/50 bg-amber-950/20 px-3 py-1 text-xs text-amber-300 transition-colors duration-150 hover:bg-amber-900/30"
               >
                 View {replacement}
               </Link>
@@ -80,7 +80,7 @@ export default function SymbolPage() {
               ? "Live valuation currently supports B3 (Brazil) tickers only. US/global coverage is not wired."
               : String(valuation.error)}
           </p>
-          <Link to="/" className="inline-block text-xs text-gray-400 underline hover:text-gray-200">Back</Link>
+          <Link to="/" className="inline-block text-xs text-gray-400 underline transition-colors duration-150 hover:text-gray-200">Back</Link>
         </div>
       </Centered>
     );
@@ -92,7 +92,7 @@ export default function SymbolPage() {
         <div className="max-w-md space-y-3 text-center">
           <p className="text-lg font-medium text-gray-100">{upper || "Symbol"}</p>
           <p className="text-sm text-gray-300">Price history unavailable for this ticker.</p>
-          <Link to="/" className="inline-block text-xs text-gray-400 underline hover:text-gray-200">Back</Link>
+          <Link to="/" className="inline-block text-xs text-gray-400 underline transition-colors duration-150 hover:text-gray-200">Back</Link>
         </div>
       </Centered>
     );
@@ -117,7 +117,7 @@ export default function SymbolPage() {
     <div className="min-h-screen">
       <header className="border-b border-gray-800">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link to="/" className="text-lg font-semibold tracking-tight hover:text-gray-300">
+          <Link to="/" className="text-lg font-semibold tracking-tight transition-colors duration-150 hover:text-gray-300">
             diademad
           </Link>
           <div className="flex items-center gap-2 text-xs">
@@ -166,7 +166,7 @@ export default function SymbolPage() {
               </>
             ) : "N/A"}
           </h1>
-          <Link to="/methodology" className="mt-1 inline-block text-xs text-gray-500 hover:text-gray-300">
+          <Link to="/methodology" className="mt-1 inline-block text-xs text-gray-500 transition-colors duration-150 hover:text-gray-300">
             How we calculate this →
           </Link>
           {severeMismatch && !hasIntrinsic && (

@@ -42,7 +42,7 @@ export default function MethodologyPage() {
       <header className="border-b border-gray-800">
         <div className="mx-auto flex max-w-4xl items-center justify-between px-4 py-4 sm:px-6">
           <div className="flex items-center gap-4">
-            <Link to="/" className="text-lg font-semibold tracking-tight hover:text-gray-300">
+            <Link to="/" className="text-lg font-semibold tracking-tight transition-colors duration-150 hover:text-gray-300">
               diademad
             </Link>
             <span className="hidden text-gray-700 sm:inline">/</span>
@@ -54,7 +54,7 @@ export default function MethodologyPage() {
 
       <main className="mx-auto max-w-4xl space-y-10 px-4 py-10 sm:px-6">
         <div>
-          <Link to="/" className="inline-block text-xs text-gray-500 hover:text-gray-300">
+          <Link to="/" className="inline-block text-xs text-gray-500 transition-colors duration-150 hover:text-gray-300">
             ← Home
           </Link>
           <div className="mt-3 space-y-2">
