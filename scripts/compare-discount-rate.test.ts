@@ -8,6 +8,7 @@ import {
   PANEL_TICKERS,
   buildBaseline,
   compareBaselines,
+  consensusClampedForRow,
   coverageForRow,
   evaluateFixture,
   familyDispersionOf,
@@ -124,6 +125,13 @@ describe("current valuation pipeline on frozen fixtures", () => {
     expect(mglu?.clampedBeta).toBe(2);
     expect(mglu?.costOfEquity).toBeCloseTo(0.2475, 8);
     expect(mglu?.flags.reAtOrBelowSelic).toBe(false);
+  });
+
+  it("records consensus_clamped per ticker when the [0.2x, 5x] clamp changes the value", () => {
+    const baseline = buildBaseline({ generatedAt: "fixed" });
+    expect(baseline.tickers.every((row) => typeof row.consensus_clamped === "boolean")).toBe(true);
+    expect(baseline.tickers.find((row) => row.ticker === "MGLU3")?.consensus_clamped).toBe(true);
+    expect(baseline.tickers.find((row) => row.ticker === "WEGE3")?.consensus_clamped).toBe(false);
   });
 
   it("computes family dispersion from intrinsic family medians only and uses the formula", () => {
@@ -340,6 +348,69 @@ describe("--compare baseline diff", () => {
     });
     const report = formatComparisonReport(comparison);
     expect(report).toMatch(/\| LEGACY3 \| 1 \| 1 \| yes \| 2 \| 2 \| no \|/);
+  });
+
+  it("reports consensus clamp changes and derives the flag for legacy snapshots", () => {
+    const clampedMedians = {
+      cash_flow: 100,
+      earnings: 100,
+      multiple: null,
+      dividend: null,
+      asset: null,
+      market: null,
+    };
+    const unclampedMedians = {
+      cash_flow: 12,
+      earnings: 8,
+      multiple: null,
+      dividend: null,
+      asset: null,
+      market: null,
+    };
+    const legacyClamped = baseRow({
+      ticker: "CLAMP3",
+      price: 10,
+      familyMedians: clampedMedians,
+      intrinsicFairValue: 50,
+    });
+    const legacyUnclamped = baseRow({
+      ticker: "CLAMP3",
+      price: 10,
+      familyMedians: unclampedMedians,
+      intrinsicFairValue: 10,
+    });
+
+    expect(consensusClampedForRow(legacyClamped)).toBe(true);
+    expect(consensusClampedForRow(legacyUnclamped)).toBe(false);
+    expect(
+      consensusClampedForRow(
+        baseRow({
+          ticker: "CLAMP3",
+          price: 10,
+          familyMedians: unclampedMedians,
+          intrinsicFairValue: 10,
+          consensus_clamped: true,
+        }),
+      ),
+    ).toBe(true);
+
+    const before = makeBaseline([legacyClamped]);
+    const after = makeBaseline([
+      baseRow({
+        ticker: "CLAMP3",
+        price: 10,
+        familyMedians: unclampedMedians,
+        intrinsicFairValue: 10,
+        consensus_clamped: false,
+      }),
+    ]);
+    const comparison = compareBaselines(before, after);
+    expect(comparison.consensusClamp).toEqual([
+      { ticker: "CLAMP3", before: true, after: false },
+    ]);
+    const report = formatComparisonReport(comparison);
+    expect(report).toContain("## Consensus clamp ([0.2x, 5x] of price)");
+    expect(report).toMatch(/\| CLAMP3 \| clamped \| not clamped \|/);
   });
 
   it("supports CLI argument parsing and compare mode output", () => {
