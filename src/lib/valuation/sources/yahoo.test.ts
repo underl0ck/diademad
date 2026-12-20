@@ -233,7 +233,6 @@ describe("mapYahooToFundamentals currency", () => {
 
     expect(fundamentals?.currency).toBe("BRL");
     expect(fundamentals?.riskFreeRate).toBeCloseTo(0.1375, 5);
-    expect(fundamentals?.dataWarnings).toContain("macro_rate_fallback_constant");
   });
 
   it("maps financialData.financialCurrency to reportingCurrency", () => {

@@ -38,7 +38,6 @@ export const RISK_FREE_RATE_STALE_DAYS = 60;
 
 export const WARNING_CURRENCY_UNKNOWN_RISK_FREE_FALLBACK =
   "currency_unknown_risk_free_fallback";
-export const WARNING_MACRO_RATE_FALLBACK_CONSTANT = "macro_rate_fallback_constant";
 export const WARNING_RISK_FREE_RATE_STALE = "risk_free_rate_stale";
 export const WARNING_COST_OF_EQUITY_BELOW_RISK_FREE =
   "cost_of_equity_below_risk_free";
@@ -130,7 +129,6 @@ export function applyMacroAssumptions(
   macroRates: MacroRateMap = {},
   options: { unknownCurrencyFallback?: boolean } = {},
 ): Fundamentals {
-  const code = (f.currency ?? "").trim().toUpperCase();
   const resolved = options.unknownCurrencyFallback
     ? {
         currency: "USD",
@@ -140,14 +138,9 @@ export function applyMacroAssumptions(
         usedFallback: true,
       }
     : resolveRiskFreeRate(f.currency, macroRates);
-  const macroRateAvailable =
-    (code === "BRL" || code === "USD") && macroRates[code] != null;
   const warnings = new Set(f.dataWarnings ?? []);
   if (resolved.usedFallback) {
     warnings.add(WARNING_CURRENCY_UNKNOWN_RISK_FREE_FALLBACK);
-  }
-  if (options.unknownCurrencyFallback === true || !macroRateAvailable) {
-    warnings.add(WARNING_MACRO_RATE_FALLBACK_CONSTANT);
   }
   if (isRiskFreeRateStale(resolved.asOf, f.asOf)) {
     warnings.add(WARNING_RISK_FREE_RATE_STALE);
