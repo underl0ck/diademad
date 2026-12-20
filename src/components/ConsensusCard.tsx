@@ -73,9 +73,14 @@ export function ConsensusCard({
   const undervalued = consensus.varianceVsPrice > 0;
   const toneClass = undervalued ? "text-bull" : "text-bear";
   const label = undervalued ? "Undervalued" : "Overvalued";
-  const clamped = consensus.intrinsicFairValue !== null
-    && consensus.intrinsicFairValue > 0
-    && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
+  const withheld = consensus.headlineStatus === "withheld";
+  const withheldReasonText = consensus.headlineWithheldReasons
+    .map((reason) =>
+      reason === "consensus_clamped"
+        ? "Models disagree too widely"
+        : "Not enough independent models",
+    )
+    .join(" and ");
   const spreadTitle = consensus.spread > 0
     ? `Fair values span ${consensus.spread.toFixed(1)}× (max/min) across intrinsic models.${consensus.spread >= 3 ? " Models disagree widely." : ""}`
     : undefined;
@@ -101,9 +106,11 @@ export function ConsensusCard({
           <div className={`text-4xl font-semibold ${severeMismatch ? "text-amber-300" : ""}`}>
             {severeMismatch && !hasIntrinsic
               ? "Valuation unavailable"
-              : hasIntrinsic
-                ? fmtCurrency(consensus.intrinsicFairValue!, currency)
-                : "N/A"}
+              : withheld
+                ? "Fair value withheld"
+                : hasIntrinsic
+                  ? fmtCurrency(consensus.intrinsicFairValue!, currency)
+                  : "N/A"}
           </div>
           {familyRange && consensus.modelAgreement !== "High" ? (
             <div className="text-xs text-gray-500">
@@ -118,6 +125,10 @@ export function ConsensusCard({
             <div className="text-sm text-amber-300/90">
               Based on {intrinsicFamilyCount} families (currency mismatch excluded)
             </div>
+          ) : withheld ? (
+            <div className="text-sm text-gray-500">
+              {withheldReasonText}
+            </div>
           ) : hasIntrinsic ? (
             <div className={`text-sm ${toneClass}`}>
               {label} · {fmtPct(consensus.varianceVsPrice, 2, currency)} vs. {fmtCurrency(currentPrice, currency)}
@@ -125,7 +136,7 @@ export function ConsensusCard({
           ) : (
             <div className="text-sm text-gray-500">No applicable intrinsic models</div>
           )}
-          {clamped && (
+          {consensus.consensusClamped && !withheld && (
             <div className="mt-1 text-xs text-gray-500">
               Raw family average {fmtCurrency(consensus.mean, currency)} — clamped to [0.2×, 5×] of price
             </div>
