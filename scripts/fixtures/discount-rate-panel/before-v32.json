@@ -1,0 +1,2404 @@
+{
+  "schemaVersion": 1,
+  "harness": "compare-discount-rate",
+  "pipelineCacheKey": "v32:valuation",
+  "selicReference": 0.1375,
+  "generatedAt": "2026-12-20T14:02:25.678Z",
+  "panel": [
+    "WEGE3",
+    "GRND3",
+    "ITUB4",
+    "BBAS3",
+    "BBDC4",
+    "ITSA4",
+    "PETR4",
+    "VALE3",
+    "SUZB3",
+    "GGBR4",
+    "ABEV3",
+    "JBSS3",
+    "MGLU3",
+    "LREN3",
+    "RENT3",
+    "EGIE3",
+    "RADL3",
+    "EMBJ3"
+  ],
+  "missingTickers": [
+    "JBSS3",
+    "EGIE3"
+  ],
+  "tickers": [
+    {
+      "ticker": "WEGE3",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:21:02.722Z",
+      "price": 47.31,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0.027429661451897534,
+      "costOfDebt": 0.03,
+      "costOfDebtWasClamped": true,
+      "effectiveTaxRate": 0.16835706668293307,
+      "wacc": 0.11176020454140109,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.1,
+      "growthSource": "capped_historical",
+      "familyMedians": {
+        "cash_flow": 32.024507937285904,
+        "earnings": 13.624341555759223,
+        "multiple": 36.06263767454878,
+        "dividend": 15.454089831784454,
+        "asset": null,
+        "market": 60.6
+      },
+      "intrinsicFairValue": 24.29139424984459,
+      "familyDispersion": 0.9451962430704661,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 8,
+          "na": 0
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 4,
+          "na": 0
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 6,
+          "na": 0
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 3,
+          "na": 0
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "not_asset_heavy": 2
+      },
+      "warnings": [],
+      "flags": {
+        "rdAboveRe": false,
+        "waccAboveRe": false,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 14.582736029662918
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 15.153169839909399
+        },
+        {
+          "modelId": "fcfe",
+          "modelName": "Free Cash Flow to Equity",
+          "category": "cash_flow",
+          "fairValue": 23.305363751100078
+        },
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 13.07017543859649
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 14.14292962205083
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 13.105753489467617
+        },
+        {
+          "modelId": "eva",
+          "modelName": "Economic Value Added",
+          "category": "earnings",
+          "fairValue": 17.022089237888206
+        },
+        {
+          "modelId": "ddm",
+          "modelName": "Dividend Discount Model",
+          "category": "dividend",
+          "fairValue": 13.07017543859649
+        },
+        {
+          "modelId": "dividend_growth",
+          "modelName": "Dividend Growth (Gordon)",
+          "category": "dividend",
+          "fairValue": 17.160112359550556
+        },
+        {
+          "modelId": "pe",
+          "modelName": "P/E Multiple",
+          "category": "multiple",
+          "fairValue": 49.032984
+        },
+        {
+          "modelId": "ps",
+          "modelName": "P/S Multiple",
+          "category": "multiple",
+          "fairValue": 32.481234329489375
+        },
+        {
+          "modelId": "pb",
+          "modelName": "P/B Multiple",
+          "category": "multiple",
+          "fairValue": 24.781891093682145
+        },
+        {
+          "modelId": "ev_ebitda",
+          "modelName": "EV/EBITDA Multiple",
+          "category": "multiple",
+          "fairValue": 38.380395194643754
+        },
+        {
+          "modelId": "comps",
+          "modelName": "Comparable Companies",
+          "category": "multiple",
+          "fairValue": 33.74488015445382
+        },
+        {
+          "modelId": "dcf_5y_revenue",
+          "modelName": "DCF 5Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 42.02945341519
+        },
+        {
+          "modelId": "dcf_5y_ebitda",
+          "modelName": "DCF 5Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 40.74365212347173
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 18.178303688062364
+        },
+        {
+          "modelId": "dcf_10y_revenue",
+          "modelName": "DCF 10Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 44.20375169195749
+        },
+        {
+          "modelId": "dcf_10y_ebitda",
+          "modelName": "DCF 10Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 42.984532861854326
+        },
+        {
+          "modelId": "ev_ebit",
+          "modelName": "EV/EBIT Multiple",
+          "category": "multiple",
+          "fairValue": 42.08709426380767
+        },
+        {
+          "modelId": "dividend_multistage",
+          "modelName": "Dividend (Two-Stage)",
+          "category": "dividend",
+          "fairValue": 15.454089831784454
+        }
+      ]
+    },
+    {
+      "ticker": "GRND3",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:47:10.692Z",
+      "price": 3.49,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0.20260171694745052,
+      "costOfDebt": 0.15,
+      "costOfDebtWasClamped": true,
+      "effectiveTaxRate": 0.04864284270490146,
+      "wacc": 0.11478916708513286,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.00827666308251862,
+      "growthSource": "historical",
+      "familyMedians": {
+        "cash_flow": 4.862780282956562,
+        "earnings": 5.470982857516229,
+        "multiple": 5.467507454331826,
+        "dividend": 2.9041242636910383,
+        "asset": null,
+        "market": null
+      },
+      "intrinsicFairValue": 4.676348714623914,
+      "familyDispersion": 0.49695781165123076,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 8,
+          "na": 0
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 3,
+          "na": 1
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 6,
+          "na": 0
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 3,
+          "na": 0
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 0,
+          "na": 1
+        }
+      },
+      "naReasonCounts": {
+        "missing_inputs": 1,
+        "negative_earnings": 1,
+        "not_asset_heavy": 2
+      },
+      "warnings": [],
+      "flags": {
+        "rdAboveRe": true,
+        "waccAboveRe": true,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 4.9715371920122795
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 5.140251800038332
+        },
+        {
+          "modelId": "fcfe",
+          "modelName": "Free Cash Flow to Equity",
+          "category": "cash_flow",
+          "fairValue": 4.616263324136098
+        },
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 5.526315789473683
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 2.4220036164840413
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 5.470982857516229
+        },
+        {
+          "modelId": "ddm",
+          "modelName": "Dividend Discount Model",
+          "category": "dividend",
+          "fairValue": 2.4561403508771926
+        },
+        {
+          "modelId": "dividend_growth",
+          "modelName": "Dividend Growth (Gordon)",
+          "category": "dividend",
+          "fairValue": 3.2247191011235943
+        },
+        {
+          "modelId": "pe",
+          "modelName": "P/E Multiple",
+          "category": "multiple",
+          "fairValue": 10.5
+        },
+        {
+          "modelId": "ps",
+          "modelName": "P/S Multiple",
+          "category": "multiple",
+          "fairValue": 2.654973618870267
+        },
+        {
+          "modelId": "pb",
+          "modelName": "P/B Multiple",
+          "category": "multiple",
+          "fairValue": 5.244011040170258
+        },
+        {
+          "modelId": "ev_ebitda",
+          "modelName": "EV/EBITDA Multiple",
+          "category": "multiple",
+          "fairValue": 6.04503081493305
+        },
+        {
+          "modelId": "comps",
+          "modelName": "Comparable Companies",
+          "category": "multiple",
+          "fairValue": 5.691003868493394
+        },
+        {
+          "modelId": "dcf_5y_revenue",
+          "modelName": "DCF 5Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 3.6730332352357244
+        },
+        {
+          "modelId": "dcf_5y_ebitda",
+          "modelName": "DCF 5Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 5.403755508561148
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 4.754023373900844
+        },
+        {
+          "modelId": "dcf_10y_revenue",
+          "modelName": "DCF 10Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 3.96810370965003
+        },
+        {
+          "modelId": "dcf_10y_ebitda",
+          "modelName": "DCF 10Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 5.01562355806077
+        },
+        {
+          "modelId": "ev_ebit",
+          "modelName": "EV/EBIT Multiple",
+          "category": "multiple",
+          "fairValue": 2.6301531879045847
+        },
+        {
+          "modelId": "dividend_multistage",
+          "modelName": "Dividend (Two-Stage)",
+          "category": "dividend",
+          "fairValue": 2.9041242636910383
+        }
+      ]
+    },
+    {
+      "ticker": "ITUB4",
+      "source": "yahoo",
+      "asOf": "2026-12-18T14:44:08.360Z",
+      "price": 38.07,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0.35502809961715365,
+      "costOfDebt": 0.15,
+      "costOfDebtWasClamped": true,
+      "effectiveTaxRate": 0.08758208955223881,
+      "wacc": 0.13463761067494498,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.06609287527841978,
+      "growthSource": "historical",
+      "familyMedians": {
+        "cash_flow": null,
+        "earnings": 37.10526315789473,
+        "multiple": 26.459859055407946,
+        "dividend": null,
+        "asset": null,
+        "market": 46.73077
+      },
+      "intrinsicFairValue": 31.78256110665134,
+      "familyDispersion": 0.33494481664849074,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 0,
+          "na": 8
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 3,
+          "na": 1
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 3,
+          "na": 3
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 0,
+          "na": 3
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "invalid_for_financials": 9,
+        "low_dividend_yield": 3,
+        "negative_earnings": 1,
+        "not_applicable_sector": 2,
+        "not_asset_heavy": 2
+      },
+      "warnings": [
+        "share_count_reconciled"
+      ],
+      "flags": {
+        "rdAboveRe": true,
+        "waccAboveRe": true,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 37.10526315789473
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 10.55804906016063
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 38.00126136758186
+        },
+        {
+          "modelId": "pe",
+          "modelName": "P/E Multiple",
+          "category": "multiple",
+          "fairValue": 39.58096
+        },
+        {
+          "modelId": "pb",
+          "modelName": "P/B Multiple",
+          "category": "multiple",
+          "fairValue": 18.55384857996507
+        },
+        {
+          "modelId": "comps",
+          "modelName": "Comparable Companies",
+          "category": "multiple",
+          "fairValue": 26.459859055407946
+        }
+      ]
+    },
+    {
+      "ticker": "BBAS3",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:21:13.444Z",
+      "price": 15.13,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 1.3366462410631739,
+      "costOfDebt": 0.15,
+      "costOfDebtWasClamped": true,
+      "effectiveTaxRate": 0,
+      "wacc": 0.13755231865345435,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.06079125321441681,
+      "growthSource": "historical",
+      "familyMedians": {
+        "cash_flow": null,
+        "earnings": 39.96115385257984,
+        "multiple": null,
+        "dividend": null,
+        "asset": null,
+        "market": 18.93846
+      },
+      "intrinsicFairValue": 39.96115385257984,
+      "familyDispersion": null,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 0,
+          "na": 8
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 3,
+          "na": 1
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 0,
+          "na": 6
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 0,
+          "na": 3
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "invalid_for_financials": 9,
+        "low_dividend_yield": 3,
+        "missing_inputs": 3,
+        "negative_earnings": 1,
+        "not_applicable_sector": 2,
+        "not_asset_heavy": 2
+      },
+      "warnings": [],
+      "flags": {
+        "rdAboveRe": true,
+        "waccAboveRe": true,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 16.84210526315789
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 39.96115385257984
+        },
+        {
+          "modelId": "eva",
+          "modelName": "Economic Value Added",
+          "category": "earnings",
+          "fairValue": 41.475717368704565
+        }
+      ]
+    },
+    {
+      "ticker": "BBDC4",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:20:27.824Z",
+      "price": 14.2,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0.43202507948854596,
+      "costOfDebt": 0.15,
+      "costOfDebtWasClamped": true,
+      "effectiveTaxRate": 0,
+      "wacc": 0.14060043676004114,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.02673977457479859,
+      "growthSource": "historical",
+      "familyMedians": {
+        "cash_flow": null,
+        "earnings": 20.54317126871947,
+        "multiple": 20.56622643282913,
+        "dividend": null,
+        "asset": null,
+        "market": 19.00008
+      },
+      "intrinsicFairValue": 20.5546988507743,
+      "familyDispersion": 0.0011216493258811165,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 0,
+          "na": 8
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 3,
+          "na": 1
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 3,
+          "na": 3
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 0,
+          "na": 3
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "invalid_for_financials": 9,
+        "low_dividend_yield": 3,
+        "negative_earnings": 1,
+        "not_applicable_sector": 2,
+        "not_asset_heavy": 2
+      },
+      "warnings": [
+        "share_count_reconciled"
+      ],
+      "flags": {
+        "rdAboveRe": true,
+        "waccAboveRe": true,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 20.877192982456137
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": -2.991530706622733
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 20.54317126871947
+        },
+        {
+          "modelId": "pe",
+          "modelName": "P/E Multiple",
+          "category": "multiple",
+          "fairValue": 23.498820000000002
+        },
+        {
+          "modelId": "pb",
+          "modelName": "P/B Multiple",
+          "category": "multiple",
+          "fairValue": 19.175185311301703
+        },
+        {
+          "modelId": "comps",
+          "modelName": "Comparable Companies",
+          "category": "multiple",
+          "fairValue": 20.56622643282913
+        }
+      ]
+    },
+    {
+      "ticker": "ITSA4",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:21:07.430Z",
+      "price": 12.68,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0.1276741399965771,
+      "costOfDebt": 0.1276741399965771,
+      "costOfDebtWasClamped": false,
+      "effectiveTaxRate": 0,
+      "wacc": 0.1150390180371921,
+      "terminalGrowth": 0.025,
+      "initialGrowth": -0.009397486982483882,
+      "growthSource": "historical",
+      "familyMedians": {
+        "cash_flow": null,
+        "earnings": 14.812263798588418,
+        "multiple": 8.711291243709185,
+        "dividend": null,
+        "asset": 9.06396244536925,
+        "market": 16.7
+      },
+      "intrinsicFairValue": 10.862505829222284,
+      "familyDispersion": 0.6731021439741511,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 0,
+          "na": 8
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 2,
+          "na": 2
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 3,
+          "na": 3
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 0,
+          "na": 3
+        },
+        "asset": {
+          "total": 2,
+          "ok": 2,
+          "na": 0
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "invalid_for_financials": 9,
+        "low_dividend_yield": 3,
+        "negative_earnings": 2,
+        "not_applicable_sector": 2
+      },
+      "warnings": [
+        "share_count_reconciled"
+      ],
+      "flags": {
+        "rdAboveRe": true,
+        "waccAboveRe": true,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 14.824561403508769
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 14.799966193668068
+        },
+        {
+          "modelId": "pe",
+          "modelName": "P/E Multiple",
+          "category": "multiple",
+          "fairValue": 15.7675
+        },
+        {
+          "modelId": "pb",
+          "modelName": "P/B Multiple",
+          "category": "multiple",
+          "fairValue": 8.711291243709185
+        },
+        {
+          "modelId": "comps",
+          "modelName": "Comparable Companies",
+          "category": "multiple",
+          "fairValue": 8.158252428154208
+        },
+        {
+          "modelId": "sum_of_parts",
+          "modelName": "Sum of the Parts",
+          "category": "asset",
+          "fairValue": 11.000504782249168
+        },
+        {
+          "modelId": "adjusted_net_assets",
+          "modelName": "Adjusted Net Assets",
+          "category": "asset",
+          "fairValue": 7.127420108489334
+        }
+      ]
+    },
+    {
+      "ticker": "PETR4",
+      "source": "brapi",
+      "asOf": "2026-12-19T18:04:05.397Z",
+      "price": 40.69,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0,
+      "costOfDebt": 0.03,
+      "costOfDebtWasClamped": true,
+      "effectiveTaxRate": 0.34,
+      "wacc": 0.08058033066176586,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.013691123,
+      "growthSource": "fallback",
+      "familyMedians": {
+        "cash_flow": 118.36346653460618,
+        "earnings": 88.79120839788554,
+        "multiple": 121.76499972439055,
+        "dividend": 50.474965815124165,
+        "asset": null,
+        "market": 57.5
+      },
+      "intrinsicFairValue": 94.84866011800162,
+      "familyDispersion": 0.6882783015396454,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 8,
+          "na": 0
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 4,
+          "na": 0
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 6,
+          "na": 0
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 3,
+          "na": 0
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "not_asset_heavy": 2
+      },
+      "warnings": [],
+      "flags": {
+        "rdAboveRe": false,
+        "waccAboveRe": false,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 121.04982927880863
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 131.59289070058318
+        },
+        {
+          "modelId": "fcfe",
+          "modelName": "Free Cash Flow to Equity",
+          "category": "cash_flow",
+          "fairValue": 27.026397919644474
+        },
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 95.56898887855968
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 69.27829468488882
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 95.56898887855967
+        },
+        {
+          "modelId": "eva",
+          "modelName": "Economic Value Added",
+          "category": "earnings",
+          "fairValue": 82.01342791721142
+        },
+        {
+          "modelId": "ddm",
+          "modelName": "Dividend Discount Model",
+          "category": "dividend",
+          "fairValue": 42.68880701754385
+        },
+        {
+          "modelId": "dividend_growth",
+          "modelName": "Dividend Growth (Gordon)",
+          "category": "dividend",
+          "fairValue": 56.04704606741571
+        },
+        {
+          "modelId": "pe",
+          "modelName": "P/E Multiple",
+          "category": "multiple",
+          "fairValue": 164.73035475019577
+        },
+        {
+          "modelId": "ps",
+          "modelName": "P/S Multiple",
+          "category": "multiple",
+          "fairValue": 55.15497242297117
+        },
+        {
+          "modelId": "pb",
+          "modelName": "P/B Multiple",
+          "category": "multiple",
+          "fairValue": 88.69004346076427
+        },
+        {
+          "modelId": "ev_ebitda",
+          "modelName": "EV/EBITDA Multiple",
+          "category": "multiple",
+          "fairValue": 159.99489152570533
+        },
+        {
+          "modelId": "comps",
+          "modelName": "Comparable Companies",
+          "category": "multiple",
+          "fairValue": 117.14256553990913
+        },
+        {
+          "modelId": "dcf_5y_revenue",
+          "modelName": "DCF 5Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 72.18306200213654
+        },
+        {
+          "modelId": "dcf_5y_ebitda",
+          "modelName": "DCF 5Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 143.97116762843243
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 115.67710379040372
+        },
+        {
+          "modelId": "dcf_10y_revenue",
+          "modelName": "DCF 10Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 80.17479995227275
+        },
+        {
+          "modelId": "dcf_10y_ebitda",
+          "modelName": "DCF 10Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 132.32973632198966
+        },
+        {
+          "modelId": "ev_ebit",
+          "modelName": "EV/EBIT Multiple",
+          "category": "multiple",
+          "fairValue": 126.38743390887196
+        },
+        {
+          "modelId": "dividend_multistage",
+          "modelName": "Dividend (Two-Stage)",
+          "category": "dividend",
+          "fairValue": 50.474965815124165
+        }
+      ]
+    },
+    {
+      "ticker": "VALE3",
+      "source": "brapi",
+      "asOf": "2026-12-19T18:20:58.075Z",
+      "price": 55.02,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0,
+      "costOfDebt": 0.03,
+      "costOfDebtWasClamped": true,
+      "effectiveTaxRate": 0.34,
+      "wacc": 0.0888321682119054,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.036843766,
+      "growthSource": "fallback",
+      "familyMedians": {
+        "cash_flow": 62.064956877879006,
+        "earnings": 23.659334749714038,
+        "multiple": 66.82879820760387,
+        "dividend": null,
+        "asset": 46.76113972409164,
+        "market": 81.04131
+      },
+      "intrinsicFairValue": 49.82855738982214,
+      "familyDispersion": 0.793366018001754,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 7,
+          "na": 1
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 2,
+          "na": 2
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 6,
+          "na": 0
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 0,
+          "na": 3
+        },
+        "asset": {
+          "total": 2,
+          "ok": 2,
+          "na": 0
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "low_dividend_yield": 3,
+        "negative_earnings": 2,
+        "negative_fcf": 1
+      },
+      "warnings": [
+        "share_count_reconciled"
+      ],
+      "flags": {
+        "rdAboveRe": false,
+        "waccAboveRe": false,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 59.33046820455629
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 52.70782107972374
+        },
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 4.808669764185057
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 42.50999973524302
+        },
+        {
+          "modelId": "pe",
+          "modelName": "P/E Multiple",
+          "category": "multiple",
+          "fairValue": 8.354390501504552
+        },
+        {
+          "modelId": "ps",
+          "modelName": "P/S Multiple",
+          "category": "multiple",
+          "fairValue": 131.13120142329188
+        },
+        {
+          "modelId": "pb",
+          "modelName": "P/B Multiple",
+          "category": "multiple",
+          "fairValue": 119.55315851280255
+        },
+        {
+          "modelId": "ev_ebitda",
+          "modelName": "EV/EBITDA Multiple",
+          "category": "multiple",
+          "fairValue": 55.1183270446464
+        },
+        {
+          "modelId": "comps",
+          "modelName": "Comparable Companies",
+          "category": "multiple",
+          "fairValue": 78.53926937056134
+        },
+        {
+          "modelId": "sum_of_parts",
+          "modelName": "Sum of the Parts",
+          "category": "asset",
+          "fairValue": 54.03683259991822
+        },
+        {
+          "modelId": "adjusted_net_assets",
+          "modelName": "Adjusted Net Assets",
+          "category": "asset",
+          "fairValue": 39.48544684826506
+        },
+        {
+          "modelId": "dcf_5y_revenue",
+          "modelName": "DCF 5Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 125.96881832156889
+        },
+        {
+          "modelId": "dcf_5y_ebitda",
+          "modelName": "DCF 5Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 59.01436122493721
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 62.312468715113084
+        },
+        {
+          "modelId": "dcf_10y_revenue",
+          "modelName": "DCF 10Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 114.49031207556301
+        },
+        {
+          "modelId": "dcf_10y_ebitda",
+          "modelName": "DCF 10Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 62.064956877879006
+        },
+        {
+          "modelId": "ev_ebit",
+          "modelName": "EV/EBIT Multiple",
+          "category": "multiple",
+          "fairValue": 51.52288916734595
+        }
+      ]
+    },
+    {
+      "ticker": "SUZB3",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:21:04.565Z",
+      "price": 47.5,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0.03977961538534663,
+      "costOfDebt": 0.03977961538534663,
+      "costOfDebtWasClamped": false,
+      "effectiveTaxRate": 0.34165046067413857,
+      "wacc": 0.06685957413526901,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.005085648439858259,
+      "growthSource": "historical",
+      "familyMedians": {
+        "cash_flow": 35.9058255039502,
+        "earnings": 58.94736842105262,
+        "multiple": 69.34742811404496,
+        "dividend": 20.95118218805678,
+        "asset": 51.146895637637144,
+        "market": 65.19412
+      },
+      "intrinsicFairValue": 47.25973997294834,
+      "familyDispersion": 0.9462205931101543,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 8,
+          "na": 0
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 3,
+          "na": 1
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 5,
+          "na": 1
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 3,
+          "na": 0
+        },
+        "asset": {
+          "total": 2,
+          "ok": 2,
+          "na": 0
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "missing_inputs": 1,
+        "negative_earnings": 1
+      },
+      "warnings": [],
+      "flags": {
+        "rdAboveRe": false,
+        "waccAboveRe": false,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 31.05128408478914
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 104.62536530211895
+        },
+        {
+          "modelId": "fcfe",
+          "modelName": "Free Cash Flow to Equity",
+          "category": "cash_flow",
+          "fairValue": 49.47716373253447
+        },
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 58.94736842105262
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 10.342908440257418
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 59.31406953901051
+        },
+        {
+          "modelId": "ddm",
+          "modelName": "Dividend Discount Model",
+          "category": "dividend",
+          "fairValue": 17.719298245614034
+        },
+        {
+          "modelId": "dividend_growth",
+          "modelName": "Dividend Growth (Gordon)",
+          "category": "dividend",
+          "fairValue": 23.26404494382022
+        },
+        {
+          "modelId": "pe",
+          "modelName": "P/E Multiple",
+          "category": "multiple",
+          "fairValue": 103.442578125
+        },
+        {
+          "modelId": "ps",
+          "modelName": "P/S Multiple",
+          "category": "multiple",
+          "fairValue": 56.20127854775373
+        },
+        {
+          "modelId": "pb",
+          "modelName": "P/B Multiple",
+          "category": "multiple",
+          "fairValue": 41.811240376742006
+        },
+        {
+          "modelId": "ev_ebitda",
+          "modelName": "EV/EBITDA Multiple",
+          "category": "multiple",
+          "fairValue": 71.22719353168411
+        },
+        {
+          "modelId": "comps",
+          "modelName": "Comparable Companies",
+          "category": "multiple",
+          "fairValue": 69.34742811404496
+        },
+        {
+          "modelId": "sum_of_parts",
+          "modelName": "Sum of the Parts",
+          "category": "asset",
+          "fairValue": 70.2442937012785
+        },
+        {
+          "modelId": "adjusted_net_assets",
+          "modelName": "Adjusted Net Assets",
+          "category": "asset",
+          "fairValue": 32.04949757399579
+        },
+        {
+          "modelId": "dcf_5y_revenue",
+          "modelName": "DCF 5Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 3.4882965644884156
+        },
+        {
+          "modelId": "dcf_5y_ebitda",
+          "modelName": "DCF 5Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 53.73891526178454
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 23.923231021206632
+        },
+        {
+          "modelId": "dcf_10y_revenue",
+          "modelName": "DCF 10Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 3.4679546143699955
+        },
+        {
+          "modelId": "dcf_10y_ebitda",
+          "modelName": "DCF 10Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 40.760366923111256
+        },
+        {
+          "modelId": "dividend_multistage",
+          "modelName": "Dividend (Two-Stage)",
+          "category": "dividend",
+          "fairValue": 20.95118218805678
+        }
+      ]
+    },
+    {
+      "ticker": "GGBR4",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:21:08.970Z",
+      "price": 24.31,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.822,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11521,
+      "costOfDebtRaw": 0.0489718042206122,
+      "costOfDebt": 0.0489718042206122,
+      "costOfDebtWasClamped": false,
+      "effectiveTaxRate": 0.43811931880526706,
+      "wacc": 0.09890376802135564,
+      "terminalGrowth": 0.025,
+      "initialGrowth": -0.06008770351823456,
+      "growthSource": "historical",
+      "familyMedians": {
+        "cash_flow": 0.6110092710580936,
+        "earnings": 11.710898282386733,
+        "multiple": null,
+        "dividend": 13.91951656662062,
+        "asset": 24.58802529866068,
+        "market": 30.74
+      },
+      "intrinsicFairValue": 12.707362354681532,
+      "familyDispersion": 1.870981501380669,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 3,
+          "na": 5
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 2,
+          "na": 2
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 0,
+          "na": 6
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 3,
+          "na": 0
+        },
+        "asset": {
+          "total": 2,
+          "ok": 1,
+          "na": 1
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "missing_inputs": 11,
+        "negative_earnings": 2,
+        "negative_fcf": 1
+      },
+      "warnings": [
+        "share_count_reconciled"
+      ],
+      "flags": {
+        "rdAboveRe": false,
+        "waccAboveRe": false,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 0.6110092710580936
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 4.325596154228738
+        },
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 12.06492491971183
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 11.356871645061634
+        },
+        {
+          "modelId": "ddm",
+          "modelName": "Dividend Discount Model",
+          "category": "dividend",
+          "fairValue": 11.804530856696468
+        },
+        {
+          "modelId": "dividend_growth",
+          "modelName": "Dividend Growth (Gordon)",
+          "category": "dividend",
+          "fairValue": 15.452832280235004
+        },
+        {
+          "modelId": "adjusted_net_assets",
+          "modelName": "Adjusted Net Assets",
+          "category": "asset",
+          "fairValue": 24.58802529866068
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": -0.5316006787843267
+        },
+        {
+          "modelId": "dividend_multistage",
+          "modelName": "Dividend (Two-Stage)",
+          "category": "dividend",
+          "fairValue": 13.91951656662062
+        }
+      ]
+    },
+    {
+      "ticker": "ABEV3",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:21:06.141Z",
+      "price": 14.88,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0.6612962288434381,
+      "costOfDebt": 0.15,
+      "costOfDebtWasClamped": true,
+      "effectiveTaxRate": 0.17677649227410577,
+      "wacc": 0.11452386534336505,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.014213715758700562,
+      "growthSource": "historical",
+      "familyMedians": {
+        "cash_flow": 14.890457985673553,
+        "earnings": 10.180479303655039,
+        "multiple": null,
+        "dividend": 7.57146683033735,
+        "asset": null,
+        "market": 16.125
+      },
+      "intrinsicFairValue": 10.88080137322198,
+      "familyDispersion": 0.718924024796014,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 4,
+          "na": 4
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 4,
+          "na": 0
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 0,
+          "na": 6
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 3,
+          "na": 0
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "missing_inputs": 10,
+        "not_asset_heavy": 2
+      },
+      "warnings": [],
+      "flags": {
+        "rdAboveRe": true,
+        "waccAboveRe": true,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 15.092792720980986
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 16.683329208750745
+        },
+        {
+          "modelId": "fcfe",
+          "modelName": "Free Cash Flow to Equity",
+          "category": "cash_flow",
+          "fairValue": 14.00357372120213
+        },
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 8.94736842105263
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 11.399437087672347
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 8.961521519637731
+        },
+        {
+          "modelId": "eva",
+          "modelName": "Economic Value Added",
+          "category": "earnings",
+          "fairValue": 12.990053061042342
+        },
+        {
+          "modelId": "ddm",
+          "modelName": "Dividend Discount Model",
+          "category": "dividend",
+          "fairValue": 6.403508771929824
+        },
+        {
+          "modelId": "dividend_growth",
+          "modelName": "Dividend Growth (Gordon)",
+          "category": "dividend",
+          "fairValue": 8.407303370786515
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 14.688123250366118
+        },
+        {
+          "modelId": "dividend_multistage",
+          "modelName": "Dividend (Two-Stage)",
+          "category": "dividend",
+          "fairValue": 7.57146683033735
+        }
+      ]
+    },
+    {
+      "ticker": "MGLU3",
+      "source": "brapi",
+      "asOf": "2026-12-19T18:21:00.248Z",
+      "price": 8.95,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 2,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.18,
+      "costOfDebtRaw": 0,
+      "costOfDebt": 0.03,
+      "costOfDebtWasClamped": true,
+      "effectiveTaxRate": 0.34,
+      "wacc": 0.11541807203680264,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.017490873,
+      "growthSource": "fallback",
+      "familyMedians": {
+        "cash_flow": 260.0048431099397,
+        "earnings": 10.130179891421891,
+        "multiple": null,
+        "dividend": null,
+        "asset": null,
+        "market": 11.17857
+      },
+      "intrinsicFairValue": 44.75,
+      "familyDispersion": 1.8499982745092503,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 3,
+          "na": 5
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 1,
+          "na": 3
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 0,
+          "na": 6
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 0,
+          "na": 3
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "low_dividend_yield": 3,
+        "missing_inputs": 9,
+        "negative_earnings": 4,
+        "negative_fcf": 1,
+        "not_asset_heavy": 2
+      },
+      "warnings": [],
+      "flags": {
+        "rdAboveRe": false,
+        "waccAboveRe": false,
+        "reAtOrBelowSelic": false
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 260.0798796150919
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 260.0048431099397
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 10.130179891421891
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 254.78987601763978
+        }
+      ]
+    },
+    {
+      "ticker": "LREN3",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:21:10.091Z",
+      "price": 8.95,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0.07482436828862588,
+      "costOfDebt": 0.07482436828862588,
+      "costOfDebtWasClamped": false,
+      "effectiveTaxRate": 0.14994669546899822,
+      "wacc": 0.1040383896202142,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.06052112152972322,
+      "growthSource": "historical",
+      "familyMedians": {
+        "cash_flow": 33.356735943604946,
+        "earnings": 20.71159006277525,
+        "multiple": null,
+        "dividend": 9.542122580699127,
+        "asset": null,
+        "market": 13.82857
+      },
+      "intrinsicFairValue": 21.203482862359774,
+      "familyDispersion": 1.1498206217255913,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 4,
+          "na": 4
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 4,
+          "na": 0
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 0,
+          "na": 6
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 3,
+          "na": 0
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "missing_inputs": 10,
+        "not_asset_heavy": 2
+      },
+      "warnings": [],
+      "flags": {
+        "rdAboveRe": false,
+        "waccAboveRe": false,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 29.840657443707993
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 33.27624643737926
+        },
+        {
+          "modelId": "fcfe",
+          "modelName": "Free Cash Flow to Equity",
+          "category": "cash_flow",
+          "fairValue": 41.212071213266995
+        },
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 12.982456140350875
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 27.868135965137558
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 13.555044160412946
+        },
+        {
+          "modelId": "eva",
+          "modelName": "Economic Value Added",
+          "category": "earnings",
+          "fairValue": 33.184724375510996
+        },
+        {
+          "modelId": "ddm",
+          "modelName": "Dividend Discount Model",
+          "category": "dividend",
+          "fairValue": 8.07017543859649
+        },
+        {
+          "modelId": "dividend_growth",
+          "modelName": "Dividend Growth (Gordon)",
+          "category": "dividend",
+          "fairValue": 10.595505617977524
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 33.437225449830635
+        },
+        {
+          "modelId": "dividend_multistage",
+          "modelName": "Dividend (Two-Stage)",
+          "category": "dividend",
+          "fairValue": 9.542122580699127
+        }
+      ]
+    },
+    {
+      "ticker": "RENT3",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:21:11.324Z",
+      "price": 28.52,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0.08075944731717974,
+      "costOfDebt": 0.08075944731717974,
+      "costOfDebtWasClamped": false,
+      "effectiveTaxRate": 0.41508842766493176,
+      "wacc": 0.09446685966666876,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.1,
+      "growthSource": "capped_historical",
+      "familyMedians": {
+        "cash_flow": 37.45430291173772,
+        "earnings": 34.473684210526315,
+        "multiple": null,
+        "dividend": 23.129275385825053,
+        "asset": null,
+        "market": 46.36
+      },
+      "intrinsicFairValue": 31.685754169363026,
+      "familyDispersion": 0.41553514960662696,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 4,
+          "na": 4
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 3,
+          "na": 1
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 0,
+          "na": 6
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 3,
+          "na": 0
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "missing_inputs": 10,
+        "negative_earnings": 1,
+        "not_asset_heavy": 2
+      },
+      "warnings": [],
+      "flags": {
+        "rdAboveRe": false,
+        "waccAboveRe": false,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": -2.275026561175839
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 66.58101572550011
+        },
+        {
+          "modelId": "fcfe",
+          "modelName": "Free Cash Flow to Equity",
+          "category": "cash_flow",
+          "fairValue": 570.182331069374
+        },
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 34.473684210526315
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 6.3775710254447535
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 35.362953060611176
+        },
+        {
+          "modelId": "ddm",
+          "modelName": "Dividend Discount Model",
+          "category": "dividend",
+          "fairValue": 19.561403508771928
+        },
+        {
+          "modelId": "dividend_growth",
+          "modelName": "Dividend Growth (Gordon)",
+          "category": "dividend",
+          "fairValue": 25.68258426966291
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 8.327590097975326
+        },
+        {
+          "modelId": "dividend_multistage",
+          "modelName": "Dividend (Two-Stage)",
+          "category": "dividend",
+          "fairValue": 23.129275385825053
+        }
+      ]
+    },
+    {
+      "ticker": "RADL3",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:21:12.450Z",
+      "price": 15.98,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0.10835206808843179,
+      "costOfDebt": 0.10835206808843179,
+      "costOfDebtWasClamped": false,
+      "effectiveTaxRate": 0.10207623329224373,
+      "wacc": 0.11264328228646515,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.1,
+      "growthSource": "capped_historical",
+      "familyMedians": {
+        "cash_flow": 0.6724125472733347,
+        "earnings": 7.295999794726367,
+        "multiple": null,
+        "dividend": 4.045030224426804,
+        "asset": null,
+        "market": 22.23333
+      },
+      "intrinsicFairValue": 4.004480855475502,
+      "familyDispersion": 1.6374629804877712,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 4,
+          "na": 4
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 4,
+          "na": 0
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 0,
+          "na": 6
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 3,
+          "na": 0
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "missing_inputs": 10,
+        "not_asset_heavy": 2
+      },
+      "warnings": [],
+      "flags": {
+        "rdAboveRe": false,
+        "waccAboveRe": false,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": -3.7937926861969498
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 4.898030355876192
+        },
+        {
+          "modelId": "fcfe",
+          "modelName": "Free Cash Flow to Equity",
+          "category": "cash_flow",
+          "fairValue": 17.074034037816254
+        },
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 6.842105263157894
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 7.315587762715188
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 7.2764118267375455
+        },
+        {
+          "modelId": "eva",
+          "modelName": "Economic Value Added",
+          "category": "earnings",
+          "fairValue": 8.207844227560466
+        },
+        {
+          "modelId": "ddm",
+          "modelName": "Dividend Discount Model",
+          "category": "dividend",
+          "fairValue": 3.421052631578947
+        },
+        {
+          "modelId": "dividend_growth",
+          "modelName": "Dividend Growth (Gordon)",
+          "category": "dividend",
+          "fairValue": 4.491573033707864
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": -3.5532052613295226
+        },
+        {
+          "modelId": "dividend_multistage",
+          "modelName": "Dividend (Two-Stage)",
+          "category": "dividend",
+          "fairValue": 4.045030224426804
+        }
+      ]
+    },
+    {
+      "ticker": "EMBJ3",
+      "source": "yahoo",
+      "asOf": "2026-12-19T18:20:27.890Z",
+      "price": 111.65,
+      "riskFreeRate": 0.07,
+      "rawBeta": null,
+      "clampedBeta": 0.8,
+      "equityRiskPremium": 0.055,
+      "costOfEquity": 0.11400000000000002,
+      "costOfDebtRaw": 0.0726427965632951,
+      "costOfDebt": 0.0726427965632951,
+      "costOfDebtWasClamped": false,
+      "effectiveTaxRate": 0,
+      "wacc": 0.11263536643488777,
+      "terminalGrowth": 0.025,
+      "initialGrowth": 0.1,
+      "growthSource": "capped_historical",
+      "familyMedians": {
+        "cash_flow": 18.977423481396873,
+        "earnings": 16.272520383368487,
+        "multiple": 19.258937538003728,
+        "dividend": null,
+        "asset": null,
+        "market": 134.8175
+      },
+      "intrinsicFairValue": 22.330000000000002,
+      "familyDispersion": 0.15736683947442898,
+      "modelCounts": {
+        "cash_flow": {
+          "total": 8,
+          "ok": 8,
+          "na": 0
+        },
+        "earnings": {
+          "total": 4,
+          "ok": 4,
+          "na": 0
+        },
+        "multiple": {
+          "total": 6,
+          "ok": 6,
+          "na": 0
+        },
+        "dividend": {
+          "total": 3,
+          "ok": 0,
+          "na": 3
+        },
+        "asset": {
+          "total": 2,
+          "ok": 0,
+          "na": 2
+        },
+        "market": {
+          "total": 1,
+          "ok": 1,
+          "na": 0
+        }
+      },
+      "naReasonCounts": {
+        "low_dividend_yield": 3,
+        "not_asset_heavy": 2
+      },
+      "warnings": [],
+      "flags": {
+        "rdAboveRe": false,
+        "waccAboveRe": false,
+        "reAtOrBelowSelic": true
+      },
+      "intrinsicModels": [
+        {
+          "modelId": "dcf",
+          "modelName": "DCF 5Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 7.542296788657097
+        },
+        {
+          "modelId": "fcff",
+          "modelName": "Free Cash Flow to Firm",
+          "category": "cash_flow",
+          "fairValue": 11.936867711162863
+        },
+        {
+          "modelId": "fcfe",
+          "modelName": "Free Cash Flow to Equity",
+          "category": "cash_flow",
+          "fairValue": 31.834447530137766
+        },
+        {
+          "modelId": "cap_earnings",
+          "modelName": "Capitalization of Earnings",
+          "category": "earnings",
+          "fairValue": 25.70175438596491
+        },
+        {
+          "modelId": "epv",
+          "modelName": "Earnings Power Value",
+          "category": "earnings",
+          "fairValue": 6.51878671960196
+        },
+        {
+          "modelId": "residual_income",
+          "modelName": "Residual Income",
+          "category": "earnings",
+          "fairValue": 25.54711220281189
+        },
+        {
+          "modelId": "eva",
+          "modelName": "Economic Value Added",
+          "category": "earnings",
+          "fairValue": 6.997928563925083
+        },
+        {
+          "modelId": "pe",
+          "modelName": "P/E Multiple",
+          "category": "multiple",
+          "fairValue": 58.6
+        },
+        {
+          "modelId": "ps",
+          "modelName": "P/S Multiple",
+          "category": "multiple",
+          "fairValue": 19.1610915738468
+        },
+        {
+          "modelId": "pb",
+          "modelName": "P/B Multiple",
+          "category": "multiple",
+          "fairValue": 19.356783502160656
+        },
+        {
+          "modelId": "ev_ebitda",
+          "modelName": "EV/EBITDA Multiple",
+          "category": "multiple",
+          "fairValue": 16.559358255560625
+        },
+        {
+          "modelId": "comps",
+          "modelName": "Comparable Companies",
+          "category": "multiple",
+          "fairValue": 28.41930833289202
+        },
+        {
+          "modelId": "dcf_5y_revenue",
+          "modelName": "DCF 5Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 21.658757865585063
+        },
+        {
+          "modelId": "dcf_5y_ebitda",
+          "modelName": "DCF 5Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 18.20179010827041
+        },
+        {
+          "modelId": "dcf_10y_growth",
+          "modelName": "DCF 10Y (Growth Exit)",
+          "category": "cash_flow",
+          "fairValue": 9.685231214549422
+        },
+        {
+          "modelId": "dcf_10y_revenue",
+          "modelName": "DCF 10Y (Revenue Exit)",
+          "category": "cash_flow",
+          "fairValue": 23.01814156165632
+        },
+        {
+          "modelId": "dcf_10y_ebitda",
+          "modelName": "DCF 10Y (EBITDA Exit)",
+          "category": "cash_flow",
+          "fairValue": 19.753056854523336
+        },
+        {
+          "modelId": "ev_ebit",
+          "modelName": "EV/EBIT Multiple",
+          "category": "multiple",
+          "fairValue": 12.60674655775826
+        }
+      ]
+    }
+  ]
+}

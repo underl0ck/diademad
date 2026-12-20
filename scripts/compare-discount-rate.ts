@@ -589,6 +589,12 @@ export function parseCliArgs(argv: string[]): CliOptions {
   if (argv[0] === "--help" || argv[0] === "-h") {
     return { mode: "help" };
   }
+  if (argv[0] === "--output") {
+    if (argv.length !== 2) {
+      throw new Error("Usage: compare-discount-rate.ts --output <baseline.json>");
+    }
+    return { mode: "baseline", outputPath: argv[1], fixtureDir: DEFAULT_FIXTURE_DIR };
+  }
   if (argv[0] === "--compare") {
     if (argv.length !== 3) {
       throw new Error("Usage: compare-discount-rate.ts --compare <before.json> <after.json>");
@@ -604,6 +610,7 @@ export function runCli(argv: string[]): string {
     const help = [
       "Usage:",
       "  compare-discount-rate.ts                      generate baseline-discount-rate-v32.json",
+      "  compare-discount-rate.ts --output <path>      generate baseline to a specific path",
       "  compare-discount-rate.ts --compare A.json B.json",
       "",
       "Offline only: loads frozen Fundamentals fixtures; no network/DB writes.",
