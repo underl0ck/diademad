@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, fetchPriceSeries, fetchValuation } from "../lib/api";
 import { healthScore } from "../lib/valuation/scoring";
+import { headlineDecision } from "../lib/headline";
 import { PriceChart } from "../components/PriceChart";
 import { HealthScoreCard } from "../components/HealthScoreCard";
 import { ConsensusCard } from "../components/ConsensusCard";
@@ -106,12 +107,11 @@ export default function SymbolPage() {
   const { consensus, results } = data;
   const intrinsicTotal = results.filter((result) => result.category !== "market").length;
   const hasAnalystBenchmark = results.some((result) => result.category === "market");
-  const upside = consensus.varianceVsPrice >= 0;
   const hasIntrinsic = consensus.intrinsicFairValue !== null && consensus.intrinsicFairValue > 0;
   const severeMismatch = consensus.currencyMismatchSevere;
-  const clamped = consensus.intrinsicFairValue !== null
-    && consensus.intrinsicFairValue > 0
-    && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
+  const headline = headlineDecision(consensus, f.currentPrice);
+  const withheld = headline.status === "withheld";
+  const upside = consensus.varianceVsPrice >= 0;
 
   return (
     <div className="min-h-screen">
@@ -150,14 +150,16 @@ export default function SymbolPage() {
             </span>
             {severeMismatch && !hasIntrinsic ? (
               <span className="text-amber-300">Valuation unavailable</span>
+            ) : withheld ? (
+              <>
+                <span className="text-gray-400">Fair value withheld</span>
+                <span className="ml-2 text-xs text-gray-500">
+                  ({headline.reasonText})
+                </span>
+              </>
             ) : hasIntrinsic ? (
               <>
                 {fmtCurrency(consensus.intrinsicFairValue!, f.currency)}
-                {clamped && (
-                  <span className="ml-1 text-[10px] text-amber-400/90" title="Capped at 20%–500% of price due to model disagreement">
-                    *
-                  </span>
-                )}
                 {consensus.modelAgreement !== "High" && (
                   <span className="ml-2 align-baseline text-sm font-normal text-gray-500">
                     · {consensus.modelAgreement} agreement
@@ -184,8 +186,8 @@ export default function SymbolPage() {
               Current market price{" "}
               <span className="font-mono text-gray-300">{fmtCurrency(f.currentPrice, f.currency)}</span>
             </span>
-            {hasIntrinsic && (
-              <span className={upside ? "text-bull" : "text-bear"}>
+            {hasIntrinsic && !withheld && (
+              <span className={headline.tone === "neutral" ? "text-gray-500" : headline.tone === "bull" ? "text-bull" : "text-bear"}>
                 {upside ? "Implied upside" : "Implied downside"} {fmtPct(Math.abs(consensus.varianceVsPrice), 2, f.currency)}
               </span>
             )}
@@ -233,7 +235,12 @@ export default function SymbolPage() {
               </div>
               <div className="min-w-0 space-y-6 lg:col-span-2 lg:order-1">
                 <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
-                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} fairValueHistory={series.fairValueHistory} currency={f.currency} />
+                  <PriceChart
+                    series={series}
+                    fairValue={withheld ? null : consensus.intrinsicFairValue}
+                    fairValueHistory={withheld ? [] : series.fairValueHistory}
+                    currency={f.currency}
+                  />
                 </Card>
                 <Card
                   title="Valuation models"
@@ -254,7 +261,12 @@ export default function SymbolPage() {
             <>
               <div className="min-w-0 space-y-6 lg:col-span-2">
                 <Card title="Price vs. intrinsic fair value" subtitle="5 years of weekly prices">
-                  <PriceChart series={series} fairValue={consensus.intrinsicFairValue} fairValueHistory={series.fairValueHistory} currency={f.currency} />
+                  <PriceChart
+                    series={series}
+                    fairValue={withheld ? null : consensus.intrinsicFairValue}
+                    fairValueHistory={withheld ? [] : series.fairValueHistory}
+                    currency={f.currency}
+                  />
                 </Card>
                 <Card title="Valuation families" subtitle="Equal-weighted family medians">
                   <FamilyOverview consensus={consensus} currency={f.currency} results={results} />

@@ -3,6 +3,7 @@ import { NA_REASON_CATEGORY_LABELS } from "../lib/valuation/model-status";
 import { MODELS } from "../lib/valuation/registry";
 import { isBankSector, isHoldingCompanySector } from "../lib/valuation/sectors";
 import { fmtCurrency, fmtPct } from "../lib/format";
+import { headlineDecision } from "../lib/headline";
 import { dataQualityTooltip, modelAgreementTooltip } from "./consensusTooltips";
 import { DiagnosticBadge } from "./DiagnosticBadge";
 
@@ -73,9 +74,8 @@ export function ConsensusCard({
   const undervalued = consensus.varianceVsPrice > 0;
   const toneClass = undervalued ? "text-bull" : "text-bear";
   const label = undervalued ? "Undervalued" : "Overvalued";
-  const clamped = consensus.intrinsicFairValue !== null
-    && consensus.intrinsicFairValue > 0
-    && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
+  const headline = headlineDecision(consensus, currentPrice);
+  const withheld = headline.status === "withheld";
   const spreadTitle = consensus.spread > 0
     ? `Fair values span ${consensus.spread.toFixed(1)}× (max/min) across intrinsic models.${consensus.spread >= 3 ? " Models disagree widely." : ""}`
     : undefined;
@@ -101,9 +101,11 @@ export function ConsensusCard({
           <div className={`text-4xl font-semibold ${severeMismatch ? "text-amber-300" : ""}`}>
             {severeMismatch && !hasIntrinsic
               ? "Valuation unavailable"
-              : hasIntrinsic
-                ? fmtCurrency(consensus.intrinsicFairValue!, currency)
-                : "N/A"}
+              : withheld
+                ? "Fair value withheld"
+                : hasIntrinsic
+                  ? fmtCurrency(consensus.intrinsicFairValue!, currency)
+                  : "N/A"}
           </div>
           {familyRange && consensus.modelAgreement !== "High" ? (
             <div className="text-xs text-gray-500">
@@ -118,14 +120,18 @@ export function ConsensusCard({
             <div className="text-sm text-amber-300/90">
               Based on {intrinsicFamilyCount} families (currency mismatch excluded)
             </div>
+          ) : withheld ? (
+            <div className="text-sm text-gray-500">
+              {headline.reasonText}
+            </div>
           ) : hasIntrinsic ? (
-            <div className={`text-sm ${toneClass}`}>
+            <div className={`text-sm ${headline.tone === "neutral" ? "text-gray-500" : toneClass}`}>
               {label} · {fmtPct(consensus.varianceVsPrice, 2, currency)} vs. {fmtCurrency(currentPrice, currency)}
             </div>
           ) : (
             <div className="text-sm text-gray-500">No applicable intrinsic models</div>
           )}
-          {clamped && (
+          {consensus.consensusClamped && !withheld && (
             <div className="mt-1 text-xs text-gray-500">
               Raw family average {fmtCurrency(consensus.mean, currency)} — clamped to [0.2×, 5×] of price
             </div>

@@ -134,6 +134,29 @@ describe("current valuation pipeline on frozen fixtures", () => {
     expect(baseline.tickers.find((row) => row.ticker === "WEGE3")?.consensus_clamped).toBe(false);
   });
 
+  it("records headlineStatus and headlineWithheldReasons per ticker", () => {
+    const baseline = buildBaseline({ generatedAt: "fixed" });
+    for (const row of baseline.tickers) {
+      expect(row.headlineStatus).toMatch(/^(ok|withheld)$/);
+      expect(Array.isArray(row.headlineWithheldReasons)).toBe(true);
+      for (const reason of row.headlineWithheldReasons) {
+        expect(reason).toMatch(/^(consensus_clamped|insufficient_intrinsic_families)$/);
+      }
+      // Withheld iff clamped or fewer than 2 intrinsic families
+      const expectedWithheld =
+        row.consensus_clamped === true ||
+        (row.coverage?.intrinsic_ok_families ?? 0) < 2;
+      expect(row.headlineStatus === "withheld").toBe(expectedWithheld);
+    }
+    const withheld = baseline.tickers.filter((row) => row.headlineStatus === "withheld");
+    const withheldTickers = withheld.map((row) => row.ticker).sort();
+    expect(withheldTickers).toEqual(["BBAS3", "EMBJ3", "MGLU3", "RADL3"]);
+    const mglu = baseline.tickers.find((row) => row.ticker === "MGLU3");
+    expect(mglu?.headlineWithheldReasons).toContain("consensus_clamped");
+    const bb = baseline.tickers.find((row) => row.ticker === "BBAS3");
+    expect(bb?.headlineWithheldReasons).toContain("insufficient_intrinsic_families");
+  });
+
   it("computes family dispersion from intrinsic family medians only and uses the formula", () => {
     expect(
       familyDispersionOf({
@@ -166,7 +189,7 @@ describe("current valuation pipeline on frozen fixtures", () => {
       const roundTrip = JSON.parse(fs.readFileSync(outPath, "utf8")) as BaselineOutput;
       expect(roundTrip).toEqual(baseline);
       expect(roundTrip.schemaVersion).toBe(2);
-      expect(roundTrip.pipelineCacheKey).toBe("v33:valuation");
+      expect(roundTrip.pipelineCacheKey).toBe("v34:valuation");
       expect(roundTrip.selicReference).toBe(0.1375);
       expect(roundTrip.missingTickers).toEqual(["JBSS3", "EGIE3"]);
       expect(roundTrip.tickers).toHaveLength(16);
@@ -228,7 +251,7 @@ describe("--compare baseline diff", () => {
   const makeBaseline = (rows: BaselineTickerRow[]): BaselineOutput => ({
     schemaVersion: 2,
     harness: "compare-discount-rate",
-    pipelineCacheKey: "v33:valuation",
+    pipelineCacheKey: "v34:valuation",
     selicReference: 0.1375,
     generatedAt: "fixed",
     panel: ["TEST3"],

@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 import type {
   ConsensusFairValue,
   Fundamentals,
+  HeadlineStatus,
+  HeadlineWithheldReason,
   ModelCategory,
   ModelId,
   ModelResult,
@@ -105,6 +107,14 @@ export type ConsensusClampComparison = {
   after: boolean;
 };
 
+export type HeadlineStatusComparison = {
+  ticker: string;
+  before: HeadlineStatus | null;
+  after: HeadlineStatus | null;
+  beforeReasons: HeadlineWithheldReason[];
+  afterReasons: HeadlineWithheldReason[];
+};
+
 export type BaselineTickerRow = {
   ticker: string;
   source: Fundamentals["source"];
@@ -126,6 +136,9 @@ export type BaselineTickerRow = {
   familyMedians: ConsensusFairValue["familyMedians"];
   intrinsicFairValue: number | null;
   consensus_clamped?: boolean;
+  consensusClamped?: boolean;
+  headlineStatus?: HeadlineStatus;
+  headlineWithheldReasons?: HeadlineWithheldReason[];
   familyDispersion: number | null;
   modelCounts: Record<ModelCategory, FamilyModelCount>;
   naReasonCounts: Record<string, number>;
@@ -199,6 +212,7 @@ export type BaselineComparison = {
   invariantViolations: InvariantViolationChange[];
   coverage: CoverageComparison[];
   consensusClamp: ConsensusClampComparison[];
+  headlineStatus: HeadlineStatusComparison[];
 };
 
 export function loadPanelFixtures(fixtureDir = DEFAULT_FIXTURE_DIR): {
@@ -358,6 +372,9 @@ export function evaluateFixture(fundamentals: FrozenFundamentals): BaselineTicke
     intrinsicFairValue: consensus.intrinsicFairValue,
     consensus_clamped:
       consensus.intrinsicFairValue != null && consensus.intrinsicFairValue !== consensus.mean,
+    consensusClamped: consensus.consensusClamped,
+    headlineStatus: consensus.headlineStatus,
+    headlineWithheldReasons: consensus.headlineWithheldReasons,
     familyDispersion: familyDispersionOf(consensus.familyMedians),
     modelCounts: countModelsByFamily(results),
     naReasonCounts: countNaReasons(results),
@@ -376,7 +393,7 @@ export function buildBaseline(options: {
   return {
     schemaVersion: SCHEMA_VERSION,
     harness: HARNESS_NAME,
-    pipelineCacheKey: "v33:valuation",
+    pipelineCacheKey: "v34:valuation",
     selicReference: SELIC_REFERENCE,
     generatedAt: options.generatedAt ?? new Date().toISOString(),
     panel: [...PANEL_TICKERS],
@@ -460,6 +477,7 @@ export function compareBaselines(before: BaselineOutput, after: BaselineOutput):
   const invariantViolations: InvariantViolationChange[] = [];
   const coverage: CoverageComparison[] = [];
   const consensusClamp: ConsensusClampComparison[] = [];
+  const headlineStatus: HeadlineStatusComparison[] = [];
 
   for (const ticker of commonTickers) {
     const b = beforeByTicker.get(ticker)!;
@@ -527,6 +545,13 @@ export function compareBaselines(before: BaselineOutput, after: BaselineOutput):
       before: consensusClampedForRow(b),
       after: consensusClampedForRow(a),
     });
+    headlineStatus.push({
+      ticker,
+      before: b.headlineStatus ?? null,
+      after: a.headlineStatus ?? null,
+      beforeReasons: b.headlineWithheldReasons ?? [],
+      afterReasons: a.headlineWithheldReasons ?? [],
+    });
   }
 
   const deltas = dispersionChanges
@@ -552,6 +577,7 @@ export function compareBaselines(before: BaselineOutput, after: BaselineOutput):
     invariantViolations,
     coverage,
     consensusClamp,
+    headlineStatus,
   };
 }
 
@@ -672,6 +698,23 @@ export function formatComparisonReport(comparison: BaselineComparison): string {
     for (const entry of comparison.consensusClamp) {
       lines.push(
         `| ${entry.ticker} | ${entry.before ? "clamped" : "not clamped"} | ${entry.after ? "clamped" : "not clamped"} |`,
+      );
+    }
+  }
+
+  lines.push("");
+  lines.push("## Headline status (withheld when clamped or <2 intrinsic families)");
+  lines.push("");
+  if (comparison.headlineStatus.length === 0) {
+    lines.push("- None");
+  } else {
+    lines.push(
+      "| Ticker | Before | After | Before reasons | After reasons |",
+    );
+    lines.push("|---|---|---|---|---|");
+    for (const entry of comparison.headlineStatus) {
+      lines.push(
+        `| ${entry.ticker} | ${entry.before ?? "n/a"} | ${entry.after ?? "n/a"} | ${entry.beforeReasons.join(", ") || "-"} | ${entry.afterReasons.join(", ") || "-"} |`,
       );
     }
   }

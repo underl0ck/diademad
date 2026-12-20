@@ -234,6 +234,12 @@ export interface HealthScore {
 
 export type ConsensusLabel = "High" | "Medium" | "Low";
 
+export type HeadlineStatus = "ok" | "withheld";
+
+export type HeadlineWithheldReason =
+  | "consensus_clamped"
+  | "insufficient_intrinsic_families";
+
 export interface ConsensusFairValue {
   fairValue: number | null;
   intrinsicFairValue: number | null;
@@ -254,4 +260,11 @@ export interface ConsensusFairValue {
   includedModels: ModelId[];
   excluded: Array<{ id: ModelId; reason: NaReason; reasonCategory: NaReasonCategory }>;
   familyMedians: Record<ModelCategory, number | null>;
+  consensusClamped: boolean;
+  rawIntrinsicMean: number | null;
+  intrinsicFamilyCount: number;
+  intrinsicModelCount: number;
+  singleModelHeadline: boolean;
+  headlineStatus: HeadlineStatus;
+  headlineWithheldReasons: HeadlineWithheldReason[];
 }

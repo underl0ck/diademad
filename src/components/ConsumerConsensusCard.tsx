@@ -2,6 +2,7 @@ import type { ConsensusFairValue } from "../lib/valuation/types";
 import { NA_REASON_CATEGORY_LABELS } from "../lib/valuation/model-status";
 import { MODELS } from "../lib/valuation/registry";
 import { fmtCurrency } from "../lib/format";
+import { headlineDecision } from "../lib/headline";
 import { dataQualityTooltip, modelAgreementTooltip } from "./consensusTooltips";
 import { DiagnosticBadge } from "./DiagnosticBadge";
 
@@ -37,9 +38,9 @@ export function ConsumerConsensusCard({
   consensus: ConsensusFairValue;
   currency: string;
 }) {
-  const clamped = consensus.intrinsicFairValue !== null
-    && consensus.intrinsicFairValue > 0
-    && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
+  const headline = headlineDecision(consensus);
+  const withheld = headline.status === "withheld";
+  const clamped = consensus.consensusClamped === true;
   const spreadTitle = consensus.spread > 0
     ? `Fair values span ${consensus.spread.toFixed(1)}× (max/min) across intrinsic models.${consensus.spread >= 3 ? " Models disagree widely." : ""}`
     : undefined;
@@ -92,7 +93,13 @@ export function ConsumerConsensusCard({
           {uncertaintyCopy(consensus).join(" ")}
         </p>
 
-        {clamped && (
+        {withheld && (
+          <p className="text-[11px] leading-relaxed text-gray-500">
+            Fair value withheld ({headline.reasonText}).
+          </p>
+        )}
+
+        {clamped && !withheld && (
           <p className="text-[11px] leading-relaxed text-amber-400/90">
             Capped at 20% of price — models disagree strongly with market. Raw output: {fmtCurrency(consensus.mean, currency)}.
           </p>
