@@ -9,7 +9,6 @@ interface Props {
 
 const FAIR_COLOR = "bg-green-500";
 const FAIR_COLOR_NEUTRAL = "bg-gray-400";
-const PRICE_COLOR = "bg-blue-500";
 
 export function RangeBar({ geometry, currency, modelAgreement }: Props) {
   const { ticks, pricePosition, labels } = geometry;
@@ -33,7 +32,7 @@ export function RangeBar({ geometry, currency, modelAgreement }: Props) {
             title={`${tick.family}: ${fmtCurrency(tick.value, currency)}`}
           />
         ))}
-        {hasFairValue && (
+        {hasFairValue && geometry.fairValuePosition != null && (
           <div
             className={`absolute -top-1 -bottom-1 w-2 rounded-full ${fairValueNeutral ? FAIR_COLOR_NEUTRAL : FAIR_COLOR}`}
             style={{ left: `calc(${geometry.fairValuePosition * 100}% - 4px)` }}
