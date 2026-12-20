@@ -4,9 +4,9 @@ import { withCache } from "./lib/cache";
 import { fetchFundamentalsBrapi, isB3Ticker } from "../src/lib/valuation/sources/brapi";
 import { fetchFundamentalsYahoo, fetchPriceSeriesYahoo, YahooRateLimitedError } from "../src/lib/valuation/sources/yahoo";
 import { buildConsensus } from "../src/lib/valuation/consensus";
-import { attachAssumptions } from "../src/lib/valuation/assumptions";
+import { buildValuationAssumptions } from "../src/lib/valuation/assumptions";
 import { isBdrTicker, runTickerModels } from "./lib/valuation";
-import { getValuationHistory, recordValuationHistory, type ValuationHistoryPoint } from "./lib/valuation-history";
+import { getValuationHistory, recordValuationHistory } from "./lib/valuation-history";
 import { rateLimit, maxBodySize, csrfProtection, generateCsrfToken } from "./middleware/security";
 import { withSession, requireAuth } from "./middleware/auth";
 import type { Bindings, AuthVariables } from "./lib/bindings";
@@ -86,7 +86,7 @@ app.get("/api/fundamentals/:ticker", async (c) => {
     }, 301);
   }
   if (!isB3Ticker(ticker)) return c.json({ error: "not supported" }, 404);
-  const { data, hit } = await withCache(`v9:fundamentals:${ticker}`, c.executionCtx, 3600,
+  const { data, hit } = await withCache(`v8:fundamentals:${ticker}`, c.executionCtx, 3600,
     async () => fetchFundamentalsBrapi(ticker, c.env));
   c.header("X-Cache", hit ? "HIT" : "MISS");
   return data ? c.json(data) : c.json({ error: "not found" }, 404);
@@ -109,7 +109,7 @@ app.get("/api/series/:ticker", async (c) => {
   }
   const series = await fetchPriceSeriesYahoo(c.env.DB, ticker);
   if (!series) return c.json({ error: "not found" }, 404);
-  let fairValueHistory: ValuationHistoryPoint[] = [];
+  let fairValueHistory: Array<{ date: string; intrinsicFairValue: number; rawFamilyAverage: number | null }> = [];
   try {
     fairValueHistory = await getValuationHistory(c.env.DB, ticker);
   } catch (e) {
@@ -135,7 +135,7 @@ app.get("/api/valuation/:ticker", async (c) => {
   }
   const isBdr = isBdrTicker(ticker);
   try {
-    const { data, hit } = await withCache(`v33:valuation:${ticker}`, c.executionCtx, 3600, async () => {
+    const { data, hit } = await withCache(`v32:valuation:${ticker}`, c.executionCtx, 3600, async () => {
       let fundamentals = isB3Ticker(ticker) ? await fetchFundamentalsBrapi(ticker, c.env) : null;
       if (fundamentals) {
         console.log(`[valuation] Source: brapi (${ticker})`);
@@ -156,7 +156,10 @@ app.get("/api/valuation/:ticker", async (c) => {
         if (fundamentals) console.log(`[valuation] Source: yahoo (${isB3Ticker(ticker) ? "fallback" : "direct"}) (${ticker})`);
       }
       if (!fundamentals) return null;
-      fundamentals = attachAssumptions(fundamentals);
+      fundamentals = {
+        ...fundamentals,
+        assumptions: buildValuationAssumptions(fundamentals),
+      };
       const results = runTickerModels(ticker, fundamentals);
       if (isBdr && !results.some((result) => result.status === "ok")) return null;
       const consensus = buildConsensus(results, fundamentals.currentPrice, {
