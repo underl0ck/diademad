@@ -14,6 +14,8 @@ const PRICE_COLOR = "bg-blue-500";
 export function RangeBar({ geometry, currency, modelAgreement }: Props) {
   const { ticks, pricePosition, labels } = geometry;
   const fairValueNeutral = modelAgreement === "Low";
+  const hasFairValue = geometry.fairValuePosition != null;
+  const hasPrice = pricePosition != null;
 
   return (
     <div className="mt-2 text-xs text-gray-400" aria-label={rangeBarAriaLabel(geometry)}>
@@ -31,21 +33,47 @@ export function RangeBar({ geometry, currency, modelAgreement }: Props) {
             title={`${tick.family}: ${fmtCurrency(tick.value, currency)}`}
           />
         ))}
-        {geometry.fairValuePosition != null && (
+        {hasFairValue && (
           <div
-            className={`absolute -top-1 -bottom-1 w-1.5 rounded ${fairValueNeutral ? FAIR_COLOR_NEUTRAL : FAIR_COLOR}`}
-            style={{ left: `${geometry.fairValuePosition * 100}%` }}
+            className={`absolute -top-1 -bottom-1 w-2 rounded-full ${fairValueNeutral ? FAIR_COLOR_NEUTRAL : FAIR_COLOR}`}
+            style={{ left: `calc(${geometry.fairValuePosition * 100}% - 4px)` }}
             title={`Intrinsic fair value: ${labels.fairValue}`}
           />
         )}
-        {pricePosition != null && (
+        {hasPrice && (
           <div
-            className={`absolute -top-1 -bottom-1 w-1.5 rounded ${PRICE_COLOR}`}
+            className="absolute top-0 bottom-0 w-0.5 bg-blue-500"
             style={{ left: `${pricePosition * 100}%` }}
             title={`Current market price: ${labels.price}`}
           />
         )}
+        {hasPrice && (
+          <div
+            className="absolute -top-2 -bottom-2 w-1.5 rounded-full bg-blue-500"
+            style={{ left: `calc(${pricePosition * 100}% - 6px)` }}
+            title={`Current market price: ${labels.price}`}
+          />
+        )}
       </div>
+      {(hasFairValue || hasPrice) && (
+        <div className="mt-1 flex items-center gap-2 text-[10px]">
+          {hasFairValue && (
+            <span className="flex items-center gap-1">
+              <span
+                className={`w-2 h-2 rounded-full ${fairValueNeutral ? FAIR_COLOR_NEUTRAL : FAIR_COLOR}`}
+                aria-hidden="true"
+              />
+              <span>Fair value</span>
+            </span>
+          )}
+          {hasPrice && (
+            <span className="flex items-center gap-1">
+              <span className="w-2 h-2 bg-blue-500" aria-hidden="true" />
+              <span>Price</span>
+            </span>
+          )}
+        </div>
+      )}
     </div>
   );
 }

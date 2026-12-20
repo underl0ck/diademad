@@ -1,4 +1,5 @@
-import { whyLine } from "../lib/whyLine";
+import { whyLine, joinFamilies } from "../lib/whyLine";
+import { fmtCurrency } from "../lib/format";
 
 interface Props {
   familyMedians: Record<string, number | null>;
@@ -15,8 +16,18 @@ export function WhyLine({ familyMedians, currency }: Props) {
   if (!result) return null;
 
   return (
-    <p className="mt-1 text-[11px] leading-relaxed text-gray-400" aria-label={result.text}>
-      {result.text}
-    </p>
+    <div className="mt-1 text-[11px] leading-relaxed text-gray-400" aria-label={result.text}>
+      {result.groups.map((g, i) => {
+        const names = joinFamilies(g.families);
+        const low = fmtCurrency(g.low, currency);
+        const high = fmtCurrency(g.high, currency);
+        const range = low === high ? low : `${low} to ${high}`;
+        return (
+          <div key={i} className="whitespace-nowrap">
+            {names}: {range}
+          </div>
+        );
+      })}
+    </div>
   );
 }

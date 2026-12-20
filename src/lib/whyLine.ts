@@ -8,10 +8,19 @@ export type WhyLineResult = {
 type ModelCategory =
   | "cash_flow" | "earnings" | "multiple" | "dividend" | "asset" | "market";
 
+// Canonical display order for family names within a group.
+const CANONICAL_ORDER: ModelCategory[] = [
+  "cash_flow",
+  "earnings",
+  "multiple",
+  "dividend",
+  "asset",
+];
+
 const FAMILY_LABELS: Record<ModelCategory, string> = {
   cash_flow: "Cash flow",
   earnings: "Earnings",
-  multiple: "Multiple",
+  multiple: "Multiples",
   dividend: "Dividend",
   asset: "Asset",
   market: "Analyst target",
@@ -42,8 +51,26 @@ function familyLabel(family: ModelCategory): string {
   return FAMILY_LABELS[family];
 }
 
+// Sort families by canonical order, not by value.
+function canonicalOrder(families: ModelCategory[]): ModelCategory[] {
+  return [...families].sort((a, b) => CANONICAL_ORDER.indexOf(a) - CANONICAL_ORDER.indexOf(b));
+}
+
+function joinFamilies(families: string[]): string {
+  if (families.length === 1) return families[0];
+  if (families.length === 2) return `${families[0]} and ${families[1]}`;
+  return `${families.slice(0, -1).join(", ")} and ${families[families.length - 1]}`;
+}
+
+export { joinFamilies };
+
 function rangeText(low: number, high: number, currency: string): string {
-  return `${fmtCurrencyValue(low, currency)} to ${fmtCurrencyValue(high, currency)}`;
+  // A group whose min equals max (or rounds to the same displayed value)
+  // prints ONE value, not a range.
+  const lowText = fmtCurrencyValue(low, currency);
+  const highText = fmtCurrencyValue(high, currency);
+  if (lowText === highText) return lowText;
+  return `${lowText} to ${highText}`;
 }
 
 export function whyLine(
@@ -70,7 +97,9 @@ export function whyLine(
 
   if (max / min <= BROAD_AGREEMENT_RATIO) {
     groups.push({
-      families: entries.map((e) => familyLabel(e.family)),
+      families: canonicalOrder(entries.map((e) => e.family)).map((f) =>
+        familyLabel(f),
+      ),
       low: min,
       high: max,
     });
@@ -90,19 +119,26 @@ export function whyLine(
     const upper = entries.slice(splitIndex);
 
     groups.push({
-      families: lower.map((e) => familyLabel(e.family)),
+      families: canonicalOrder(lower.map((e) => e.family)).map((f) =>
+        familyLabel(f),
+      ),
       low: lower[0].value,
       high: lower[lower.length - 1].value,
     });
     groups.push({
-      families: upper.map((e) => familyLabel(e.family)),
+      families: canonicalOrder(upper.map((e) => e.family)).map((f) =>
+        familyLabel(f),
+      ),
       low: upper[0].value,
       high: upper[upper.length - 1].value,
     });
   }
 
+  // Higher-value group first.
+  groups.sort((a, b) => b.low - a.low);
+
   const parts = groups.map((g) => {
-    const names = g.families.join(g.families.length === 1 ? "" : " and ");
+    const names = joinFamilies(g.families);
     return `${names}: ${rangeText(g.low, g.high, currency)}`;
   });
 
@@ -110,7 +146,7 @@ export function whyLine(
   if (groups.length === 1) {
     text = `Models broadly agree around ${rangeText(min, max, currency)}.`;
   } else {
-    text = `${parts[0]}. ${parts[1]}.`;
+    text = parts.join("; ");
   }
 
   return { text, groups };
