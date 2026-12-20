@@ -99,6 +99,12 @@ export type CoverageComparison = {
   after: TickerCoverage;
 };
 
+export type ConsensusClampComparison = {
+  ticker: string;
+  before: boolean;
+  after: boolean;
+};
+
 export type BaselineTickerRow = {
   ticker: string;
   source: Fundamentals["source"];
@@ -119,6 +125,7 @@ export type BaselineTickerRow = {
   growthSource: string;
   familyMedians: ConsensusFairValue["familyMedians"];
   intrinsicFairValue: number | null;
+  consensus_clamped?: boolean;
   familyDispersion: number | null;
   modelCounts: Record<ModelCategory, FamilyModelCount>;
   naReasonCounts: Record<string, number>;
@@ -191,6 +198,7 @@ export type BaselineComparison = {
   };
   invariantViolations: InvariantViolationChange[];
   coverage: CoverageComparison[];
+  consensusClamp: ConsensusClampComparison[];
 };
 
 export function loadPanelFixtures(fixtureDir = DEFAULT_FIXTURE_DIR): {
@@ -264,6 +272,20 @@ export function coverageForRow(row: BaselineTickerRow): TickerCoverage {
   };
 }
 
+export function consensusClampedForRow(row: BaselineTickerRow): boolean {
+  if (typeof row.consensus_clamped === "boolean") return row.consensus_clamped;
+  if (row.intrinsicFairValue == null || !Number.isFinite(row.price)) return false;
+  const familyMedians = row.familyMedians;
+  if (!familyMedians) return false;
+  const values = INTRINSIC_FAMILIES
+    .map((family) => familyMedians[family])
+    .filter((value): value is number => typeof value === "number" && Number.isFinite(value));
+  if (values.length === 0) return false;
+  const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
+  const clamped = Math.max(0.2 * row.price, Math.min(5 * row.price, mean));
+  return mean !== clamped;
+}
+
 function coverageFromResults(results: ModelResult[]): TickerCoverage {
   const okIntrinsic = results.filter(
     (result): result is Extract<ModelResult, { status: "ok" }> =>
@@ -334,6 +356,8 @@ export function evaluateFixture(fundamentals: FrozenFundamentals): BaselineTicke
     growthSource: assumptions.growthSource,
     familyMedians: consensus.familyMedians,
     intrinsicFairValue: consensus.intrinsicFairValue,
+    consensus_clamped:
+      consensus.intrinsicFairValue != null && consensus.intrinsicFairValue !== consensus.mean,
     familyDispersion: familyDispersionOf(consensus.familyMedians),
     modelCounts: countModelsByFamily(results),
     naReasonCounts: countNaReasons(results),
@@ -435,6 +459,7 @@ export function compareBaselines(before: BaselineOutput, after: BaselineOutput):
   const resolvedOutliers: Array<{ ticker: string; item: Outlier }> = [];
   const invariantViolations: InvariantViolationChange[] = [];
   const coverage: CoverageComparison[] = [];
+  const consensusClamp: ConsensusClampComparison[] = [];
 
   for (const ticker of commonTickers) {
     const b = beforeByTicker.get(ticker)!;
@@ -497,6 +522,11 @@ export function compareBaselines(before: BaselineOutput, after: BaselineOutput):
       before: coverageForRow(b),
       after: coverageForRow(a),
     });
+    consensusClamp.push({
+      ticker,
+      before: consensusClampedForRow(b),
+      after: consensusClampedForRow(a),
+    });
   }
 
   const deltas = dispersionChanges
@@ -521,6 +551,7 @@ export function compareBaselines(before: BaselineOutput, after: BaselineOutput):
     },
     invariantViolations,
     coverage,
+    consensusClamp,
   };
 }
 
@@ -627,6 +658,20 @@ export function formatComparisonReport(comparison: BaselineComparison): string {
     for (const entry of comparison.coverage) {
       lines.push(
         `| ${entry.ticker} | ${entry.before.intrinsic_ok_families} | ${entry.before.intrinsic_ok_models} | ${entry.before.single_model_headline ? "yes" : "no"} | ${entry.after.intrinsic_ok_families} | ${entry.after.intrinsic_ok_models} | ${entry.after.single_model_headline ? "yes" : "no"} |`,
+      );
+    }
+  }
+  lines.push("");
+  lines.push("## Consensus clamp ([0.2x, 5x] of price)");
+  lines.push("");
+  if (comparison.consensusClamp.length === 0) {
+    lines.push("- None");
+  } else {
+    lines.push("| Ticker | Before | After |");
+    lines.push("|---|---|---|");
+    for (const entry of comparison.consensusClamp) {
+      lines.push(
+        `| ${entry.ticker} | ${entry.before ? "clamped" : "not clamped"} | ${entry.after ? "clamped" : "not clamped"} |`,
       );
     }
   }
