@@ -51,19 +51,6 @@ export const MODEL_AGREEMENT_MEDIUM_SPREAD = 3.0;
 export const CLAMP_LOWER_MULTIPLE = 0.2;
 export const CLAMP_UPPER_MULTIPLE = 5.0;
 
-// Data Quality thresholds (share of intrinsic models with usable inputs).
-// ratio = present / totalCount where present excludes missing_data/missing_peers.
-export const DATA_QUALITY_HIGH_RATIO = 0.8;
-export const DATA_QUALITY_MEDIUM_RATIO = 0.5;
-
-// Model Agreement thresholds (max/min spread across positive ok intrinsic model values).
-export const MODEL_AGREEMENT_HIGH_SPREAD = 1.5;
-export const MODEL_AGREEMENT_MEDIUM_SPREAD = 3.0;
-
-// Clamp bounds for the intrinsic fair value, expressed as multiples of price.
-export const CLAMP_LOWER_MULTIPLE = 0.2;
-export const CLAMP_UPPER_MULTIPLE = 5.0;
-
 function headlineWithheldReasonsFor(
   consensusClamped: boolean,
   intrinsicFamilyCount: number,
