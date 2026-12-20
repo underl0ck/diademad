@@ -1,8 +1,3 @@
-import {
-  COST_OF_DEBT_SPREAD,
-  STATUTORY_MARGINAL_TAX_RATE,
-} from "./rates";
-
 export function median(values: number[]): number | null {
   const clean = values.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
   if (clean.length === 0) return null;
@@ -18,53 +13,32 @@ export function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
-export function observedCostOfDebtPreTax(f: {
+// Sanity bounds for Brazilian-real after-tax cost of debt. BRL interest
+// expense is frequently missing (mapped to 0) or distorted for financials
+// (funding costs on deposits), which otherwise produces extreme WACC values.
+export const BRL_COST_OF_DEBT_FLOOR = 0.03;
+export const BRL_COST_OF_DEBT_CEILING = 0.15;
+
+export function costOfDebt(f: {
+  currency?: string;
   interestExpenseTTM: number;
   totalDebt: number;
-}): number | null {
-  if (!(Number.isFinite(f.interestExpenseTTM) && f.interestExpenseTTM > 0)) return null;
-  if (!(Number.isFinite(f.totalDebt) && f.totalDebt > 0)) return null;
-  return f.interestExpenseTTM / f.totalDebt;
-}
-
-// Policy cost of debt: pre-tax risk-free rate + flat spread, then a single
-// statutory tax shield. Observed interest/debt is disclosure only and never
-// fabricates a rate (missing interest yields null in observedPreTax).
-export function costOfDebt(f: {
-  riskFreeRate: number;
-  interestExpenseTTM?: number;
-  totalDebt?: number;
-}): {
-  value: number;
-  raw: number;
-  preTax: number;
-  spread: number;
-  observedPreTax: number | null;
-  clamped: boolean;
-} {
-  const preTax = f.riskFreeRate + COST_OF_DEBT_SPREAD;
-  const afterTax = preTax * (1 - STATUTORY_MARGINAL_TAX_RATE);
-  const observedPreTax =
-    typeof f.interestExpenseTTM === "number" && typeof f.totalDebt === "number"
-      ? observedCostOfDebtPreTax({
-          interestExpenseTTM: f.interestExpenseTTM,
-          totalDebt: f.totalDebt,
-        })
-      : null;
-  return {
-    value: afterTax,
-    raw: afterTax,
-    preTax,
-    spread: COST_OF_DEBT_SPREAD,
-    observedPreTax,
-    clamped: false,
-  };
+  effectiveTaxRate: number;
+}): { value: number; raw: number; clamped: boolean } {
+  const raw = (f.interestExpenseTTM / Math.max(f.totalDebt, 1)) * (1 - f.effectiveTaxRate);
+  if (f.currency?.trim().toUpperCase() === "BRL") {
+    const value = clamp(raw, BRL_COST_OF_DEBT_FLOOR, BRL_COST_OF_DEBT_CEILING);
+    return { value, raw, clamped: value !== raw };
+  }
+  return { value: raw, raw, clamped: false };
 }
 
 export function waccFor(f: {
+  currency?: string;
   marketCap: number;
   totalDebt: number;
   interestExpenseTTM: number;
+  effectiveTaxRate: number;
   riskFreeRate: number;
   beta: number;
   equityRiskPremium: number;

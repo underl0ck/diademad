@@ -8,13 +8,12 @@ import type {
   ModelId,
   ModelResult,
 } from "../src/lib/valuation/types";
-import { attachAssumptions } from "../src/lib/valuation/assumptions";
-import { applyMacroAssumptions } from "../src/lib/valuation/rates";
+import { buildValuationAssumptions } from "../src/lib/valuation/assumptions";
 import { runTickerModels } from "../worker/lib/valuation";
 import { buildConsensus } from "../src/lib/valuation/consensus";
 
 export const SELIC_REFERENCE = 0.1375;
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 1;
 export const HARNESS_NAME = "compare-discount-rate";
 
 export const PANEL_TICKERS = [
@@ -59,7 +58,7 @@ export const INTRINSIC_FAMILIES: ModelCategory[] = [
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 export const DEFAULT_FIXTURE_DIR = path.join(SCRIPT_DIR, "fixtures", "discount-rate-panel");
-export const DEFAULT_OUTPUT_PATH = path.join(SCRIPT_DIR, "output", "baseline-discount-rate-v33.json");
+export const DEFAULT_OUTPUT_PATH = path.join(SCRIPT_DIR, "output", "baseline-discount-rate-v32.json");
 
 type RawBetaFields = {
   rawBeta?: number | null;
@@ -85,18 +84,6 @@ export type BaselineFlags = {
   rdAboveRe: boolean;
   waccAboveRe: boolean;
   reAtOrBelowSelic: boolean;
-};
-
-export type TickerCoverage = {
-  intrinsic_ok_families: number;
-  intrinsic_ok_models: number;
-  single_model_headline: boolean;
-};
-
-export type CoverageComparison = {
-  ticker: string;
-  before: TickerCoverage;
-  after: TickerCoverage;
 };
 
 export type BaselineTickerRow = {
@@ -125,7 +112,6 @@ export type BaselineTickerRow = {
   warnings: string[];
   flags: BaselineFlags;
   intrinsicModels: IntrinsicModelValue[];
-  coverage?: TickerCoverage;
 };
 
 export type BaselineOutput = {
@@ -190,7 +176,6 @@ export type BaselineComparison = {
     resolved: Array<{ ticker: string; item: Outlier }>;
   };
   invariantViolations: InvariantViolationChange[];
-  coverage: CoverageComparison[];
 };
 
 export function loadPanelFixtures(fixtureDir = DEFAULT_FIXTURE_DIR): {
@@ -253,30 +238,6 @@ function countModelsByFamily(results: ModelResult[]): Record<ModelCategory, Fami
   );
 }
 
-export function coverageForRow(row: BaselineTickerRow): TickerCoverage {
-  if (row.coverage) return row.coverage;
-  const okIntrinsic = row.intrinsicModels.filter((model) => model.category !== "market");
-  const families = new Set(okIntrinsic.map((model) => model.category));
-  return {
-    intrinsic_ok_families: families.size,
-    intrinsic_ok_models: okIntrinsic.length,
-    single_model_headline: okIntrinsic.length === 1,
-  };
-}
-
-function coverageFromResults(results: ModelResult[]): TickerCoverage {
-  const okIntrinsic = results.filter(
-    (result): result is Extract<ModelResult, { status: "ok" }> =>
-      result.status === "ok" && result.category !== "market",
-  );
-  const families = new Set(okIntrinsic.map((result) => result.category));
-  return {
-    intrinsic_ok_families: families.size,
-    intrinsic_ok_models: okIntrinsic.length,
-    single_model_headline: okIntrinsic.length === 1,
-  };
-}
-
 function countNaReasons(results: ModelResult[]): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const result of results) {
@@ -287,7 +248,10 @@ function countNaReasons(results: ModelResult[]): Record<string, number> {
 }
 
 export function evaluateFixture(fundamentals: FrozenFundamentals): BaselineTickerRow {
-  const withAssumptions: Fundamentals = attachAssumptions(applyMacroAssumptions(fundamentals));
+  const withAssumptions: Fundamentals = {
+    ...fundamentals,
+    assumptions: buildValuationAssumptions(fundamentals),
+  };
   const results = runTickerModels(fundamentals.ticker, withAssumptions);
   const consensus = buildConsensus(results, fundamentals.currentPrice, {
     sector: fundamentals.sector,
@@ -309,7 +273,7 @@ export function evaluateFixture(fundamentals: FrozenFundamentals): BaselineTicke
     }));
 
   const flags: BaselineFlags = {
-    rdAboveRe: assumptions.costOfDebtApplicable && assumptions.costOfDebt > assumptions.costOfEquity,
+    rdAboveRe: assumptions.costOfDebt > assumptions.costOfEquity,
     waccAboveRe: assumptions.wacc > assumptions.costOfEquity,
     reAtOrBelowSelic: assumptions.costOfEquity <= SELIC_REFERENCE,
   };
@@ -337,10 +301,9 @@ export function evaluateFixture(fundamentals: FrozenFundamentals): BaselineTicke
     familyDispersion: familyDispersionOf(consensus.familyMedians),
     modelCounts: countModelsByFamily(results),
     naReasonCounts: countNaReasons(results),
-    warnings: withAssumptions.dataWarnings ? [...withAssumptions.dataWarnings] : [],
+    warnings: fundamentals.dataWarnings ? [...fundamentals.dataWarnings] : [],
     flags,
     intrinsicModels,
-    coverage: coverageFromResults(results),
   };
 }
 
@@ -352,7 +315,7 @@ export function buildBaseline(options: {
   return {
     schemaVersion: SCHEMA_VERSION,
     harness: HARNESS_NAME,
-    pipelineCacheKey: "v33:valuation",
+    pipelineCacheKey: "v32:valuation",
     selicReference: SELIC_REFERENCE,
     generatedAt: options.generatedAt ?? new Date().toISOString(),
     panel: [...PANEL_TICKERS],
@@ -434,7 +397,6 @@ export function compareBaselines(before: BaselineOutput, after: BaselineOutput):
   const addedOutliers: Array<{ ticker: string; item: Outlier }> = [];
   const resolvedOutliers: Array<{ ticker: string; item: Outlier }> = [];
   const invariantViolations: InvariantViolationChange[] = [];
-  const coverage: CoverageComparison[] = [];
 
   for (const ticker of commonTickers) {
     const b = beforeByTicker.get(ticker)!;
@@ -492,11 +454,6 @@ export function compareBaselines(before: BaselineOutput, after: BaselineOutput):
       added: aViolations.filter((v) => !bViolations.includes(v)),
       resolved: bViolations.filter((v) => !aViolations.includes(v)),
     });
-    coverage.push({
-      ticker,
-      before: coverageForRow(b),
-      after: coverageForRow(a),
-    });
   }
 
   const deltas = dispersionChanges
@@ -520,7 +477,6 @@ export function compareBaselines(before: BaselineOutput, after: BaselineOutput):
       resolved: resolvedOutliers,
     },
     invariantViolations,
-    coverage,
   };
 }
 
@@ -617,20 +573,6 @@ export function formatComparisonReport(comparison: BaselineComparison): string {
     }
   }
   lines.push("");
-  lines.push("## Coverage (intrinsic families/models with at least one ok model)");
-  lines.push("");
-  if (comparison.coverage.length === 0) {
-    lines.push("- None");
-  } else {
-    lines.push("| Ticker | Before families | Before models | Before single-model | After families | After models | After single-model |");
-    lines.push("|---|---:|---:|---|---:|---:|---|");
-    for (const entry of comparison.coverage) {
-      lines.push(
-        `| ${entry.ticker} | ${entry.before.intrinsic_ok_families} | ${entry.before.intrinsic_ok_models} | ${entry.before.single_model_headline ? "yes" : "no"} | ${entry.after.intrinsic_ok_families} | ${entry.after.intrinsic_ok_models} | ${entry.after.single_model_headline ? "yes" : "no"} |`,
-      );
-    }
-  }
-  lines.push("");
   lines.push("No price-proximity or external-target proximity metric is computed or reported.");
   return lines.join("\n");
 }
@@ -667,7 +609,7 @@ export function runCli(argv: string[]): string {
   if (options.mode === "help") {
     const help = [
       "Usage:",
-      "  compare-discount-rate.ts                      generate baseline-discount-rate-v33.json",
+      "  compare-discount-rate.ts                      generate baseline-discount-rate-v32.json",
       "  compare-discount-rate.ts --output <path>      generate baseline to a specific path",
       "  compare-discount-rate.ts --compare A.json B.json",
       "",

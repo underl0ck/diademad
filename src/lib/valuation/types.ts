@@ -30,19 +30,11 @@ export type ModelAssumption = "dividend_normalized_for_sustainability" | "eps_fo
 export type GrowthSource = "historical" | "capped_historical" | "fallback";
 
 export type WaccBasis = "cost_of_equity_financial" | "blended";
-export type BetaClampedTo = "floor" | "cap" | null;
-export type TerminalGrowthBasis = "nominal";
 
 export interface ValuationAssumptions {
   riskFreeRate: number;
-  riskFreeRateAsOf: string;
-  riskFreeRateSource: string;
   equityRiskPremium: number;
-  equityRiskPremiumSource: string;
   beta: number;
-  betaRaw: number | null;
-  betaClampedTo: BetaClampedTo;
-  betaDefaulted: boolean;
   costOfEquity: number;
   wacc: number;
   waccBasis: WaccBasis;
@@ -50,16 +42,9 @@ export interface ValuationAssumptions {
   costOfDebt: number;
   costOfDebtRaw: number;
   costOfDebtClamped: boolean;
-  costOfDebtPreTax: number;
-  costOfDebtSpread: number;
-  costOfDebtObservedPreTax: number | null;
   terminalGrowth: number;
-  terminalGrowthBasis: TerminalGrowthBasis;
-  terminalGrowthSource: string;
-  terminalGrowthAsOf: string;
   initialGrowth: number;
   growthSource: GrowthSource;
-  methodologyVersion: string;
 }
 
 export type DcfSensitivity = {
@@ -150,16 +135,9 @@ export interface Fundamentals {
   epsGrowth5Y: number;
 
   beta: number;
-  betaRaw?: number | null;
-  betaDefaulted?: boolean;
   riskFreeRate: number;
-  riskFreeRateAsOf?: string;
-  riskFreeRateSource?: string;
   equityRiskPremium: number;
   longTermGrowthRate: number;
-  terminalGrowthBasis?: "nominal";
-  terminalGrowthSource?: string;
-  terminalGrowthAsOf?: string;
 
   analystTargetPrice: number | null;
   analystTargetLow: number | null;

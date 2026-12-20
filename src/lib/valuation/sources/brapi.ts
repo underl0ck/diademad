@@ -1,16 +1,6 @@
 import type { D1Like } from "../../../../worker/lib/yahoo-crumb";
 import type { Fundamentals } from "../types";
-import {
-  BETA_CAP,
-  BETA_DEFAULT,
-  BETA_FLOOR,
-  EQUITY_RISK_PREMIUM,
-  TERMINAL_GROWTH_RATE,
-  applyMacroAssumptions,
-  riskFreeRateForCurrency,
-  type MacroRateMap,
-} from "../rates";
-import { loadMacroRates } from "../../../../worker/lib/macro-rates";
+import { riskFreeRateForCurrency } from "../rates";
 import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
 import { resolveSectorFromIndustry } from "./sector";
@@ -61,8 +51,7 @@ export async function fetchBrapiFundamentals(
   const data = await getJson<BrapiQuoteResponse>(url, key);
   const res = data?.results?.[0];
   if (!res || typeof res !== "object") throw new Error(`brapi: missing results[0] for ${ticker}: ${JSON.stringify(data)?.slice(0, 400)}`);
-  const macroRates = await loadMacroRates(db);
-  const fundamentals = mapBrapiToFundamentals(sym, res, macroRates);
+  const fundamentals = mapBrapiToFundamentals(sym, res);
   return applyPeerFallback(fundamentals, (tickers) => fetchYahooPeerMetrics(db, tickers));
 }
 
@@ -79,11 +68,7 @@ export async function fetchFundamentalsBrapi(
   }
 }
 
-export function mapBrapiToFundamentals(
-  ticker: string,
-  res: any,
-  macroRates: MacroRateMap = {},
-): Fundamentals {
+export function mapBrapiToFundamentals(ticker: string, res: any): Fundamentals {
   const dks = res.defaultKeyStatistics ?? {};
   const fd = res.financialData ?? {};
   const profile = res.summaryProfile ?? {};
@@ -117,8 +102,7 @@ export function mapBrapiToFundamentals(
     .reverse();
   const fcfHistory5Y = padTo5(fcfHistoryRaw);
 
-  const betaRaw = numOrNull(dks.beta);
-  const beta = Math.max(BETA_FLOOR, Math.min(BETA_CAP, betaRaw ?? BETA_DEFAULT));
+  const beta = Math.max(0.8, Math.min(2.0, numOrNull(dks.beta) ?? 1.0));
   const revenueGrowth5Y = numOrNull(fd.revenueGrowthAnnual ?? fd.revenueGrowth) ?? 0;
   const epsGrowth5Y = numOrNull(fd.earningsGrowthAnnual ?? fd.earningsGrowth) ?? 0;
   const dividendPerShare = numOrNull(dks.lastDividendValue) ?? ((numOrNull(dks.dividendYield) ?? 0) * currentPrice);
@@ -176,11 +160,9 @@ export function mapBrapiToFundamentals(
     payoutRatio: epsTTM > 0 ? Math.max(0, Math.abs(dividendPerShare) / epsTTM) : 0,
     revenueGrowth5Y, revenueGrowthSource: "fallback", epsGrowth5Y,
     beta,
-    betaRaw,
-    betaDefaulted: betaRaw == null,
     riskFreeRate: riskFreeRateForCurrency("BRL"),
-    equityRiskPremium: EQUITY_RISK_PREMIUM,
-    longTermGrowthRate: TERMINAL_GROWTH_RATE,
+    equityRiskPremium: 0.055,
+    longTermGrowthRate: 0.025,
     analystTargetPrice,
     analystTargetLow: targetLow,
     analystTargetHigh: targetHigh,
@@ -201,5 +183,5 @@ export function mapBrapiToFundamentals(
   if (fundamentals.sharesOutstanding <= 0) throw new Error("sharesOutstanding <= 0");
   if (fundamentals.currentPrice <= 0) throw new Error("currentPrice <= 0");
   if (fundamentals.revenueTTM <= 0) throw new Error("revenueTTM <= 0");
-  return applyMacroAssumptions(fundamentals, macroRates);
+  return fundamentals;
 }

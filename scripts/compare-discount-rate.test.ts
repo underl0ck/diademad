@@ -8,7 +8,6 @@ import {
   PANEL_TICKERS,
   buildBaseline,
   compareBaselines,
-  coverageForRow,
   evaluateFixture,
   familyDispersionOf,
   formatComparisonReport,
@@ -57,50 +56,47 @@ describe("current valuation pipeline on frozen fixtures", () => {
     expect(row.source).toBe("yahoo");
     expect(row.asOf).toBe("2026-12-19T18:21:02.722Z");
     expect(row.price).toBe(47.31);
-    expect(row.riskFreeRate).toBeCloseTo(0.1375, 8);
+    expect(row.riskFreeRate).toBeCloseTo(0.07, 8);
     expect(row.rawBeta).toBeNull();
     expect(row.clampedBeta).toBeCloseTo(0.8, 8);
     expect(row.equityRiskPremium).toBeCloseTo(0.055, 8);
-    expect(row.costOfEquity).toBeCloseTo(0.1815, 8);
-    expect(row.costOfDebtRaw).toBeCloseTo(0.10725, 10);
-    expect(row.costOfDebt).toBeCloseTo(0.10725, 8);
-    expect(row.costOfDebtWasClamped).toBe(false);
+    expect(row.costOfEquity).toBeCloseTo(0.114, 8);
+    expect(row.costOfDebtRaw).toBeCloseTo(0.027429661451897534, 10);
+    expect(row.costOfDebt).toBeCloseTo(0.03, 8);
+    expect(row.costOfDebtWasClamped).toBe(true);
     expect(row.effectiveTaxRate).toBeCloseTo(0.16835706668293307, 10);
-    expect(row.wacc).toBeCloseTo(0.17952018079998847, 10);
-    expect(row.terminalGrowth).toBeCloseTo(0.045, 8);
+    expect(row.wacc).toBeCloseTo(0.11176020454140109, 10);
+    expect(row.terminalGrowth).toBeCloseTo(0.025, 8);
     expect(row.initialGrowth).toBeCloseTo(0.1, 8);
     expect(row.growthSource).toBe("capped_historical");
-    expect(row.intrinsicFairValue).toBeCloseTo(18.437942014544248, 8);
-    expect(row.familyMedians.cash_flow).toBeCloseTo(19.732046500460758, 8);
+    expect(row.intrinsicFairValue).toBeCloseTo(24.29139424984459, 8);
+    expect(row.familyMedians.cash_flow).toBeCloseTo(32.024507937285904, 8);
     expect(row.familyMedians.market).toBeCloseTo(60.6, 8);
-    expect(row.flags).toEqual({ rdAboveRe: false, waccAboveRe: false, reAtOrBelowSelic: false });
+    expect(row.flags).toEqual({ rdAboveRe: false, waccAboveRe: false, reAtOrBelowSelic: true });
     expect(row.modelCounts.cash_flow).toEqual({ total: 8, ok: 8, na: 0 });
     expect(row.modelCounts.asset).toEqual({ total: 2, ok: 0, na: 2 });
     expect(row.naReasonCounts).toEqual({ not_asset_heavy: 2 });
-    expect(row.familyDispersion).toBeCloseTo(1.8883375819039447, 8);
-    expect(row.coverage).toEqual({
-      intrinsic_ok_families: 4,
-      intrinsic_ok_models: 21,
-      single_model_headline: false,
-    });
+    expect(row.familyDispersion).toBeCloseTo(0.9451962430704661, 8);
     expect(row.intrinsicModels.every((model) => model.category !== "market")).toBe(true);
   });
 
-  it("evaluates GRND3 with the policy cost of debt and invariant flags", () => {
+  it("evaluates GRND3 with the current cost-of-debt ceiling and invariant flags", () => {
     const row = evaluateFixture(loadFixture("GRND3"));
 
     expect(row.source).toBe("yahoo");
-    expect(row.costOfEquity).toBeCloseTo(0.1815, 8);
-    expect(row.costOfDebtRaw).toBeCloseTo(0.10725, 10);
-    expect(row.costOfDebt).toBeCloseTo(0.10725, 8);
-    expect(row.costOfDebtWasClamped).toBe(false);
-    expect(row.wacc).toBeCloseTo(0.1798723428869136, 10);
+    expect(row.costOfEquity).toBeCloseTo(0.114, 8);
+    expect(row.costOfDebtRaw).toBeCloseTo(0.20260171694745052, 10);
+    expect(row.costOfDebt).toBeCloseTo(0.15, 8);
+    expect(row.costOfDebtWasClamped).toBe(true);
+    expect(row.wacc).toBeCloseTo(0.11478916708513286, 10);
     expect(row.initialGrowth).toBeCloseTo(0.00827666308251862, 10);
     expect(row.growthSource).toBe("historical");
-    expect(row.flags).toEqual({ rdAboveRe: false, waccAboveRe: false, reAtOrBelowSelic: false });
-    expect(invariantViolationsForRow(row)).toEqual([]);
-    expect(row.intrinsicFairValue).toBeCloseTo(3.1964801296571403, 8);
-    expect(row.familyMedians.cash_flow).toBeCloseTo(3.0436380855228564, 8);
+    expect(row.flags).toEqual({ rdAboveRe: true, waccAboveRe: true, reAtOrBelowSelic: true });
+    expect(invariantViolationsForRow(row)).toEqual(
+      expect.arrayContaining(["rd_above_re", "wacc_above_re", "re_at_or_below_selic"]),
+    );
+    expect(row.intrinsicFairValue).toBeCloseTo(4.676348714623914, 8);
+    expect(row.familyMedians.cash_flow).toBeCloseTo(4.862780282956562, 8);
   });
 
   it("evaluates every local fixture deterministically without network access", () => {
@@ -122,7 +118,7 @@ describe("current valuation pipeline on frozen fixtures", () => {
     }
     const mglu = first.tickers.find((row) => row.ticker === "MGLU3");
     expect(mglu?.clampedBeta).toBe(2);
-    expect(mglu?.costOfEquity).toBeCloseTo(0.2475, 8);
+    expect(mglu?.costOfEquity).toBeCloseTo(0.18, 8);
     expect(mglu?.flags.reAtOrBelowSelic).toBe(false);
   });
 
@@ -157,12 +153,10 @@ describe("current valuation pipeline on frozen fixtures", () => {
       writeBaseline(outPath, baseline);
       const roundTrip = JSON.parse(fs.readFileSync(outPath, "utf8")) as BaselineOutput;
       expect(roundTrip).toEqual(baseline);
-      expect(roundTrip.schemaVersion).toBe(2);
-      expect(roundTrip.pipelineCacheKey).toBe("v33:valuation");
+      expect(roundTrip.schemaVersion).toBe(1);
       expect(roundTrip.selicReference).toBe(0.1375);
       expect(roundTrip.missingTickers).toEqual(["JBSS3", "EGIE3"]);
       expect(roundTrip.tickers).toHaveLength(16);
-      expect(roundTrip.tickers.every((row) => row.coverage != null)).toBe(true);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
@@ -213,14 +207,13 @@ describe("--compare baseline diff", () => {
       { modelId: "dcf", modelName: "DCF", category: "cash_flow", fairValue: 12 },
       { modelId: "pe", modelName: "P/E", category: "earnings", fairValue: 8 },
     ],
-    coverage: { intrinsic_ok_families: 2, intrinsic_ok_models: 2, single_model_headline: false },
     ...overrides,
   });
 
   const makeBaseline = (rows: BaselineTickerRow[]): BaselineOutput => ({
-    schemaVersion: 2,
+    schemaVersion: 1,
     harness: "compare-discount-rate",
-    pipelineCacheKey: "v33:valuation",
+    pipelineCacheKey: "v32:valuation",
     selicReference: 0.1375,
     generatedAt: "fixed",
     panel: ["TEST3"],
@@ -302,44 +295,8 @@ describe("--compare baseline diff", () => {
     expect(report).toContain("## Sign flips");
     expect(report).toContain("## Outliers");
     expect(report).toContain("## Invariant violations");
-    expect(report).toContain("## Coverage");
     expect(report).toContain("TEST3");
-    expect(report).toContain("single-model");
     expect(report).not.toMatch(/analyst target|target price/i);
-  });
-
-  it("computes coverage fallback for legacy rows and reports single-model headlines", () => {
-    const legacySingle = baseRow({
-      ticker: "LEGACY3",
-      coverage: undefined,
-      intrinsicModels: [
-        { modelId: "dcf", modelName: "DCF", category: "cash_flow", fairValue: 12 },
-      ],
-    });
-    expect(coverageForRow(legacySingle)).toEqual({
-      intrinsic_ok_families: 1,
-      intrinsic_ok_models: 1,
-      single_model_headline: true,
-    });
-
-    const before = makeBaseline([legacySingle]);
-    const after = makeBaseline([
-      baseRow({
-        ticker: "LEGACY3",
-        intrinsicModels: [
-          { modelId: "dcf", modelName: "DCF", category: "cash_flow", fairValue: 12 },
-          { modelId: "pe", modelName: "P/E", category: "earnings", fairValue: 8 },
-        ],
-      }),
-    ]);
-    const comparison = compareBaselines(before, after);
-    expect(comparison.coverage.find((entry) => entry.ticker === "LEGACY3")).toEqual({
-      ticker: "LEGACY3",
-      before: { intrinsic_ok_families: 1, intrinsic_ok_models: 1, single_model_headline: true },
-      after: { intrinsic_ok_families: 2, intrinsic_ok_models: 2, single_model_headline: false },
-    });
-    const report = formatComparisonReport(comparison);
-    expect(report).toMatch(/\| LEGACY3 \| 1 \| 1 \| yes \| 2 \| 2 \| no \|/);
   });
 
   it("supports CLI argument parsing and compare mode output", () => {
