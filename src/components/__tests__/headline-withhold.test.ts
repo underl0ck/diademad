@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import React from "react";
-import type { ConsensusFairValue } from "../lib/valuation/types";
+import type { ConsensusFairValue } from "../../lib/valuation/types";
 import { ConsensusCard } from "../ConsensusCard";
 import { ConsumerConsensusCard } from "../ConsumerConsensusCard";
 
@@ -66,7 +66,7 @@ describe("ConsensusCard headline withhold", () => {
   });
 
   it("renders variance in bull/bear color when ok and Medium/High agreement", () => {
-    for (const agreement of ["Medium", "High"]) {
+    for (const agreement of ["Medium", "High"] as const) {
       const html = renderToStaticMarkup(
         React.createElement(ConsensusCard, {
           consensus: withStatus(baseConsensus(), {
