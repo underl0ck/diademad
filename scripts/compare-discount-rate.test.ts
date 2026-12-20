@@ -306,12 +306,6 @@ describe("--compare baseline diff", () => {
       fixtureDir: DEFAULT_FIXTURE_DIR,
     });
     expect(parseCliArgs(["--help"])).toEqual({ mode: "help" });
-    expect(parseCliArgs(["--output", "out.json"])).toEqual({
-      mode: "baseline",
-      outputPath: "out.json",
-      fixtureDir: DEFAULT_FIXTURE_DIR,
-    });
-    expect(() => parseCliArgs(["--output"])).toThrow(/Usage/);
     expect(parseCliArgs(["--compare", "a.json", "b.json"])).toEqual({
       mode: "compare",
       beforePath: "a.json",

@@ -9,9 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "ship": "pnpm build && wrangler deploy",
-    "test": "vitest run",
-    "discount:baseline": "node scripts/run-discount-rate.mjs",
-    "discount:compare": "node scripts/run-discount-rate.mjs --compare"
+    "test": "vitest run"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.107.1",
