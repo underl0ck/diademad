@@ -14,6 +14,10 @@ import { ConsumerConsensusCard } from "../components/ConsumerConsensusCard";
 import { WatchStar } from "../components/WatchStar";
 import { useAppMode } from "../lib/app-mode";
 import { fmtCurrency, fmtPct, fmtInput } from "../lib/format";
+import { freshnessLine } from "../lib/freshness";
+import { rangeBarGeometry } from "../lib/rangeBar";
+import { RangeBar } from "../components/RangeBar";
+import { WhyLine } from "../components/WhyLine";
 
 export default function SymbolPage() {
   const { ticker = "" } = useParams();
@@ -224,6 +228,24 @@ export default function SymbolPage() {
                 .join(", ")}
             </div>
           )}
+          {!withheld && (
+            <div className="mt-4 space-y-2">
+              <RangeBar
+                geometry={rangeBarGeometry(
+                  consensus.familyMedians,
+                  consensus.intrinsicFairValue,
+                  f.currentPrice,
+                  f.currency,
+                )!}
+                currency={f.currency}
+                modelAgreement={consensus.modelAgreement}
+              />
+              <WhyLine familyMedians={consensus.familyMedians} currency={f.currency} />
+              <p className="text-[10px] text-gray-500">
+                {freshnessLine(f.asOf, f.assumptions?.riskFreeRateAsOf ?? null).text ?? ""}
+              </p>
+            </div>
+          )}
         </div>
 
         <div className="grid gap-6 lg:grid-cols-3">
@@ -240,6 +262,7 @@ export default function SymbolPage() {
                     fairValue={withheld ? null : consensus.intrinsicFairValue}
                     fairValueHistory={withheld ? [] : series.fairValueHistory}
                     currency={f.currency}
+                    modelAgreement={consensus.modelAgreement}
                   />
                 </Card>
                 <Card
@@ -266,6 +289,7 @@ export default function SymbolPage() {
                     fairValue={withheld ? null : consensus.intrinsicFairValue}
                     fairValueHistory={withheld ? [] : series.fairValueHistory}
                     currency={f.currency}
+                    modelAgreement={consensus.modelAgreement}
                   />
                 </Card>
                 <Card title="Valuation families" subtitle="Equal-weighted family medians">

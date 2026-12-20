@@ -11,12 +11,14 @@ interface Props {
   fairValue: number | null;
   fairValueHistory?: FairValueHistoryPoint[];
   currency: string;
+  modelAgreement?: "High" | "Medium" | "Low";
 }
 
 const UP = "#60a5fa";
 const FAIR = "#00A65A";
+const FAIR_NEUTRAL = "#9ca3af";
 
-export function PriceChart({ series, fairValue, fairValueHistory = [], currency }: Props) {
+export function PriceChart({ series, fairValue, fairValueHistory = [], currency, modelAgreement }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const [tip, setTip] = useState<{ left: number; y: number; date: string; value: number; raw?: number | null } | null>(null);
@@ -43,7 +45,15 @@ export function PriceChart({ series, fairValue, fairValueHistory = [], currency 
         priceFormatter: (value: number) => priceFormatter.format(value),
       },
       rightPriceScale: { borderColor: "#374151" },
-      timeScale: { borderColor: "#374151" },
+      timeScale: {
+        borderColor: "#374151",
+        // Consistent 4-digit year labels; avoids clipped first label.
+        tickMarkFormatter: (time: string) => {
+          const date = new Date(String(time));
+          if (Number.isNaN(date.getTime())) return String(time);
+          return date.getFullYear().toString();
+        },
+      },
       autoSize: true,
     });
     chartRef.current = chart;
@@ -56,11 +66,11 @@ export function PriceChart({ series, fairValue, fairValueHistory = [], currency 
     );
 
     const fair = chart.addSeries(LineSeries, {
-      color: FAIR,
+      color: modelAgreement === "Low" ? FAIR_NEUTRAL : FAIR,
       lineWidth: 1,
       lineStyle: LineStyle.Dashed,
       priceLineVisible: false,
-      lastValueVisible: fairValueHistory.length > 0,
+      lastValueVisible: fairValue != null,
     });
 
     const byDate = new Map(fairValueHistory.map((p) => [p.date, p]));
@@ -107,6 +117,17 @@ export function PriceChart({ series, fairValue, fairValueHistory = [], currency 
   const sinceDate = history
     ? formatHistoryDate(history[0].date, locale)
     : null;
+  const years = history
+    ? Math.max(1, Math.round((new Date(history[history.length - 1].date).getTime() - new Date(history[0].date).getTime()) / (365.25 * 24 * 60 * 60 * 1000)))
+    : null;
+
+  // Methodology break: first point whose methodologyVersion differs from the
+  // legacy (null) points. Only shown when history mixes versions.
+  const firstCurrentVersionIndex = history
+    ? history.findIndex((p) => p.methodologyVersion != null)
+    : -1;
+  const hasLegacy = history ? history.some((p) => p.methodologyVersion == null) : false;
+  const showBreakMarker = firstCurrentVersionIndex > 0 && hasLegacy;
 
   return (
     <div>
@@ -129,9 +150,16 @@ export function PriceChart({ series, fairValue, fairValueHistory = [], currency 
         )}
       </div>
       {history && (
-        <p className="mt-2 text-xs text-gray-500">
-          Fair value history: {history.length} data points since {sinceDate}
-        </p>
+        <>
+          <p className="mt-2 text-xs text-gray-500">
+            Fair value history: {history.length} weekly points over {years} year{years !== 1 ? "s" : ""} since {sinceDate}
+          </p>
+          {showBreakMarker && (
+            <p className="mt-1 text-xs text-gray-500">
+              Fair value method updated Dec 2026; earlier points are not comparable.
+            </p>
+          )}
+        </>
       )}
     </div>
   );

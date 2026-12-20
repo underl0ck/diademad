@@ -207,6 +207,7 @@ export interface FairValueHistoryPoint {
   date: string;
   intrinsicFairValue: number;
   rawFamilyAverage: number | null;
+  methodologyVersion?: string | null;
 }
 
 export interface PriceSeries {
