@@ -393,7 +393,7 @@ export function buildBaseline(options: {
   return {
     schemaVersion: SCHEMA_VERSION,
     harness: HARNESS_NAME,
-    pipelineCacheKey: "v33:valuation",
+    pipelineCacheKey: "v34:valuation",
     selicReference: SELIC_REFERENCE,
     generatedAt: options.generatedAt ?? new Date().toISOString(),
     panel: [...PANEL_TICKERS],

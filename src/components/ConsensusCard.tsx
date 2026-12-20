@@ -3,6 +3,7 @@ import { NA_REASON_CATEGORY_LABELS } from "../lib/valuation/model-status";
 import { MODELS } from "../lib/valuation/registry";
 import { isBankSector, isHoldingCompanySector } from "../lib/valuation/sectors";
 import { fmtCurrency, fmtPct } from "../lib/format";
+import { headlineDecision } from "../lib/headline";
 import { dataQualityTooltip, modelAgreementTooltip } from "./consensusTooltips";
 import { DiagnosticBadge } from "./DiagnosticBadge";
 
@@ -73,14 +74,8 @@ export function ConsensusCard({
   const undervalued = consensus.varianceVsPrice > 0;
   const toneClass = undervalued ? "text-bull" : "text-bear";
   const label = undervalued ? "Undervalued" : "Overvalued";
-  const withheld = consensus.headlineStatus === "withheld";
-  const withheldReasonText = consensus.headlineWithheldReasons
-    .map((reason) =>
-      reason === "consensus_clamped"
-        ? "Models disagree too widely"
-        : "Not enough independent models",
-    )
-    .join(" and ");
+  const headline = headlineDecision(consensus, currentPrice);
+  const withheld = headline.status === "withheld";
   const spreadTitle = consensus.spread > 0
     ? `Fair values span ${consensus.spread.toFixed(1)}× (max/min) across intrinsic models.${consensus.spread >= 3 ? " Models disagree widely." : ""}`
     : undefined;
@@ -127,10 +122,10 @@ export function ConsensusCard({
             </div>
           ) : withheld ? (
             <div className="text-sm text-gray-500">
-              {withheldReasonText}
+              {headline.reasonText}
             </div>
           ) : hasIntrinsic ? (
-            <div className={`text-sm ${toneClass}`}>
+            <div className={`text-sm ${headline.tone === "neutral" ? "text-gray-500" : toneClass}`}>
               {label} · {fmtPct(consensus.varianceVsPrice, 2, currency)} vs. {fmtCurrency(currentPrice, currency)}
             </div>
           ) : (

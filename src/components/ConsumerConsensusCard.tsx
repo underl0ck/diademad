@@ -2,6 +2,7 @@ import type { ConsensusFairValue } from "../lib/valuation/types";
 import { NA_REASON_CATEGORY_LABELS } from "../lib/valuation/model-status";
 import { MODELS } from "../lib/valuation/registry";
 import { fmtCurrency } from "../lib/format";
+import { headlineDecision } from "../lib/headline";
 import { dataQualityTooltip, modelAgreementTooltip } from "./consensusTooltips";
 import { DiagnosticBadge } from "./DiagnosticBadge";
 
@@ -40,14 +41,8 @@ export function ConsumerConsensusCard({
   const clamped = consensus.intrinsicFairValue !== null
     && consensus.intrinsicFairValue > 0
     && Math.abs(consensus.intrinsicFairValue - consensus.mean) > 0.01;
-  const withheld = consensus.headlineStatus === "withheld";
-  const withheldReasonText = consensus.headlineWithheldReasons
-    .map((reason) =>
-      reason === "consensus_clamped"
-        ? "Models disagree too widely"
-        : "Not enough independent models",
-    )
-    .join(" and ");
+  const headline = headlineDecision(consensus);
+  const withheld = headline.status === "withheld";
   const spreadTitle = consensus.spread > 0
     ? `Fair values span ${consensus.spread.toFixed(1)}× (max/min) across intrinsic models.${consensus.spread >= 3 ? " Models disagree widely." : ""}`
     : undefined;
@@ -102,7 +97,7 @@ export function ConsumerConsensusCard({
 
         {withheld && (
           <p className="text-[11px] leading-relaxed text-gray-500">
-            Fair value withheld ({withheldReasonText}).
+            Fair value withheld ({headline.reasonText}).
           </p>
         )}
 

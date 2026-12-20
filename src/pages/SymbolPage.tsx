@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError, fetchPriceSeries, fetchValuation } from "../lib/api";
 import { healthScore } from "../lib/valuation/scoring";
+import { headlineDecision } from "../lib/headline";
 import { PriceChart } from "../components/PriceChart";
 import { HealthScoreCard } from "../components/HealthScoreCard";
 import { ConsensusCard } from "../components/ConsensusCard";
@@ -106,17 +107,11 @@ export default function SymbolPage() {
   const { consensus, results } = data;
   const intrinsicTotal = results.filter((result) => result.category !== "market").length;
   const hasAnalystBenchmark = results.some((result) => result.category === "market");
-  const upside = consensus.varianceVsPrice >= 0;
   const hasIntrinsic = consensus.intrinsicFairValue !== null && consensus.intrinsicFairValue > 0;
   const severeMismatch = consensus.currencyMismatchSevere;
-  const withheld = consensus.headlineStatus === "withheld";
-  const withheldReasonText = consensus.headlineWithheldReasons
-    .map((reason) =>
-      reason === "consensus_clamped"
-        ? "Models disagree too widely"
-        : "Not enough independent models",
-    )
-    .join(" and ");
+  const headline = headlineDecision(consensus, f.currentPrice);
+  const withheld = headline.status === "withheld";
+  const upside = consensus.varianceVsPrice >= 0;
 
   return (
     <div className="min-h-screen">
@@ -159,7 +154,7 @@ export default function SymbolPage() {
               <>
                 <span className="text-gray-400">Fair value withheld</span>
                 <span className="ml-2 text-xs text-gray-500">
-                  ({withheldReasonText})
+                  ({headline.reasonText})
                 </span>
               </>
             ) : hasIntrinsic ? (
@@ -192,7 +187,7 @@ export default function SymbolPage() {
               <span className="font-mono text-gray-300">{fmtCurrency(f.currentPrice, f.currency)}</span>
             </span>
             {hasIntrinsic && !withheld && (
-              <span className={consensus.modelAgreement === "Low" ? "text-gray-500" : upside ? "text-bull" : "text-bear"}>
+              <span className={headline.tone === "neutral" ? "text-gray-500" : headline.tone === "bull" ? "text-bull" : "text-bear"}>
                 {upside ? "Implied upside" : "Implied downside"} {fmtPct(Math.abs(consensus.varianceVsPrice), 2, f.currency)}
               </span>
             )}
@@ -243,7 +238,7 @@ export default function SymbolPage() {
                   <PriceChart
                     series={series}
                     fairValue={withheld ? null : consensus.intrinsicFairValue}
-                    fairValueHistory={series.fairValueHistory}
+                    fairValueHistory={withheld ? [] : series.fairValueHistory}
                     currency={f.currency}
                   />
                 </Card>
@@ -269,7 +264,7 @@ export default function SymbolPage() {
                   <PriceChart
                     series={series}
                     fairValue={withheld ? null : consensus.intrinsicFairValue}
-                    fairValueHistory={series.fairValueHistory}
+                    fairValueHistory={withheld ? [] : series.fairValueHistory}
                     currency={f.currency}
                   />
                 </Card>

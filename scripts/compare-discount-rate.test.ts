@@ -189,7 +189,7 @@ describe("current valuation pipeline on frozen fixtures", () => {
       const roundTrip = JSON.parse(fs.readFileSync(outPath, "utf8")) as BaselineOutput;
       expect(roundTrip).toEqual(baseline);
       expect(roundTrip.schemaVersion).toBe(2);
-      expect(roundTrip.pipelineCacheKey).toBe("v33:valuation");
+      expect(roundTrip.pipelineCacheKey).toBe("v34:valuation");
       expect(roundTrip.selicReference).toBe(0.1375);
       expect(roundTrip.missingTickers).toEqual(["JBSS3", "EGIE3"]);
       expect(roundTrip.tickers).toHaveLength(16);
@@ -251,7 +251,7 @@ describe("--compare baseline diff", () => {
   const makeBaseline = (rows: BaselineTickerRow[]): BaselineOutput => ({
     schemaVersion: 2,
     harness: "compare-discount-rate",
-    pipelineCacheKey: "v33:valuation",
+    pipelineCacheKey: "v34:valuation",
     selicReference: 0.1375,
     generatedAt: "fixed",
     panel: ["TEST3"],
