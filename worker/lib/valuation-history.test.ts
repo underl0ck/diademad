@@ -195,4 +195,18 @@ describe("valuation history persistence", () => {
       terminalGrowth: 0.045,
     });
   });
+
+  it("skips the INSERT entirely when the headline is withheld", async () => {
+    const db = new FakeD1();
+    const assumptions = buildValuationAssumptions({ ...PBR_MOCK });
+
+    await recordValuationHistory(
+      db,
+      "PBR4",
+      { intrinsicFairValue: null, headlineStatus: "withheld" },
+      { currency: "BRL", source: "brapi", assumptions },
+    );
+
+    expect(db.logs).toHaveLength(0);
+  });
 });

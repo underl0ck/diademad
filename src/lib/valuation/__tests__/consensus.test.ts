@@ -278,4 +278,124 @@ describe("buildConsensus", () => {
       expect(c.intrinsicFairValue).toBe(110);
     });
   });
+
+  describe("headline withhold state", () => {
+    it("exposes new headline keys while keeping old keys unchanged", () => {
+      const c = buildConsensus(
+        [ok("dcf", "cash_flow", 100), ok("pe", "multiple", 120)],
+        100,
+      );
+      expect(typeof c.consensusClamped).toBe("boolean");
+      expect(typeof c.rawIntrinsicMean).toBe("number");
+      expect(typeof c.intrinsicFamilyCount).toBe("number");
+      expect(typeof c.intrinsicModelCount).toBe("number");
+      expect(typeof c.singleModelHeadline).toBe("boolean");
+      expect(c.headlineStatus).toBe("ok");
+      expect(Array.isArray(c.headlineWithheldReasons)).toBe(true);
+      expect(c.headlineWithheldReasons).toEqual([]);
+      // Old keys unchanged
+      expect(c.fairValue).toBe(110);
+      expect(c.intrinsicFairValue).toBe(110);
+      expect(c.mean).toBe(110);
+    });
+
+    it("withholds when the clamp changes the value (upper bound)", () => {
+      const c = buildConsensus([ok("dcf", "cash_flow", 1000)], 100);
+      expect(c.consensusClamped).toBe(true);
+      expect(c.rawIntrinsicMean).toBe(1000);
+      expect(c.intrinsicFairValue).toBe(500);
+      expect(c.headlineStatus).toBe("withheld");
+      expect(c.headlineWithheldReasons).toContain("consensus_clamped");
+    });
+
+    it("withholds when the clamp changes the value (lower bound)", () => {
+      const c = buildConsensus([ok("dcf", "cash_flow", 10)], 100);
+      expect(c.consensusClamped).toBe(true);
+      expect(c.rawIntrinsicMean).toBe(10);
+      expect(c.intrinsicFairValue).toBe(20);
+      expect(c.headlineStatus).toBe("withheld");
+      expect(c.headlineWithheldReasons).toContain("consensus_clamped");
+    });
+
+    it("does not withhold when the mean is exactly at the clamp bound", () => {
+      const c = buildConsensus(
+        [ok("dcf", "cash_flow", 500), ok("pe", "multiple", 500)],
+        100,
+      );
+      expect(c.consensusClamped).toBe(false);
+      expect(c.headlineStatus).toBe("ok");
+      expect(c.headlineWithheldReasons).toEqual([]);
+    });
+
+    it("does not withhold when the mean is exactly at the lower clamp bound", () => {
+      const c = buildConsensus(
+        [ok("dcf", "cash_flow", 20), ok("pe", "multiple", 20)],
+        100,
+      );
+      expect(c.consensusClamped).toBe(false);
+      expect(c.headlineStatus).toBe("ok");
+      expect(c.headlineWithheldReasons).toEqual([]);
+    });
+
+    it("withholds when only one intrinsic family applies", () => {
+      const c = buildConsensus(
+        [ok("dcf", "cash_flow", 100), ok("fcff", "cash_flow", 110)],
+        100,
+      );
+      expect(c.intrinsicFamilyCount).toBe(1);
+      expect(c.intrinsicModelCount).toBe(2);
+      expect(c.singleModelHeadline).toBe(false);
+      expect(c.headlineStatus).toBe("withheld");
+      expect(c.headlineWithheldReasons).toContain("insufficient_intrinsic_families");
+    });
+
+    it("does not withhold when two intrinsic families apply", () => {
+      const c = buildConsensus(
+        [ok("dcf", "cash_flow", 100), ok("pe", "multiple", 120)],
+        100,
+      );
+      expect(c.intrinsicFamilyCount).toBe(2);
+      expect(c.headlineStatus).toBe("ok");
+      expect(c.headlineWithheldReasons).toEqual([]);
+    });
+
+    it("marks singleModelHeadline when exactly one ok intrinsic model exists", () => {
+      const c = buildConsensus([ok("dcf", "cash_flow", 100)], 100);
+      expect(c.intrinsicModelCount).toBe(1);
+      expect(c.singleModelHeadline).toBe(true);
+      expect(c.headlineStatus).toBe("withheld");
+      expect(c.headlineWithheldReasons).toContain("insufficient_intrinsic_families");
+    });
+
+    it("withholds in the early-return path (no intrinsic family)", () => {
+      const c = buildConsensus(models(NEG_MOCK), NEG_MOCK.currentPrice);
+      expect(c.intrinsicFamilyCount).toBe(0);
+      expect(c.headlineStatus).toBe("withheld");
+      expect(c.headlineWithheldReasons).toContain("insufficient_intrinsic_families");
+      expect(c.consensusClamped).toBe(false);
+    });
+
+    it("withholds when severe currency mismatch leaves only one safe family", () => {
+      const c = buildConsensus(
+        [ok("cap_earnings", "earnings", 2.21)],
+        2.64,
+        { epsDivergenceRatio: 0.19 },
+      );
+      expect(c.currencyMismatchSevere).toBe(true);
+      expect(c.intrinsicFamilyCount).toBe(1);
+      expect(c.headlineStatus).toBe("withheld");
+      expect(c.headlineWithheldReasons).toContain("insufficient_intrinsic_families");
+      expect(c.intrinsicFairValue).toBeNull();
+      expect(c.fairValue).toBeNull();
+    });
+
+    it("combines both reasons when clamped and single family", () => {
+      const c = buildConsensus([ok("dcf", "cash_flow", 1000)], 100);
+      expect(c.headlineStatus).toBe("withheld");
+      expect(c.headlineWithheldReasons).toEqual([
+        "consensus_clamped",
+        "insufficient_intrinsic_families",
+      ]);
+    });
+  });
 });
