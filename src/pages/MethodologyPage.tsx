@@ -70,6 +70,17 @@ export default function MethodologyPage() {
           </p>
         </section>
 
+        <section className="space-y-3">
+          <h2 className="text-lg font-semibold text-gray-100">Discount Rates and Macro Assumptions</h2>
+          <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-400">
+            <li>The BRL risk-free rate is the Selic policy rate (13.75% as of 2026-12-09, BCB Copom, manually maintained). The USD rate is a labelled 4.2% 10Y Treasury constant as of 2026-12-09. Unknown or empty currencies fall back to the USD constant with a data warning.</li>
+            <li>No additional country-risk premium is stacked on the BRL government rate. The equity risk premium is 5.5%.</li>
+            <li>Terminal growth is a nominal 4.5% constant (3.0% inflation target + 1.5% real growth). Models return N/A when terminal growth is not below the discount rate.</li>
+            <li>Cost of debt for non-financials is the risk-free rate plus a flat 2.5% spread, then a single 34% statutory tax shield. Observed interest expense over debt is disclosed for comparison, not used to set the rate. Financial institutions use cost of equity as their discount rate and do not apply cost of debt.</li>
+            <li>A risk-free rate older than 60 days relative to the valuation date triggers a stale-rate data warning.</li>
+          </ul>
+        </section>
+
         {!isPro && (
           <section className="space-y-3">
             <h2 className="text-lg font-semibold text-gray-100">What Fair Value Means</h2>
@@ -145,7 +156,7 @@ export default function MethodologyPage() {
             <section className="space-y-3">
               <h2 className="text-lg font-semibold text-gray-100">Model Inputs and Assumptions</h2>
               <p className="max-w-3xl text-sm leading-relaxed text-gray-400">
-                Model inputs and data timestamps are available in the results. DCF assumptions include WACC, cost of equity, initial and terminal growth, and the growth source. The sensitivity grid shows how DCF value changes across nearby discount rates and terminal growth rates.
+                Model inputs and data timestamps are available in the results. DCF assumptions include WACC, cost of equity, initial and terminal growth, and the growth source. The sensitivity grid shows how DCF value changes across nearby discount rates and terminal growth rates. Non-financial WACC blends cost of equity and after-tax cost of debt by market value; financial institutions use cost of equity only. Assumptions also record the risk-free source and as-of date, raw and clamped beta details, the nominal terminal growth basis, and the methodology version.
               </p>
             </section>
           </>
