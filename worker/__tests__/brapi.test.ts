@@ -217,7 +217,7 @@ describe("mapBrapiToFundamentals share count integrity", () => {
     const fundamentals = mapBrapiToFundamentals("VALE3", makeResponse());
 
     expect(fundamentals.sharesOutstanding).toBe(100);
-    expect(fundamentals.dataWarnings).toBeUndefined();
+    expect(fundamentals.dataWarnings).toEqual(["macro_rate_fallback_constant"]);
   });
 
   it("injects centralized macro assumptions and beta default metadata", () => {
@@ -231,6 +231,7 @@ describe("mapBrapiToFundamentals share count integrity", () => {
     expect(fundamentals.riskFreeRateAsOf).toBe("2026-12-09");
     expect(fundamentals.riskFreeRateSource).toMatch(/BCB Copom/);
     expect(fundamentals.terminalGrowthBasis).toBe("nominal");
+    expect(fundamentals.dataWarnings).toContain("macro_rate_fallback_constant");
     expect(fundamentals.betaRaw).toBeNull();
     expect(fundamentals.beta).toBe(1);
     expect(fundamentals.betaDefaulted).toBe(true);
@@ -248,5 +249,6 @@ describe("mapBrapiToFundamentals share count integrity", () => {
     expect(fundamentals.riskFreeRate).toBeCloseTo(0.12, 5);
     expect(fundamentals.riskFreeRateAsOf).toBe("2026-12-15");
     expect(fundamentals.riskFreeRateSource).toBe("test macro row");
+    expect(fundamentals.dataWarnings ?? []).not.toContain("macro_rate_fallback_constant");
   });
 });

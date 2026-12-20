@@ -9,6 +9,7 @@ import {
   USD_RISK_FREE_RATE,
   VALUATION_METHODOLOGY_VERSION,
   WARNING_CURRENCY_UNKNOWN_RISK_FREE_FALLBACK,
+  WARNING_MACRO_RATE_FALLBACK_CONSTANT,
   WARNING_RISK_FREE_RATE_STALE,
   applyMacroAssumptions,
   isRiskFreeRateStale,
@@ -87,12 +88,22 @@ describe("macro rate resolution and metadata", () => {
     expect(isRiskFreeRateStale("2026-12-09", "not-a-date")).toBe(false);
   });
 
-  it("injects shared macro assumptions and metadata", () => {
-    const injected = applyMacroAssumptions({
-      ...PBR_MOCK,
-      currency: "BRL",
-      asOf: "2026-12-19T00:00:00.000Z",
-    });
+  it("injects shared macro assumptions and metadata from a macro_rates row without fallback warning", () => {
+    const injected = applyMacroAssumptions(
+      {
+        ...PBR_MOCK,
+        currency: "BRL",
+        asOf: "2026-12-19T00:00:00.000Z",
+      },
+      {
+        BRL: {
+          currency: "BRL",
+          riskFreeRate: BRL_RISK_FREE_RATE,
+          asOf: BRL_RISK_FREE_RATE_AS_OF,
+          source: BRL_RISK_FREE_RATE_SOURCE,
+        },
+      },
+    );
     expect(injected.riskFreeRate).toBe(BRL_RISK_FREE_RATE);
     expect(injected.equityRiskPremium).toBe(EQUITY_RISK_PREMIUM);
     expect(injected.longTermGrowthRate).toBe(TERMINAL_GROWTH_RATE);
@@ -101,6 +112,33 @@ describe("macro rate resolution and metadata", () => {
     expect(injected.terminalGrowthBasis).toBe("nominal");
     expect(injected.terminalGrowthSource).toMatch(/inflation target/);
     expect(injected.dataWarnings).toBeUndefined();
+  });
+
+  it("emits macro_rate_fallback_constant when macro_rates has no row for the requested currency", () => {
+    const empty = applyMacroAssumptions({
+      ...PBR_MOCK,
+      currency: "BRL",
+      asOf: "2026-12-19T00:00:00.000Z",
+    });
+    expect(empty.riskFreeRate).toBe(BRL_RISK_FREE_RATE);
+    expect(empty.dataWarnings).toContain(WARNING_MACRO_RATE_FALLBACK_CONSTANT);
+
+    const missingCurrency = applyMacroAssumptions(
+      {
+        ...PBR_MOCK,
+        currency: "BRL",
+        asOf: "2026-12-19T00:00:00.000Z",
+      },
+      {
+        USD: {
+          currency: "USD",
+          riskFreeRate: USD_RISK_FREE_RATE,
+          asOf: "2026-12-09",
+          source: "test usd row",
+        },
+      },
+    );
+    expect(missingCurrency.dataWarnings).toContain(WARNING_MACRO_RATE_FALLBACK_CONSTANT);
   });
 
   it("emits the unknown-currency fallback warning explicitly", () => {
@@ -112,7 +150,11 @@ describe("macro rate resolution and metadata", () => {
     });
     expect(injected.riskFreeRate).toBe(USD_RISK_FREE_RATE);
     expect(injected.dataWarnings).toEqual(
-      expect.arrayContaining(["existing_warning", WARNING_CURRENCY_UNKNOWN_RISK_FREE_FALLBACK]),
+      expect.arrayContaining([
+        "existing_warning",
+        WARNING_CURRENCY_UNKNOWN_RISK_FREE_FALLBACK,
+        WARNING_MACRO_RATE_FALLBACK_CONSTANT,
+      ]),
     );
   });
 
