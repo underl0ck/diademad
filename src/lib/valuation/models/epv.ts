@@ -1,14 +1,9 @@
 import type { Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { waccFor } from "../math";
-import { isFinancialSector } from "../sectors";
 
 export function epvModel(f: Fundamentals): ModelResult {
   const meta = MODELS.epv;
-  if (isFinancialSector(f.sector)) {
-    return { status: "n/a", modelId: "epv", modelName: meta.name, category: meta.category,
-      reason: "invalid_for_financials", detail: "EPV is not applicable to financials" };
-  }
   if (f.operatingIncomeTTM <= 0) {
     return { status: "n/a", modelId: "epv", modelName: meta.name, category: meta.category,
       reason: "negative_earnings", detail: `Operating income ${f.operatingIncomeTTM.toLocaleString()} <= 0` };
