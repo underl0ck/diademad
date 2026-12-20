@@ -1,14 +1,34 @@
 import { describe, it, expect } from "vitest";
+import { attachAssumptions } from "../../src/lib/valuation/assumptions";
+import { PBR_MOCK } from "../../src/lib/mock/fundamentals";
 
 const VALUATION_CONTRACT_KEYS = [
   "riskFreeRate",
+  "riskFreeRateAsOf",
+  "riskFreeRateSource",
   "equityRiskPremium",
+  "equityRiskPremiumSource",
   "beta",
+  "betaRaw",
+  "betaClampedTo",
+  "betaDefaulted",
   "costOfEquity",
   "wacc",
+  "waccBasis",
+  "costOfDebtApplicable",
+  "costOfDebt",
+  "costOfDebtRaw",
+  "costOfDebtClamped",
+  "costOfDebtPreTax",
+  "costOfDebtSpread",
+  "costOfDebtObservedPreTax",
   "terminalGrowth",
+  "terminalGrowthBasis",
+  "terminalGrowthSource",
+  "terminalGrowthAsOf",
   "initialGrowth",
   "growthSource",
+  "methodologyVersion",
 ];
 
 describe("valuation API contract", () => {
@@ -25,13 +45,31 @@ describe("valuation API contract", () => {
         marketCap: 3_108_000_000_000,
         assumptions: {
           riskFreeRate: 0.042,
+          riskFreeRateAsOf: "2026-12-09",
+          riskFreeRateSource: "US 10Y Treasury yield (labelled constant, interim, manually maintained)",
           equityRiskPremium: 0.055,
+          equityRiskPremiumSource: "unsourced, to be documented",
           beta: 1.05,
+          betaRaw: 1.05,
+          betaClampedTo: null,
+          betaDefaulted: false,
           costOfEquity: 0.09975,
           wacc: 0.091,
-          terminalGrowth: 0.025,
+          waccBasis: "blended",
+          costOfDebtApplicable: true,
+          costOfDebt: 0.04422,
+          costOfDebtRaw: 0.04422,
+          costOfDebtClamped: false,
+          costOfDebtPreTax: 0.067,
+          costOfDebtSpread: 0.025,
+          costOfDebtObservedPreTax: null,
+          terminalGrowth: 0.045,
+          terminalGrowthBasis: "nominal",
+          terminalGrowthSource: "3.0% inflation target + 1.5% real growth (documented nominal constant)",
+          terminalGrowthAsOf: "2026-12-09",
           initialGrowth: 0.1,
           growthSource: "capped_historical",
+          methodologyVersion: "2026-12-discount-v1",
         },
       },
       consensus: {
@@ -88,5 +126,29 @@ describe("valuation API contract", () => {
         expect(r.detail).toBeTruthy();
       }
     }
+  });
+
+  it("builds the additive assumption contract from a fundamentals object", () => {
+    const attached = attachAssumptions({ ...PBR_MOCK, betaRaw: 1.35 });
+    const assumptions = attached.assumptions!;
+    for (const key of VALUATION_CONTRACT_KEYS) {
+      expect(assumptions).toHaveProperty(key);
+    }
+    expect(assumptions.riskFreeRateAsOf).toBeTypeOf("string");
+    expect(assumptions.riskFreeRateSource).toBeTypeOf("string");
+    expect(assumptions.equityRiskPremiumSource).toBeTypeOf("string");
+    expect(assumptions.betaRaw).toBe(1.35);
+    expect(assumptions.betaClampedTo).toBeNull();
+    expect(assumptions.betaDefaulted).toBe(false);
+    expect(assumptions.waccBasis).toBe("blended");
+    expect(assumptions.costOfDebtApplicable).toBe(true);
+    expect(assumptions.costOfDebtPreTax).toBeCloseTo(0.07, 10);
+    expect(assumptions.costOfDebtSpread).toBe(0.025);
+    expect(assumptions.costOfDebtObservedPreTax).toBeCloseTo(3.5e9 / 55e9, 10);
+    expect(assumptions.costOfDebtClamped).toBe(false);
+    expect(assumptions.terminalGrowthBasis).toBe("nominal");
+    expect(assumptions.terminalGrowthSource).toBeTypeOf("string");
+    expect(assumptions.terminalGrowthAsOf).toBe("2026-12-09");
+    expect(assumptions.methodologyVersion).toBe("2026-12-discount-v1");
   });
 });

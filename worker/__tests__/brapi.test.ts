@@ -171,7 +171,7 @@ describe("mapBrapiToFundamentals share count integrity", () => {
   it("uses BRL risk-free rate for B3 fundamentals", () => {
     const fundamentals = mapBrapiToFundamentals("VALE3", makeResponse());
 
-    expect(fundamentals.riskFreeRate).toBeCloseTo(0.07, 5);
+    expect(fundamentals.riskFreeRate).toBeCloseTo(0.1375, 5);
   });
 
   it("reconciles reported shares against market cap when they diverge", () => {
@@ -218,5 +218,35 @@ describe("mapBrapiToFundamentals share count integrity", () => {
 
     expect(fundamentals.sharesOutstanding).toBe(100);
     expect(fundamentals.dataWarnings).toBeUndefined();
+  });
+
+  it("injects centralized macro assumptions and beta default metadata", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-20T00:00:00.000Z"));
+    const fundamentals = mapBrapiToFundamentals("VALE3", makeResponse());
+
+    expect(fundamentals.riskFreeRate).toBeCloseTo(0.1375, 5);
+    expect(fundamentals.equityRiskPremium).toBeCloseTo(0.055, 5);
+    expect(fundamentals.longTermGrowthRate).toBeCloseTo(0.045, 5);
+    expect(fundamentals.riskFreeRateAsOf).toBe("2026-12-09");
+    expect(fundamentals.riskFreeRateSource).toMatch(/BCB Copom/);
+    expect(fundamentals.terminalGrowthBasis).toBe("nominal");
+    expect(fundamentals.betaRaw).toBeNull();
+    expect(fundamentals.beta).toBe(1);
+    expect(fundamentals.betaDefaulted).toBe(true);
+  });
+
+  it("uses a macro_rates override when supplied", () => {
+    const fundamentals = mapBrapiToFundamentals("VALE3", makeResponse(), {
+      BRL: {
+        currency: "BRL",
+        riskFreeRate: 0.12,
+        asOf: "2026-12-15",
+        source: "test macro row",
+      },
+    });
+    expect(fundamentals.riskFreeRate).toBeCloseTo(0.12, 5);
+    expect(fundamentals.riskFreeRateAsOf).toBe("2026-12-15");
+    expect(fundamentals.riskFreeRateSource).toBe("test macro row");
   });
 });

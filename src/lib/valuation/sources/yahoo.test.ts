@@ -232,7 +232,7 @@ describe("mapYahooToFundamentals currency", () => {
     );
 
     expect(fundamentals?.currency).toBe("BRL");
-    expect(fundamentals?.riskFreeRate).toBeCloseTo(0.07, 5);
+    expect(fundamentals?.riskFreeRate).toBeCloseTo(0.1375, 5);
   });
 
   it("maps financialData.financialCurrency to reportingCurrency", () => {
@@ -255,6 +255,43 @@ describe("mapYahooToFundamentals currency", () => {
 
     expect(fundamentals?.currency).toBe("USD");
     expect(fundamentals?.reportingCurrency).toBeUndefined();
+  });
+
+  it("falls back to USD with a data warning when currency is missing or empty", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "UNKNOWN",
+      summary({}, "Industrials", { currency: "" }),
+      annual,
+    );
+
+    expect(fundamentals?.currency).toBe("USD");
+    expect(fundamentals?.riskFreeRate).toBeCloseTo(0.042, 5);
+    expect(fundamentals?.riskFreeRateSource).toMatch(/US 10Y Treasury/);
+    expect(fundamentals?.dataWarnings).toContain("currency_unknown_risk_free_fallback");
+  });
+
+  it("falls back to USD with a warning for an unsupported currency code", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "SAP",
+      summary({}, "Technology", { currency: "EUR" }),
+      annual,
+    );
+
+    expect(fundamentals?.currency).toBe("EUR");
+    expect(fundamentals?.riskFreeRate).toBeCloseTo(0.042, 5);
+    expect(fundamentals?.dataWarnings).toContain("currency_unknown_risk_free_fallback");
+  });
+
+  it("records raw beta and default disclosure when beta is missing", () => {
+    const fundamentals = mapYahooToFundamentals(
+      "NVDA",
+      summary({ beta: undefined as unknown as number }, "Technology", { currency: "USD" }),
+      annual,
+    );
+
+    expect(fundamentals?.betaRaw).toBeNull();
+    expect(fundamentals?.beta).toBe(1);
+    expect(fundamentals?.betaDefaulted).toBe(true);
   });
 });
 

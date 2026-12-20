@@ -4,7 +4,17 @@ import { ExtendedCookieJar as ExtendedCookieJarValue } from "yahoo-finance2/lib/
 import type { D1Like } from "../../../../worker/lib/yahoo-crumb";
 import type { Fundamentals, PeerMetrics, PricePoint, PriceSeries } from "../types";
 type YahooFinanceType = any;
-import { riskFreeRateForCurrency } from "../rates";
+import {
+  BETA_CAP,
+  BETA_DEFAULT,
+  BETA_FLOOR,
+  EQUITY_RISK_PREMIUM,
+  TERMINAL_GROWTH_RATE,
+  applyMacroAssumptions,
+  riskFreeRateForCurrency,
+  type MacroRateMap,
+} from "../rates";
+import { loadMacroRates } from "../../../../worker/lib/macro-rates";
 import { applyPeerFallback } from "./peer-fallback";
 import { syntheticPeersFor } from "./peers";
 import { normalizeSector, resolveSectorFromIndustry } from "./sector";
@@ -319,7 +329,8 @@ export async function fetchFundamentalsYahoo(db: D1Like, ticker: string): Promis
       return null;
     }
 
-    const fundamentals = mapYahooToFundamentals(normTicker, summary as AnyObj, annual.slice(-5));
+    const macroRates = await loadMacroRates(db);
+    const fundamentals = mapYahooToFundamentals(normTicker, summary as AnyObj, annual.slice(-5), macroRates);
     return fundamentals ? applyPeerFallback(fundamentals, (tickers) => fetchYahooPeerMetrics(db, tickers)) : null;
   } catch (err) {
     if (err instanceof YahooRateLimitedError) throw err;
@@ -446,7 +457,12 @@ export function sanitizeYahooPriceQuotes(
   });
 }
 
-export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: AnnualRow[]): Fundamentals | null {
+export function mapYahooToFundamentals(
+  ticker: string,
+  r: AnyObj,
+  annual: AnnualRow[],
+  macroRates: MacroRateMap = {},
+): Fundamentals | null {
   try {
     const price = (r.price ?? {}) as AnyObj;
     const fd = (r.financialData ?? {}) as AnyObj;
@@ -470,12 +486,10 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     if (totalRevenue == null || totalRevenue <= 0) return null;
     if (marketCap == null || marketCap <= 0) return null;
 
-    const currency = normalizeCurrency(price.currency) ?? normalizeCurrency(fd.currency);
+    const detectedCurrency = normalizeCurrency(price.currency) ?? normalizeCurrency(fd.currency);
+    const currencyFallback = detectedCurrency == null;
+    const currency = detectedCurrency ?? "USD";
     const reportingCurrency = normalizeCurrency(fd.financialCurrency) ?? undefined;
-    if (currency == null) {
-      console.warn(`[yahoo] missing currency for ${ticker}`);
-      return null;
-    }
 
     const shareReconciliation = reconcileShareCount(currentPrice, reportedSharesOutstanding, marketCap);
     const sharesOutstanding = shareReconciliation.sharesOutstanding;
@@ -516,7 +530,7 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       : (num(fd.earningsGrowth) ?? 0);
 
     const betaRaw = num(dks.beta);
-    const beta = Math.max(0.8, Math.min(2.0, betaRaw ?? 1.0));
+    const beta = Math.max(BETA_FLOOR, Math.min(BETA_CAP, betaRaw ?? BETA_DEFAULT));
     const dividendYield = num(dks.dividendYield);
     const reportedDividendPerShare = [
       num(sd.dividendRate),
@@ -592,9 +606,11 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
       revenueGrowthSource: hasHistoricalRevenueGrowth ? "historical" : "fallback",
       epsGrowth5Y,
       beta,
+      betaRaw,
+      betaDefaulted: betaRaw == null,
       riskFreeRate: riskFreeRateForCurrency(currency),
-      equityRiskPremium: 0.055,
-      longTermGrowthRate: 0.025,
+      equityRiskPremium: EQUITY_RISK_PREMIUM,
+      longTermGrowthRate: TERMINAL_GROWTH_RATE,
       analystTargetPrice,
       analystTargetLow: targetLow,
       analystTargetHigh: targetHigh,
@@ -628,7 +644,9 @@ export function mapYahooToFundamentals(ticker: string, r: AnyObj, annual: Annual
     }
     if (!isNum(fundamentals.epsTTM)) return null;
 
-    return fundamentals;
+    return applyMacroAssumptions(fundamentals, macroRates, {
+      unknownCurrencyFallback: currencyFallback,
+    });
   } catch (err) {
     console.warn(`[yahoo] mapping failed for ${ticker}:`, err instanceof Error ? err.message : String(err));
     return null;
