@@ -99,3 +99,10 @@ Before any change is considered complete: run `pnpm build && pnpm test`. `pnpm l
   and will enforce automatically on Workers Paid plan or via WAF Rate
   Limiting Rules on a custom domain. Defense-in-depth: keep the
   worker-level middleware in place; add WAF rules post-domain-migration.
+- **Ops — BRL risk-free rate (macro_rates):** manually maintained.
+  Next Copom meeting: 26–27 Jan 2027. Update with
+  `scripts/update-macro-rate.mjs` (prints SQL by default; `--local`
+  applies to local D1 only; remote via `wrangler d1 execute`).
+  The `risk_free_rate_stale` warning fires when `as_of` is more than
+  60 days old. Current `as_of` is 2026-12-09, so the warning fires
+  from early Feb 2027.

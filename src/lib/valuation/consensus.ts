@@ -38,6 +38,19 @@ export const MIN_FAMILIES_FOR_SAFE_CONSENSUS = 2;
 // A headline fair value needs at least two independent intrinsic families.
 export const MIN_INTRINSIC_FAMILIES_FOR_HEADLINE = 2;
 
+// Data Quality thresholds (share of intrinsic models with usable inputs).
+// ratio = present / totalCount where present excludes missing_data/missing_peers.
+export const DATA_QUALITY_HIGH_RATIO = 0.8;
+export const DATA_QUALITY_MEDIUM_RATIO = 0.5;
+
+// Model Agreement thresholds (max/min spread across positive ok intrinsic model values).
+export const MODEL_AGREEMENT_HIGH_SPREAD = 1.5;
+export const MODEL_AGREEMENT_MEDIUM_SPREAD = 3.0;
+
+// Clamp bounds for the intrinsic fair value, expressed as multiples of price.
+export const CLAMP_LOWER_MULTIPLE = 0.2;
+export const CLAMP_UPPER_MULTIPLE = 5.0;
+
 function headlineWithheldReasonsFor(
   consensusClamped: boolean,
   intrinsicFamilyCount: number,
@@ -88,11 +101,15 @@ function dataQualityOf(
   ).length;
   const present = totalCount - missingInputs;
   const ratio = totalCount > 0 ? present / totalCount : 0;
-  return ratio > 0.8 ? "High" : ratio > 0.5 ? "Medium" : "Low";
+  return ratio > DATA_QUALITY_HIGH_RATIO ? "High"
+    : ratio > DATA_QUALITY_MEDIUM_RATIO ? "Medium"
+    : "Low";
 }
 
 function labelForSpread(spread: number): ConsensusLabel {
-  return spread < 1.5 ? "High" : spread < 3.0 ? "Medium" : "Low";
+  return spread < MODEL_AGREEMENT_HIGH_SPREAD ? "High"
+    : spread < MODEL_AGREEMENT_MEDIUM_SPREAD ? "Medium"
+    : "Low";
 }
 
 function inverse(label: ConsensusLabel): ConsensusLabel {
@@ -183,8 +200,8 @@ export function buildConsensus(
   const certainty: "high" | "medium" | "low" =
     modelAgreement === "High" ? "high" : modelAgreement === "Medium" ? "medium" : "low";
 
-  const lowerClampBound = 0.2 * currentPrice;
-  const upperClampBound = 5 * currentPrice;
+  const lowerClampBound = CLAMP_LOWER_MULTIPLE * currentPrice;
+  const upperClampBound = CLAMP_UPPER_MULTIPLE * currentPrice;
   const intrinsicFairValue = Math.max(lowerClampBound, Math.min(upperClampBound, mean));
   const consensusClamped = mean < lowerClampBound || mean > upperClampBound;
   const withheldReasons = headlineWithheldReasonsFor(consensusClamped, intrinsicFamilyCount);

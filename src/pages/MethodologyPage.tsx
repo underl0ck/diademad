@@ -2,6 +2,12 @@ import { Link } from "react-router-dom";
 import KatexBlock from "../components/methodology/KatexBlock";
 import { ModeToggle } from "../components/ModeToggle";
 import { useAppMode } from "../lib/app-mode";
+import {
+  DATA_QUALITY_HIGH_RATIO,
+  DATA_QUALITY_MEDIUM_RATIO,
+  MODEL_AGREEMENT_HIGH_SPREAD,
+  MODEL_AGREEMENT_MEDIUM_SPREAD,
+} from "../lib/valuation/consensus";
 
 const FAMILIES = [
   { name: "Cash Flow", detail: "Discounted cash-flow models" },
@@ -112,6 +118,21 @@ export default function MethodologyPage() {
               </ul>
               <p className="text-xs leading-relaxed text-gray-500">
                 Cash Flow, Earnings, Multiple, Dividend, and Asset contribute to intrinsic value. Market is shown separately.
+              </p>
+            </section>
+
+            <section className="space-y-4">
+              <h2 className="text-lg font-semibold text-gray-100">Data Quality, Model Agreement, Valuation Uncertainty</h2>
+              <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-gray-400">
+                <li><strong>Data Quality</strong> — share of intrinsic models (ok and N/A) with usable inputs. High when more than {Math.round(DATA_QUALITY_HIGH_RATIO * 100)}% have inputs, Medium above {Math.round(DATA_QUALITY_MEDIUM_RATIO * 100)}%, Low at {Math.round(DATA_QUALITY_MEDIUM_RATIO * 100)}% or below.</li>
+                <li><strong>Model Agreement</strong> — spread between the highest and lowest intrinsic model fair values (max/min across all positive ok intrinsic models, not family medians). High below {MODEL_AGREEMENT_HIGH_SPREAD}×, Medium below {MODEL_AGREEMENT_MEDIUM_SPREAD}×, Low at {MODEL_AGREEMENT_MEDIUM_SPREAD}× or above.</li>
+                <li><strong>Valuation Uncertainty</strong> — the inverse of Model Agreement: High when agreement is Low, Low when agreement is High.</li>
+              </ul>
+              <p className="max-w-3xl text-sm leading-relaxed text-gray-400">
+                The headline fair value is withheld when (a) the equal-weighted mean of intrinsic family medians falls outside [0.2×, 5×] of the current price (the clamp changed the value), or (b) fewer than 2 independent intrinsic model families have a value. Withheld tickers show no fair-value number and no fair-value line on the chart.
+              </p>
+              <p className="max-w-3xl text-sm leading-relaxed text-gray-400">
+                The range bar shows the lowest and highest intrinsic family median as track ends, with a tick for each family median. A blue marker marks the intrinsic fair value and a gray marker marks the current market price. Under Low agreement the bar stays neutral gray.
               </p>
             </section>
 
