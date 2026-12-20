@@ -6,15 +6,16 @@ import { PriceChart } from "../PriceChart";
 
 const series: PriceSeries = {
   ticker: "WEGE3",
-  currency: "BRL",
+  asOf: "2026-01-08",
+  source: "yahoo",
   points: [
-    { date: "2026-01-02", close: 45 },
-    { date: "2026-01-03", close: 46 },
-    { date: "2026-01-04", close: 47 },
-    { date: "2026-01-05", close: 48 },
-    { date: "2026-01-06", close: 49 },
-    { date: "2026-01-07", close: 50 },
-    { date: "2026-01-08", close: 51 },
+    { date: "2026-01-02", open: 45, high: 45, low: 45, close: 45, volume: 0 },
+    { date: "2026-01-03", open: 46, high: 46, low: 46, close: 46, volume: 0 },
+    { date: "2026-01-04", open: 47, high: 47, low: 47, close: 47, volume: 0 },
+    { date: "2026-01-05", open: 48, high: 48, low: 48, close: 48, volume: 0 },
+    { date: "2026-01-06", open: 49, high: 49, low: 49, close: 49, volume: 0 },
+    { date: "2026-01-07", open: 50, high: 50, low: 50, close: 50, volume: 0 },
+    { date: "2026-01-08", open: 51, high: 51, low: 51, close: 51, volume: 0 },
   ],
   fairValueHistory: [],
 };
