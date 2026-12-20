@@ -48,6 +48,10 @@ const AXIS_EXTENSION = 0.25;
 // the family-median range, so the price marker is never drawn off the bar.
 const PRICE_MARGIN = 0.10;
 
+// Additional margin (fraction of range) applied when the price is outside
+// the family-median range, so the price marker is never drawn off the bar.
+const PRICE_MARGIN = 0.10;
+
 function fmtCurrencyValue(value: number, currency: string): string {
   const code = currency.trim().toUpperCase();
   return new Intl.NumberFormat(code === "BRL" ? "pt-BR" : "en-US", {
