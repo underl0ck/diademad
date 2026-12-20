@@ -8,7 +8,7 @@ import { ddmModel } from "../models/ddm";
 import { dcfModel } from "../models/dcf";
 import { evEbitModel } from "../models/ev-ebit";
 import { MODELS } from "../registry";
-import { ITUB_MOCK, NEG_MOCK } from "../../mock/fundamentals";
+import { ITUB_MOCK, NEG_MOCK, PBR_MOCK } from "../../mock/fundamentals";
 
 describe("runAllModels", () => {
   it("returns exactly one result per registered model", () => {
@@ -98,18 +98,46 @@ describe("individual new models", () => {
     }
   });
 
-  it("cash-flow and earnings models compute for ITUB", () => {
-    // ITUB is Financials: FCFF/FCFE are invalid for financials; earnings models still apply.
-    for (const m of [capEarningsModel, epvModel, residualIncomeModel]) {
+  it("cash-flow and earnings models exclude WACC-based models for ITUB", () => {
+    // ITUB is Financials: FCFF/FCFE/EPV/EVA use WACC and are invalid for financials.
+    for (const m of [capEarningsModel, residualIncomeModel]) {
       const r = m(ITUB_MOCK);
       expect(r.status).toBe("ok");
       if (r.status === "ok") expect(r.fairValue).toBeGreaterThan(0);
     }
-    for (const m of [fcffModel, fcfeModel]) {
+    for (const m of [fcffModel, fcfeModel, epvModel, evaModel]) {
       const r = m(ITUB_MOCK);
       expect(r.status).toBe("n/a");
       if (r.status === "n/a") expect(r.reason).toBe("invalid_for_financials");
     }
+  });
+
+  it("excludes EPV and EVA for banks and holding companies", () => {
+    for (const sector of ["Banks", "Holding Companies"]) {
+      const fixture = { ...ITUB_MOCK, sector };
+      const epv = epvModel(fixture);
+      const eva = evaModel(fixture);
+      expect(epv.status).toBe("n/a");
+      if (epv.status === "n/a") expect(epv.reason).toBe("invalid_for_financials");
+      expect(eva.status).toBe("n/a");
+      if (eva.status === "n/a") expect(eva.reason).toBe("invalid_for_financials");
+    }
+  });
+
+  it("keeps EPV and EVA behavior unchanged for non-financials", () => {
+    const epv = epvModel(PBR_MOCK);
+    const eva = evaModel(PBR_MOCK);
+    const negEpv = epvModel(NEG_MOCK);
+    const negEva = evaModel(NEG_MOCK);
+
+    expect(epv.status).toBe("ok");
+    if (epv.status === "ok") expect(epv.fairValue).toBeGreaterThan(0);
+    expect(eva.status).toBe("ok");
+    if (eva.status === "ok") expect(eva.fairValue).toBeGreaterThan(0);
+    expect(negEpv.status).toBe("n/a");
+    if (negEpv.status === "n/a") expect(negEpv.reason).toBe("negative_earnings");
+    expect(negEva.status).toBe("n/a");
+    if (negEva.status === "n/a") expect(negEva.reason).toBe("negative_earnings");
   });
 
   it("cash-flow and earnings models are n/a for NEG", () => {
