@@ -44,13 +44,18 @@ function stringOrNull(value: unknown): string | null {
 export async function recordValuationHistory(
   db: D1Like,
   ticker: string,
-  consensus: { intrinsicFairValue: number; mean?: number | null },
+  consensus: {
+    intrinsicFairValue: number | null;
+    mean?: number | null;
+    headlineStatus?: "ok" | "withheld";
+  },
   fundamentals: {
     currency: string;
     source?: string;
     assumptions?: ValuationAssumptions;
   },
 ): Promise<void> {
+  if (consensus.headlineStatus === "withheld") return;
   const date = new Date().toISOString().slice(0, 10);
   const now = Date.now();
   const a = fundamentals.assumptions;

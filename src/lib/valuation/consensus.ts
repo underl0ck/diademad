@@ -2,6 +2,8 @@ import type {
   ModelResult,
   ConsensusFairValue,
   ConsensusLabel,
+  HeadlineStatus,
+  HeadlineWithheldReason,
   ModelCategory,
 } from "./types";
 import { classifyNaReason } from "./model-status";
@@ -32,6 +34,25 @@ export const SEVERE_DIVERGENCE_HIGH = 2.0;
 // Minimum number of intrinsic families required to surface a fair value
 // when a currency mismatch is severe. A single family is not a consensus.
 export const MIN_FAMILIES_FOR_SAFE_CONSENSUS = 2;
+
+// A headline fair value needs at least two independent intrinsic families.
+export const MIN_INTRINSIC_FAMILIES_FOR_HEADLINE = 2;
+
+function headlineWithheldReasonsFor(
+  consensusClamped: boolean,
+  intrinsicFamilyCount: number,
+): HeadlineWithheldReason[] {
+  const reasons: HeadlineWithheldReason[] = [];
+  if (consensusClamped) reasons.push("consensus_clamped");
+  if (intrinsicFamilyCount < MIN_INTRINSIC_FAMILIES_FOR_HEADLINE) {
+    reasons.push("insufficient_intrinsic_families");
+  }
+  return reasons;
+}
+
+function headlineStatusFor(reasons: HeadlineWithheldReason[]): HeadlineStatus {
+  return reasons.length > 0 ? "withheld" : "ok";
+}
 
 function medianOf(values: number[]): number | null {
   if (values.length === 0) return null;
@@ -111,6 +132,9 @@ export function buildConsensus(
   const marketExpectations = familyMedians.market;
 
   if (intrinsicFamilyValues.length === 0) {
+    const intrinsicFamilyCount = 0;
+    const intrinsicModelCount = intrinsicOk.length;
+    const withheldReasons = headlineWithheldReasonsFor(false, intrinsicFamilyCount);
     return {
       fairValue: currencyMismatchSevere ? null : 0,
       intrinsicFairValue: currencyMismatchSevere ? null : 0,
@@ -131,12 +155,21 @@ export function buildConsensus(
       includedModels,
       excluded,
       familyMedians,
+      consensusClamped: false,
+      rawIntrinsicMean: null,
+      intrinsicFamilyCount,
+      intrinsicModelCount,
+      singleModelHeadline: intrinsicModelCount === 1,
+      headlineStatus: headlineStatusFor(withheldReasons),
+      headlineWithheldReasons: withheldReasons,
     };
   }
 
   const mean = intrinsicFamilyValues.reduce((a, b) => a + b, 0) / intrinsicFamilyValues.length;
   const median = medianOf(intrinsicFamilyValues) ?? 0;
   const stdDev = stdDevOf(intrinsicFamilyValues);
+  const intrinsicFamilyCount = intrinsicFamilyValues.length;
+  const intrinsicModelCount = intrinsicOk.length;
 
   const positiveValues = ok
     .filter((r) => r.category !== "market")
@@ -150,7 +183,11 @@ export function buildConsensus(
   const certainty: "high" | "medium" | "low" =
     modelAgreement === "High" ? "high" : modelAgreement === "Medium" ? "medium" : "low";
 
-  const intrinsicFairValue = Math.max(0.2 * currentPrice, Math.min(5 * currentPrice, mean));
+  const lowerClampBound = 0.2 * currentPrice;
+  const upperClampBound = 5 * currentPrice;
+  const intrinsicFairValue = Math.max(lowerClampBound, Math.min(upperClampBound, mean));
+  const consensusClamped = mean < lowerClampBound || mean > upperClampBound;
+  const withheldReasons = headlineWithheldReasonsFor(consensusClamped, intrinsicFamilyCount);
   const varianceVsPrice = currentPrice > 0 ? (intrinsicFairValue - currentPrice) / currentPrice : 0;
 
   // When a currency mismatch is severe, only surface a fair value if the
@@ -179,5 +216,12 @@ export function buildConsensus(
     includedModels,
     excluded,
     familyMedians,
+    consensusClamped,
+    rawIntrinsicMean: mean,
+    intrinsicFamilyCount,
+    intrinsicModelCount,
+    singleModelHeadline: intrinsicModelCount === 1,
+    headlineStatus: headlineStatusFor(withheldReasons),
+    headlineWithheldReasons: withheldReasons,
   };
 }
