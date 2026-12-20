@@ -1,4 +1,5 @@
 import { costOfDebt, costOfEquity, waccFor } from "./math";
+import { isFinancialSector } from "./sectors";
 import type { Fundamentals, ValuationAssumptions } from "./types";
 
 export const DCF_INITIAL_GROWTH_CAP = 0.1;
@@ -13,13 +14,17 @@ export function buildValuationAssumptions(f: Fundamentals): ValuationAssumptions
       ? "fallback"
       : "historical";
   const debt = costOfDebt(f);
+  const re = costOfEquity(f);
+  const financial = isFinancialSector(f.sector);
 
   return {
     riskFreeRate: f.riskFreeRate,
     equityRiskPremium: f.equityRiskPremium,
     beta: f.beta,
-    costOfEquity: costOfEquity(f),
-    wacc: waccFor(f),
+    costOfEquity: re,
+    wacc: financial ? re : waccFor(f),
+    waccBasis: financial ? "cost_of_equity_financial" : "blended",
+    costOfDebtApplicable: !financial,
     costOfDebt: debt.value,
     costOfDebtRaw: debt.raw,
     costOfDebtClamped: debt.clamped,

@@ -29,12 +29,16 @@ export type NaReasonCategory =
 export type ModelAssumption = "dividend_normalized_for_sustainability" | "eps_forward_rejected" | "fcf_above_5y_average" | "fcf_growth_trend";
 export type GrowthSource = "historical" | "capped_historical" | "fallback";
 
+export type WaccBasis = "cost_of_equity_financial" | "blended";
+
 export interface ValuationAssumptions {
   riskFreeRate: number;
   equityRiskPremium: number;
   beta: number;
   costOfEquity: number;
   wacc: number;
+  waccBasis: WaccBasis;
+  costOfDebtApplicable: boolean;
   costOfDebt: number;
   costOfDebtRaw: number;
   costOfDebtClamped: boolean;

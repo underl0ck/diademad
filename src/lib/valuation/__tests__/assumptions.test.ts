@@ -18,10 +18,26 @@ describe("buildValuationAssumptions", () => {
       beta: fundamentals.beta,
       costOfEquity: costOfEquity(fundamentals),
       wacc: waccFor(fundamentals),
+      waccBasis: "blended",
+      costOfDebtApplicable: true,
       terminalGrowth: fundamentals.longTermGrowthRate,
       initialGrowth: 0.1,
       growthSource: "capped_historical",
     });
+  });
+
+  it("uses cost of equity and marks cost of debt not applicable for financials", () => {
+    for (const sector of ["Banks", "Holding Companies", "Financials"]) {
+      const assumptions = buildValuationAssumptions({ ...ITUB_MOCK, sector });
+      expect(assumptions.wacc).toBeCloseTo(assumptions.costOfEquity, 10);
+      expect(assumptions.waccBasis).toBe("cost_of_equity_financial");
+      expect(assumptions.costOfDebtApplicable).toBe(false);
+    }
+
+    const pbr = buildValuationAssumptions(PBR_MOCK);
+    expect(pbr.waccBasis).toBe("blended");
+    expect(pbr.costOfDebtApplicable).toBe(true);
+    expect(pbr.wacc).toBeCloseTo(waccFor(PBR_MOCK), 10);
   });
 
   it("identifies historical growth at the cap and fallback growth separately", () => {

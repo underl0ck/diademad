@@ -1,9 +1,14 @@
 import type { Fundamentals, ModelResult } from "../types";
 import { MODELS } from "../registry";
 import { waccFor } from "../math";
+import { isFinancialSector } from "../sectors";
 
 export function evaModel(f: Fundamentals): ModelResult {
   const meta = MODELS.eva;
+  if (isFinancialSector(f.sector)) {
+    return { status: "n/a", modelId: "eva", modelName: meta.name, category: meta.category,
+      reason: "invalid_for_financials", detail: "EVA is not applicable to financials" };
+  }
   if (f.investedCapital <= 0) {
     return { status: "n/a", modelId: "eva", modelName: meta.name, category: meta.category,
       reason: "missing_inputs", detail: `Invested capital ${f.investedCapital} <= 0` };
